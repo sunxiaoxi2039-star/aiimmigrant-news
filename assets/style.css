@@ -232,8 +232,11 @@ footer:not(.foot) .links a { color: var(--ink); margin-right: 14px; display: inl
   .cat-list > li:nth-child(3n+1) { border-left: 0; }
 }
 @media (min-width: 900px) {
-  .front { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 30px; }
-  .blk-lead { padding-right: 30px; border-right: 1px solid var(--line); }
+  .front { display: block; columns: 2; column-gap: 60px; column-rule: 1px solid var(--line); border-top: 2px solid var(--brand); }
+  .blk-lead .sec-head { border-top: 0; }
+  .blk-lead, .top-list > li { break-inside: avoid; }
+  .blk-top .sec-head { break-after: avoid; }
+  .blk-lead { margin-bottom: 14px; }
   .card-lead .title { font-size: 36px; }
   .day-list { columns: 2; column-gap: 30px; column-rule: 1px solid var(--line); }
   .day-list > li { break-inside: avoid; }

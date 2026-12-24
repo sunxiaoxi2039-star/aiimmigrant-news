@@ -277,8 +277,11 @@ footer:not(.foot) .links a { color: var(--ink); margin-right: 14px; display: inl
   .cat-list > li:nth-child(3n+1) { border-left: 0; }
 }
 @media (min-width: 900px) {
-  .front { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 30px; }
-  .blk-lead { padding-right: 30px; border-right: 1px solid var(--line); }
+  .front { display: block; columns: 2; column-gap: 60px; column-rule: 1px solid var(--line); border-top: 2px solid var(--brand); }
+  .blk-lead .sec-head { border-top: 0; }
+  .blk-lead, .top-list > li { break-inside: avoid; }
+  .blk-top .sec-head { break-after: avoid; }
+  .blk-lead { margin-bottom: 14px; }
   .card-lead .title { font-size: 36px; }
   .day-list { columns: 2; column-gap: 30px; column-rule: 1px solid var(--line); }
   .day-list > li { break-inside: avoid; }
@@ -501,15 +504,21 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
 
   // —— 文案取舍：DE/EN 视图永远不落到中文；中文视图缺译时用原文题并标 Original ——
   function cleanT(s) { s = String(s || "").trim(); var c = s.replace(/^(?:\[[^\]]{1,60}\]\s*)+/, "").trim(); return c || s; }
+  // 「v2.1.354」这种只有版本号的原题，看不出是谁家的：把来源标签里的产品名补回来
+  function named(it, t) {
+    if (!/^v?\d+(\.\d+)+\S*$/i.test(t)) return t;
+    var m = /^\[([^\]]{1,60})\]/.exec(String(it.title_src || "").trim());
+    return m && !CJK.test(m[1]) ? m[1].replace(/\s+release$/i, "") + " " + t : t;
+  }
   function title(it) {
     if (lang === "zh") {
       if (has(it.title_zh)) return { t: cleanT(it.title_zh) };
-      return has(it.title_src) ? { t: cleanT(it.title_src), orig: true } : null;
+      return has(it.title_src) ? { t: named(it, cleanT(it.title_src)), orig: true } : null;
     }
     var order = lang === "de" ? ["title_de", "title_en", "title_src"] : ["title_en", "title_de", "title_src"];
     for (var i = 0; i < order.length; i++) {
       var v = it[order[i]];
-      if (has(v) && !CJK.test(v)) return { t: cleanT(v), orig: order[i] === "title_src" };
+      if (has(v) && !CJK.test(v)) return { t: named(it, cleanT(v)), orig: order[i] === "title_src" };
     }
     return null;
   }
@@ -2142,6 +2151,18 @@ def _clean_title(s):
     return c or s
 
 
+def _named_title(s, src):
+    """只有版本号的原题（v2.1.354）补上来源标签里的产品名（与 app.js named 同口径）。"""
+    import re
+    s = _clean_title(s)
+    if not re.match(r"^v?\d+(\.\d+)+\S*$", s, re.I):
+        return s
+    m = re.match(r"^\[([^\]]{1,60})\]", str(src or "").strip())
+    if not m or re.search(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]", m.group(1)):
+        return s
+    return re.sub(r"\s+release$", "", m.group(1), flags=re.I) + " " + s
+
+
 def _de_when(v):
     """ISO → 'TT.MM.JJJJ HH:MM'（柏林时间，与 app.js 德语格式一致）；不可解析返回 ''。"""
     dt = parse_iso(v or "")
@@ -2179,7 +2200,7 @@ def _archive_card(e):
     t = e.get("title") if isinstance(e.get("title"), dict) else {}
     ol = e.get("one_liner") if isinstance(e.get("one_liner"), dict) else {}
     src = e.get("source") if isinstance(e.get("source"), dict) else {}
-    tt = {k: _clean_title(t.get(k)) for k in ("de", "en", "zh", "src") if t.get(k)}
+    tt = {k: _named_title(t.get(k), t.get("src")) for k in ("de", "en", "zh", "src") if t.get(k)}
     shown, orig = url, False
     for k in ("de", "en", "src", "zh"):        # 德语优先，回退 en → 原文
         if tt.get(k):

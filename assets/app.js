@@ -200,15 +200,21 @@
 
   // —— 文案取舍：DE/EN 视图永远不落到中文；中文视图缺译时用原文题并标 Original ——
   function cleanT(s) { s = String(s || "").trim(); var c = s.replace(/^(?:\[[^\]]{1,60}\]\s*)+/, "").trim(); return c || s; }
+  // 「v2.1.354」这种只有版本号的原题，看不出是谁家的：把来源标签里的产品名补回来
+  function named(it, t) {
+    if (!/^v?\d+(\.\d+)+\S*$/i.test(t)) return t;
+    var m = /^\[([^\]]{1,60})\]/.exec(String(it.title_src || "").trim());
+    return m && !CJK.test(m[1]) ? m[1].replace(/\s+release$/i, "") + " " + t : t;
+  }
   function title(it) {
     if (lang === "zh") {
       if (has(it.title_zh)) return { t: cleanT(it.title_zh) };
-      return has(it.title_src) ? { t: cleanT(it.title_src), orig: true } : null;
+      return has(it.title_src) ? { t: named(it, cleanT(it.title_src)), orig: true } : null;
     }
     var order = lang === "de" ? ["title_de", "title_en", "title_src"] : ["title_en", "title_de", "title_src"];
     for (var i = 0; i < order.length; i++) {
       var v = it[order[i]];
-      if (has(v) && !CJK.test(v)) return { t: cleanT(v), orig: order[i] === "title_src" };
+      if (has(v) && !CJK.test(v)) return { t: named(it, cleanT(v)), orig: order[i] === "title_src" };
     }
     return null;
   }
