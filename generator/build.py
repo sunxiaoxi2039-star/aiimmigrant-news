@@ -701,14 +701,17 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
     var lead = null, i;
     for (i = 0; i < pool.length; i++) { if (!isPaper(pool[i].it) && liner(pool[i].it)) { lead = pool[i]; break; } }
     if (!lead) lead = pool[0] || null;
-    var tops = [], picked = lead ? [toks(lead.it)] : [], papers = lead && isPaper(lead.it) ? 1 : 0;
+    // 同一事件只出一张：先认契约里的 event_id（引擎按事件簇给），没有再退回标题近似
+    var evs = {}, tops = [], picked = lead ? [toks(lead.it)] : [], papers = lead && isPaper(lead.it) ? 1 : 0;
+    if (lead && lead.it.event_id) evs[lead.it.event_id] = 1;
     for (i = 0; i < pool.length && tops.length < 5; i++) {
-      var x = pool[i];
-      if (x === lead) continue;
+      var x = pool[i], ev = x.it.event_id;
+      if (x === lead || (ev && evs[ev])) continue;
       if (isPaper(x.it) && papers >= 1) continue;
       var tk = toks(x.it);
       if (picked.some(function (p) { return nearDup(p, tk); })) continue;
       if (isPaper(x.it)) papers++;
+      if (ev) evs[ev] = 1;
       picked.push(tk); tops.push(x);
     }
     return { lead: lead, tops: tops };
@@ -1706,7 +1709,9 @@ def build_feed_xml(seed, items):
         url = (it.get("url") or "").strip()
         if not (title and url):
             continue
-        pub = parse_iso(it.get("published_utc")) or parse_iso(it.get("first_seen_utc")) or gen
+        # 两个时间都没有的旧条目用首次并回时刻，不拿本轮生成时刻冒充新发布
+        pub = parse_iso(it.get("published_utc")) or parse_iso(it.get("first_seen_utc")) \
+            or parse_iso(it.get("carried_since_utc")) or gen
         parts = []
         for lang, label in (("zh", "中文"), ("en", "English"), ("de", "Deutsch")):
             one = (it.get("one_liner_" + lang) or "").strip()
