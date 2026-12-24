@@ -112,6 +112,22 @@ def parse_feed(xml):
     return out
 
 
+def decode_feed(raw, ctype=""):
+    """字节 → 文字。先按 UTF-8；解不动才按它自己声明的编码（2026-12-24：Golem 的订阅源是 ISO-8859-1，
+    硬按 UTF-8 解会把 ä ö ü ß 全丢掉，标题和引句都登成错字）。声明 latin-1 的按 cp1252 解，和浏览器一致。"""
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    m = re.search(rb'<\?xml[^>]*encoding=["\']([\w.-]+)', raw[:200]) or \
+        re.search(rb'charset=["\']?([\w.-]+)', (ctype or "").encode("ascii", "ignore"), re.I)
+    name = m.group(1).decode("ascii").lower() if m else "utf-8"
+    try:
+        return raw.decode("cp1252" if name in ("iso-8859-1", "latin-1", "latin1") else name, "ignore")
+    except LookupError:
+        return raw.decode("utf-8", "ignore")
+
+
 def _http_conditional(url, etag=None, last_modified=None, timeout=25):
     """条件请求。返回 (status, body, etag, last_modified)；status 200/304/失败抛异常。"""
     headers = dict(UA)
@@ -121,7 +137,7 @@ def _http_conditional(url, etag=None, last_modified=None, timeout=25):
         headers["If-Modified-Since"] = last_modified
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, r.read().decode("utf-8", "ignore"), r.headers.get("ETag"), r.headers.get("Last-Modified")
+        return r.status, decode_feed(r.read(), r.headers.get("Content-Type")), r.headers.get("ETag"), r.headers.get("Last-Modified")
 
 
 def refresh(force=False):

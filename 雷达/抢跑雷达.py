@@ -174,13 +174,29 @@ def x_query(hour=None):
 
 
 
+def decode_feed(raw, ctype=""):
+    """字节 → 文字。先按 UTF-8；解不动才按它自己声明的编码（2026-12-24：Golem 的订阅源是 ISO-8859-1，
+    硬按 UTF-8 解会把 ä ö ü ß 全丢掉，标题和引句都登成错字）。声明 latin-1 的按 cp1252 解，和浏览器一致。"""
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    m = re.search(rb'<\?xml[^>]*encoding=["\']([\w.-]+)', raw[:200]) or \
+        re.search(rb'charset=["\']?([\w.-]+)', (ctype or "").encode("ascii", "ignore"), re.I)
+    name = m.group(1).decode("ascii").lower() if m else "utf-8"
+    try:
+        return raw.decode("cp1252" if name in ("iso-8859-1", "latin-1", "latin1") else name, "ignore")
+    except LookupError:
+        return raw.decode("utf-8", "ignore")
+
+
 def http(url, timeout=25):
     req = urllib.request.Request(url, headers=UA)
     last = None
     for attempt in range(2):  # 透明代理常抖 SSL，重试一次救回大半
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode("utf-8", "ignore")
+                return decode_feed(r.read(), r.headers.get("Content-Type"))
         except Exception as e:
             last = e
             time.sleep(2)
@@ -413,7 +429,7 @@ def from_rss():
             link = re.search(r"<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</link>", e, re.S)
             pub = re.search(r"<pubDate>(.*?)</pubDate>", e)
             entries.append((t.group(1) if t else "", link.group(1).strip() if link else "",
-                            _parse_date(pub.group(1) if pub else "")))
+                            feed_date(name, pub.group(1) if pub else "")))
         if not entries:  # Atom
             for m in re.finditer(r"<entry>(.*?)</entry>", xml, re.S):
                 e = m.group(1)
@@ -421,7 +437,7 @@ def from_rss():
                 link = re.search(r'<link[^>]*href="([^"]+)"', e)
                 pub = re.search(r"<(?:updated|published)>(.*?)</(?:updated|published)>", e)
                 entries.append((t.group(1) if t else "", link.group(1).strip() if link else "",
-                                _parse_date(pub.group(1) if pub else "")))
+                                feed_date(name, pub.group(1) if pub else "")))
         for title, u, dt in entries[:15]:
             if not (title and u):
                 continue
@@ -447,6 +463,20 @@ def from_rss():
                         "note": f"{name}官方" + ("" if fresh else "（历史条目）")})
         time.sleep(0.4)
     return out
+
+
+# 2026-12-24：InfoQ 中国的订阅源把北京时间标成 GMT（当天抓到 10 条，7 条的「发布时间」还没到）。减 8 小时才是真时刻。
+# 只在原串自己标着 GMT / UTC / Z / +0000 时减；哪天它改标 +0800，这里自动不动。
+# 「每日备稿」靠 BEIJING_AS_GMT 这个名字认出影子分支里的雷达修没修过，改名要两边一起改。
+BEIJING_AS_GMT = ("InfoQ中国",)
+
+
+def feed_date(name, s):
+    """订阅源 name 里的发布时间 → UTC 时刻；认不出返回 None。"""
+    dt = _parse_date(s)
+    if dt and name in BEIJING_AS_GMT and re.search(r"(?:GMT|UTC|Z|[+-]00:?00)\s*$", s, re.I):
+        dt -= timedelta(hours=8)
+    return dt
 
 
 def _parse_date(s):
