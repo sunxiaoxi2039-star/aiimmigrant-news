@@ -109,7 +109,7 @@ a.act.go::after { content: "\00a0\2197"; }
 .fine, .tl-note { margin-top: 2px; font-size: 12.5px; color: var(--faint); }
 .front { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 0; }
 .card-lead { padding-top: 12px; }
-.card-lead .title { font-size: 30px; line-height: 1.1; }
+.card-lead .title { font-size: 30px; line-height: 1.1; -webkit-line-clamp: 6; line-clamp: 6; }   /* 英文、德文长：手机上三行放不下，截了就看不懂 */
 .card-lead .oneliner { margin-top: .5em; font-size: 17px; }
 .card-lead .why { font-size: 14.5px; }
 .card-lead .eyebrow { font-size: 12.5px; }
@@ -240,6 +240,7 @@ footer:not(.foot) .links a { color: var(--ink); margin-right: 14px; display: inl
   .card-lead .title { font-size: 36px; }
   .day-list { columns: 2; column-gap: 30px; column-rule: 1px solid var(--line); }
   .day-list > li { break-inside: avoid; }
+  .day-list:has(> li:only-child) { columns: auto; }   /* 只有一条就占满一行，右边不留半页空白 */
   .foot-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 30px; }
   .wie { margin-top: 0; padding-top: 0; border-top: 0; }
 }

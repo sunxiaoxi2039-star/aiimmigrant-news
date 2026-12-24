@@ -63,7 +63,7 @@ curl -s https://news.aiimmigrant.de/feed.xml | head -40</pre>
     <tr><th>字段</th><th>含义</th></tr>
     <tr><td><code>title.{zh,en,de}</code> / <code>one_liner.*</code> / <code>why_it_matters.*</code></td>
         <td>三语标题、一句话摘要、为什么重要。AI 生成，可能有误。</td></tr>
-    <tr><td><code>quote_en</code></td><td>英文原文引句，用来核对我们有没有写歪。</td></tr>
+    <tr><td><code>quote_en</code></td><td>原文引句（信源是什么语言就是什么语言），用来核对我们有没有写歪。</td></tr>
     <tr><td><code>scoop_hours</code></td><td>我们比同题报道早多少小时发现；负数表示落后。</td></tr>
     <tr><td><code>n_sources</code> / <code>also_reported_by</code></td><td>同一事件有几家在报、分别是谁。</td></tr>
     <tr><td><code>published_utc</code> / <code>first_seen_utc</code></td><td>原文发布时间 / 我们首次捕获时间，均为 UTC。</td></tr>

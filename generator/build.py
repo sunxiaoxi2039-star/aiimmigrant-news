@@ -154,7 +154,7 @@ a.act.go::after { content: "\00a0\2197"; }
 .fine, .tl-note { margin-top: 2px; font-size: 12.5px; color: var(--faint); }
 .front { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 0; }
 .card-lead { padding-top: 12px; }
-.card-lead .title { font-size: 30px; line-height: 1.1; }
+.card-lead .title { font-size: 30px; line-height: 1.1; -webkit-line-clamp: 6; line-clamp: 6; }   /* 英文、德文长：手机上三行放不下，截了就看不懂 */
 .card-lead .oneliner { margin-top: .5em; font-size: 17px; }
 .card-lead .why { font-size: 14.5px; }
 .card-lead .eyebrow { font-size: 12.5px; }
@@ -285,6 +285,7 @@ footer:not(.foot) .links a { color: var(--ink); margin-right: 14px; display: inl
   .card-lead .title { font-size: 36px; }
   .day-list { columns: 2; column-gap: 30px; column-rule: 1px solid var(--line); }
   .day-list > li { break-inside: avoid; }
+  .day-list:has(> li:only-child) { columns: auto; }   /* 只有一条就占满一行，右边不留半页空白 */
   .foot-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 30px; }
   .wie { margin-top: 0; padding-top: 0; border-top: 0; }
 }
@@ -316,7 +317,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       rub: { marketing: "Marketing & Commerce", unternehmen: "KI im Unternehmen", china: "China global",
              modelle: "Modelle & Infrastruktur", robotik: "Robotik", forschung: "Forschung & Tools" },
       cat: { "模型": "Modelle", "产品": "Produkte", "研究": "Forschung", "行业": "Branche" },
-      ph: "Titel suchen, Enter zum Filtern", theme: "Dunkler Modus", scopeAl: "Umfang der Chronik",
+      ph: "Titel suchen", phAl: "Titel suchen, Enter zum Filtern", theme: "Dunkler Modus", scopeAl: "Umfang der Chronik",
       hLead: "Schlagzeile", hTop: "Top-Themen", hMulti: "Mehrfach berichtet", empty: "Gerade keine ausgewählten Meldungen.",
       mkH: "Marketing & Commerce", mk24: "letzte 24 Stunden", mkLatest: "die jüngsten",
       mkNone: "In den 24 Stunden vor der letzten Aktualisierung gab es keine Marketing-Meldung. Die drei jüngsten:",
@@ -329,7 +330,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       hCats: "Rubriken", todayLbl: "heute",
       heatTitle: "Themen-Hitzekarte", heatSub: "Je dunkler, desto mehr Relevanz an diesem Tag (Hitze × Quellen)",
       cold: "kalt", hot: "heiß", tz: "Tage nach Berliner Zeit",
-      off: "Offiziell", orig: "Original", pub: "Veröffentlicht", seen: "Erfasst", quote: "Originalzitat (EN)",
+      off: "Offiziell", orig: "Original", pub: "Veröffentlicht", seen: "Erfasst", quote: "Originalzitat",
       go: "Quelle", bug: "Fehler melden", stale: "möglicherweise veraltet", tzShort: "(Berliner Zeit)",
       updated: "Zuletzt aktualisiert {t}",
       fresh: function (h) { return "Aktualisiert vor " + h + " Std."; },
@@ -353,7 +354,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       rub: { marketing: "Marketing & Commerce", unternehmen: "AI in Business", china: "China global",
              modelle: "Models & Infrastructure", robotik: "Robotics", forschung: "Research & Tools" },
       cat: { "模型": "Models", "产品": "Products", "研究": "Research", "行业": "Industry" },
-      ph: "Search titles, press Enter", theme: "Dark mode", scopeAl: "Timeline scope",
+      ph: "Search titles", phAl: "Search titles, press Enter", theme: "Dark mode", scopeAl: "Timeline scope",
       hLead: "Top story", hTop: "Top topics", hMulti: "Reported by several outlets", empty: "No curated stories right now.",
       mkH: "Marketing & Commerce", mk24: "last 24 hours", mkLatest: "most recent",
       mkNone: "No marketing items in the 24 hours before the last update. The three most recent:",
@@ -366,7 +367,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       hCats: "Sections", todayLbl: "today",
       heatTitle: "Topic heat map", heatSub: "Darker = more relevant that day (heat × sources)",
       cold: "cold", hot: "hot", tz: "Days in Berlin time",
-      off: "Official", orig: "Original", pub: "Published", seen: "Added", quote: "Source quote (EN)",
+      off: "Official", orig: "Original", pub: "Published", seen: "Added", quote: "Source quote",
       go: "Source", bug: "Report issue", stale: "may be outdated", tzShort: "(Berlin time)",
       updated: "Last updated {t}",
       fresh: function (h) { return "Updated " + h + " h ago"; },
@@ -390,7 +391,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       rub: { marketing: "营销与电商", unternehmen: "欧洲企业 AI 应用", china: "中国 AI 出海",
              modelle: "大模型与基建", robotik: "具身智能", forschung: "论文与工具" },
       cat: { "模型": "模型", "产品": "产品", "研究": "研究", "行业": "行业" },
-      ph: "搜索标题，回车筛选", theme: "深色模式", scopeAl: "时间线范围",
+      ph: "搜索标题，回车筛选", phAl: "搜索标题，回车筛选", theme: "深色模式", scopeAl: "时间线范围",
       hLead: "头条", hTop: "要闻", hMulti: "多家报道", empty: "当前没有精选条目。",
       mkH: "营销与电商", mk24: "近 24 小时", mkLatest: "最近几条",
       mkNone: "最近一次更新前的 24 小时里没有营销条目，下面是最近 3 条：",
@@ -403,7 +404,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       hCats: "栏目", todayLbl: "今日",
       heatTitle: "热度地图", heatSub: "格子越深＝该主题当天越值得关注（热度×多源）",
       cold: "冷", hot: "烫", tz: "日期按柏林时间切",
-      off: "官方", orig: "原文", pub: "发布", seen: "收录", quote: "英文原句",
+      off: "官方", orig: "原文", pub: "发布", seen: "收录", quote: "原文引句",
       go: "原文", bug: "报错", stale: "可能过期", tzShort: "（柏林时间）",
       updated: "最后更新 {t}",
       fresh: function (h) { return "更新于 " + h + " 小时前"; },
@@ -503,7 +504,11 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
   function ordOf(key) { var p = String(key).split("-"); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
 
   // —— 文案取舍：DE/EN 视图永远不落到中文；中文视图缺译时用原文题并标 Original ——
-  function cleanT(s) { s = String(s || "").trim(); var c = s.replace(/^(?:\[[^\]]{1,60}\]\s*)+/, "").trim(); return c || s; }
+  function cleanT(s) {   // 去掉前面的「[信源名]」和后面的「via @作者」（订阅源自己加的署名）
+    s = String(s || "").trim();
+    var c = s.replace(/^(?:\[[^\]]{1,60}\]\s*)+/, "").replace(/\s+via\s+@\w+(?:\s*,\s*@\w+)*\s*$/i, "").trim();
+    return c || s;
+  }
   // 「v2.1.354」这种只有版本号的原题，看不出是谁家的：把来源标签里的产品名补回来
   function named(it, t) {
     if (!/^v?\d+(\.\d+)+\S*$/i.test(t)) return t;
@@ -637,7 +642,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
     a.href = safeUrl(href); a.target = "_blank"; a.rel = "noopener";
     return a;
   }
-  // 全站唯一一种卡片：栏目 · 信源 → 标题 → 一句话 → 为什么重要 → 时间/多源 → 英文原句 → 原文 / 报错
+  // 全站唯一一种卡片：栏目 · 信源 → 标题 → 一句话 → 为什么重要 → 时间/多源 → 原文引句 → 原文 / 报错
   function renderCard(x, o) {
     o = o || {};
     var it = x.it, k = kindOf(it), info = srcInfo(it.url);
@@ -1044,7 +1049,7 @@ _TOPBAR = """<header class="topbar" id="topbar">
   </div>
 </header>
 """
-_SEARCH = """<form class="search js-only" id="search-form" role="search"><input type="search" id="q" enterkeyhint="search" autocomplete="off" placeholder="Titel suchen, Enter zum Filtern" aria-label="Titel suchen, Enter zum Filtern" data-ph="ph" data-al="ph"></form>
+_SEARCH = """<form class="search js-only" id="search-form" role="search"><input type="search" id="q" enterkeyhint="search" autocomplete="off" placeholder="Titel suchen" aria-label="Titel suchen, Enter zum Filtern" data-ph="ph" data-al="phAl"></form>
     """
 # 「我们怎么排」：静态德语默认，app.js 换语言
 _WIE = """<section class="wie" id="wie">
@@ -1765,9 +1770,9 @@ def build_llms_txt(seed, items, sources):
     selected, fresh = split_items(items)
     site = "https://" + CONFIG["DOMAIN"]
     sc = (sources or {}).get("counts") or {}
-    src_line = ("已接 %s / 待接 %s / 不可接 %s（信源清单共 %s 项）" % (
+    src_line = ("已接 %s / 待接 %s / 不可接 %s / 已停用 %s（信源清单共 %s 项）" % (
         sc.get("connected", "?"), sc.get("pending", "?"), sc.get("blocked", "?"),
-        sc.get("total", "?"))) if sc else "登记表生成中"
+        sc.get("retired", "?"), sc.get("total", "?"))) if sc else "登记表生成中"
     return """# %(name)s
 
 > %(desc)s
@@ -1780,7 +1785,7 @@ def build_llms_txt(seed, items, sources):
   每条含 id、url、三语标题 title.{zh,en,de}、三语一句话 one_liner.{zh,en,de}、
   三语「为什么重要」why_it_matters.{zh,en,de}、category、source.{name,tier}、
   published_utc、first_seen_utc、scoop_hours（抢跑时长）、score/heat、
-  n_sources 与 also_reported_by（多源报道簇）、quote_en（英文原文引句）。
+  n_sources 与 also_reported_by（多源报道簇）、quote_en（原文引句，信源是什么语言就是什么语言）。
 - [%(site)s/api/%(v)s/sources.json](%(site)s/api/%(v)s/sources.json)：信源登记表 —— %(src)s。
 - [%(site)s/api/%(v)s/heartbeat.json](%(site)s/api/%(v)s/heartbeat.json)：引擎心跳（when/status/selected/total），
   判断数据是否新鲜先看这个。
@@ -1797,7 +1802,7 @@ def build_llms_txt(seed, items, sources):
 - 时间一律 UTC（字段后缀 `_utc`），页面展示按柏林时间（Europe/Berlin，Intl 自动跟夏令时）。
 - `selected=true` 是当轮人工口径的精选；`fresh_24h` 是 24 小时内所有捕获。
 - `scoop_hours` 是我们比同题报道早多少小时发现，负数表示落后。
-- 摘要为 AI 生成，可能有误；`quote_en` 给的是英文原文引句，供你核对。
+- 摘要为 AI 生成，可能有误；`quote_en` 给的是原文引句（信源是什么语言就是什么语言），供你核对。
 
 ## 许可
 
@@ -1876,7 +1881,7 @@ curl -s https://{{DOMAIN}}/feed.xml | head -40</pre>
     <tr><th>字段</th><th>含义</th></tr>
     <tr><td><code>title.{zh,en,de}</code> / <code>one_liner.*</code> / <code>why_it_matters.*</code></td>
         <td>三语标题、一句话摘要、为什么重要。AI 生成，可能有误。</td></tr>
-    <tr><td><code>quote_en</code></td><td>英文原文引句，用来核对我们有没有写歪。</td></tr>
+    <tr><td><code>quote_en</code></td><td>原文引句（信源是什么语言就是什么语言），用来核对我们有没有写歪。</td></tr>
     <tr><td><code>scoop_hours</code></td><td>我们比同题报道早多少小时发现；负数表示落后。</td></tr>
     <tr><td><code>n_sources</code> / <code>also_reported_by</code></td><td>同一事件有几家在报、分别是谁。</td></tr>
     <tr><td><code>published_utc</code> / <code>first_seen_utc</code></td><td>原文发布时间 / 我们首次捕获时间，均为 UTC。</td></tr>
@@ -1971,7 +1976,7 @@ def rubriken_of(item):
         return ["modelle"]
     if cat == "研究":
         return ["forschung"]
-    return ["modelle"] if re.search(r"model|llm|模型|(?<![a-z])ai(?![a-z])", text) else ["unternehmen"]
+    return ["modelle"] if re.search(r"model|llm|模型|openai|anthropic|chatgpt|codex|(?<![a-z])ai(?![a-z])", text) else ["unternehmen"]
 
 
 def kind_of(item):
@@ -2144,10 +2149,11 @@ _DE_WDAYS = ("Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa.", "So.")
 
 
 def _clean_title(s):
-    """去掉标题前缀的「[信源名] 」标签（与 app.js cleanT 同口径）。"""
+    """去掉标题前面的「[信源名]」和后面的「via @作者」（与 app.js cleanT 同口径）。"""
     import re
     s = str(s or "").strip()
-    c = re.sub(r"^(?:\[[^\]]{1,60}\]\s*)+", "", s).strip()
+    c = re.sub(r"^(?:\[[^\]]{1,60}\]\s*)+", "", s)
+    c = re.sub(r"\s+via\s+@\w+(?:\s*,\s*@\w+)*\s*$", "", c, flags=re.I | re.A).strip()
     return c or s
 
 
