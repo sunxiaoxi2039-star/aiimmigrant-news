@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-# 【CI 副本】2026-09-23 重新快照（执行单 E，含 9-22 B 单与 9-23 E 单扩源）自 ~/ai-radar/抢跑雷达.py（原件零触碰——雷达组地盘纪律）
-# 与原件的 delta（仅 3 处，env 门控/纯路径调整，抓取逻辑零改动）：
-#   ① DATA 支持 AI_RADAR_DATA 覆盖（CI 指到仓内 data/雷达/）
-#   ② OUTDIR 支持 AI_RADAR_OUT 覆盖，缺省挪到 DATA 下（CI 里雷达输出不落仓根碍 git 状态闸）
-#   ③ AI_RADAR_CI=1 时跳过末尾两处 Mac 专属子调用（面板生成器 + 德国信源站网站生成器）
-# 纪律：改了原件必须重新快照本副本（README 已写明）。
-# 抢跑雷达 —— 盯一手信源，早二手博主一步
-# 八路免费信源：arXiv / GitHub / HuggingFace(全球+中国实验室) / HN / 官方RSS / 官方博客差分 / aihot中文聚合 / GitHub组织release
-# 可选 --x 加扫 X 官方账号（走 OpenCLI 借 Chrome，Chrome 没开就跳过并注明）
-# 产出: 雷达输出/YYYY-MM-DD.md（追加） + 大鱼单独进 今日可抢发.md + 台账去重
-# 原则: 全免费零Key；只写文件绝不自动发布
-import json, os, re, time, hashlib, subprocess, sys, urllib.request, urllib.parse
+# 抢跑雷达 —— 把一手信源扫一遍，没见过的条目记进台账
+# 信源：官方和媒体的 RSS、官方博客首页、中国实验室、GitHub、arXiv、Hugging Face、Hacker News，全部公开免费，不要钥匙
+# 可选 --x 加扫 X 官方账号（要借本机的浏览器，云端不跑）
+# 产出：抢跑台账.json（去重后的条目）、雷达输出/YYYY-MM-DD.md、今日可抢发.md。只写文件，不发布任何东西
+#
+# 这是引擎那份雷达的云端副本。信源清单、停用名单、标题闸要和那份一字不差，那边改了这边跟着改。
+# 只有这几处和那边不一样：
+#   ① AI_RADAR_DATA 换数据目录，AI_RADAR_OUT 换输出目录（缺省放在数据目录里，不弄脏仓根）
+#   ② AI_RADAR_CI=1 时跳过末尾两个只有站主电脑上才有的步骤
+#   ③ 抓取有总时限，不同网站一起抓（见 fetch_all）：云端一次任务只有 50 分钟
+#   ④ 综合大报多看几条（见 ENTRIES_NEWS）：云端 6 小时才来一次；备注里也不写「官方」，它们不是官方
+#   ⑤ 台账满了从最旧的删，页面上还在用的不删（见 trim）
+#   ⑥ X 账号少一批，也没有推文回源那一路：云端用不上
+# 改完跑一遍：python3 雷达/单元测试.py
+import collections, json, os, queue, re, time, hashlib, subprocess, sys, threading, urllib.error, urllib.request, urllib.parse
+import html as _html
 from datetime import datetime, timezone, timedelta
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -35,8 +39,10 @@ BIG_RE = re.compile(
     r"launch|release|introduc|announc|发布|上新|重磅|亮相|旗舰|benchmark|state.of.the.art|sota", re.I)
 OFFICIAL_SRC = ("官方RSS", "官方博客", "中国实验室", "组织Release")
 
-# ---------- 官方博客清单（2026-09-04 扩容：并入 Horizon/LearnPrompt/aihot 三开源项目的信源） ----------
+# ---------- 订阅源 ----------
+# 一行一路：(名字, 网址, 板块)。名字会写进标题前面的方括号，后面打分、归栏目都按它认，别随手改。
 RSS_FEEDS = [
+    # —— 模型厂商、平台和专业媒体 ——
     ("OpenAI", "https://openai.com/news/rss.xml", "AI"),
     ("HuggingFace博客", "https://huggingface.co/blog/feed.xml", "AI"),
     ("通义Qwen博客", "https://qwenlm.github.io/blog/index.xml", "AI"),
@@ -47,10 +53,11 @@ RSS_FEEDS = [
     ("NVIDIA生成式AI", "https://developer.nvidia.com/blog/category/generative-ai/feed/", "AI"),
     ("宝玉博客", "https://baoyu.io/feed.xml", "AI"),
     ("Claude Code Release", "https://github.com/anthropics/claude-code/releases.atom", "AI"),
+    ("Claude.dev", "https://claude.dev/rss.xml", "AI"),
     ("OpenAI Skills动态", "https://github.com/openai/skills/commits/main.atom", "AI"),
-    ("IT之家", "https://www.ithome.com/rss/", "AI"),  # 9-3 养分吸收并入
-    ("TheVerge-AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "AI"),  # 9-4 并入
-    # —— 9-4 德国信源站 M2：欧洲+金融+德企板块（小茜终极目标：德国第一信源站）——
+    ("IT之家", "https://www.ithome.com/rss/", "AI"),
+    ("TheVerge-AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "AI"),
+    # —— 德国和欧洲的科技、金融媒体，德国企业 ——
     ("heise", "https://www.heise.de/rss/heise-atom.xml", "欧洲"),
     ("t3n", "https://t3n.de/rss.xml", "欧洲"),
     ("Golem", "https://www.golem.de/rss.php", "欧洲"),
@@ -59,10 +66,10 @@ RSS_FEEDS = [
     ("Sifted", "https://sifted.eu/feed/", "欧洲·创投"),
     ("欧洲央行ECB", "https://www.ecb.europa.eu/rss/press.html", "金融"),
     ("SAP新闻室", "https://news.sap.com/feed/", "德企"),
-    ("Bosch新闻室", "https://www.bosch-presse.de/pressblog/de/rss.xml", "德企"),  # 9-5 德国源扩展
+    ("Bosch新闻室", "https://www.bosch-presse.de/pressblog/de/rss.xml", "德企"),
     ("Bitkom协会", "https://www.bitkom.org/rss.xml", "Europa"),
     ("FAZ财经", "https://www.faz.net/rss/aktuell/", "金融"),
-    # —— 9-16 信源追赶日：中文线扩容（官方直连 + gnews 桥，全部实测过出条目）——
+    # —— 中文媒体；机器之心、新智元没有可用的订阅源，走 Google News 检索，只取近两天 ——
     ("量子位", "https://www.qbitai.com/feed", "AI中文"),
     ("机器之心(gnews桥)", "https://news.google.com/rss/search?q=%E6%9C%BA%E5%99%A8%E4%B9%8B%E5%BF%83+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans", "AI中文"),  # 官方 /rss 已死(跳数据服务页)，桥收近2天
     ("新智元(gnews桥)", "https://news.google.com/rss/search?q=%E6%96%B0%E6%99%BA%E5%85%83+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans", "AI中文"),  # 公众号无官方RSS，桥代收
@@ -70,39 +77,31 @@ RSS_FEEDS = [
     ("InfoQ中国", "https://www.infoq.cn/feed.xml", "AI中文"),
     ("爱范儿", "https://www.ifanr.com/feed", "AI中文"),
     ("钛媒体", "https://www.tmtpost.com/feed", "AI中文"),
-    # —— 9-16 信源追赶日：英文专业媒体 + 一手博客（对账首轮缺口修复）——
-    ("The Decoder", "https://the-decoder.com/feed/", "AI"),  # 对账点名：Anthropic IPO 漏抓之源，SSL抖动重试可救
+    # —— 英文专业媒体和研究博客 ——
+    ("The Decoder", "https://the-decoder.com/feed/", "AI"),
+    ("Lex中文精读(乔木)", "https://lex.qiaomu.ai/feed.xml", "AI"),
     ("MarkTechPost", "https://www.marktechpost.com/feed/", "AI"),
-    ("TechCrunch-AI", "https://techcrunch.com/category/artificial-intelligence/feed/", "AI"),  # 观察名单摘帽：连续两轮实测通过
+    ("TechCrunch-AI", "https://techcrunch.com/category/artificial-intelligence/feed/", "AI"),
     ("ArsTechnica-AI", "https://arstechnica.com/ai/feed/", "AI"),
     ("MIT科技评论AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed", "AI"),
-    ("SimonWillison", "https://simonwillison.net/atom/everything/", "AI"),  # 信源地图十博主主粮之一的一手博客
+    ("SimonWillison", "https://simonwillison.net/atom/everything/", "AI"),
     ("LatentSpace", "https://www.latent.space/feed", "AI"),  # 含 AINews 日报流
     ("GoogleResearch", "https://research.google/blog/rss/", "AI"),
     ("AWS-ML博客", "https://aws.amazon.com/blogs/machine-learning/feed/", "AI"),
-    ("AppleNewsroom", "https://www.apple.com/newsroom/rss-feed.rss", "AI"),  # 对账点名：Apple 事件此前只有德媒二手
-    # —— 9-22 信源对账：对标公开清单里能接的 RSS（逐条 curl 实测 200 且出条目才进表）——
-    # 实测接不上、登记「待接/不可接」的：Midjourney Updates 403、AI News 403（Cloudflare）、
-    # Epoch AI 与 LlamaIndex 无公开 RSS 路径（/rss.xml /feed.xml 皆 404）、LangChain Blog 本机 SSL 不通。
+    ("AppleNewsroom", "https://www.apple.com/newsroom/rss-feed.rss", "AI"),
+    # —— 研究、评论、创投 ——
     ("AppleML研究", "https://machinelearning.apple.com/rss.xml", "AI"),
     ("GaryMarcus", "https://garymarcus.substack.com/feed", "AI"),          # 评论型，降噪靠打分
     ("TrailofBits", "https://blog.trailofbits.com/feed/", "AI"),           # AI 安全研究一手
     ("404Media", "https://www.404media.co/rss", "AI"),
     ("Newcomer", "https://www.newcomer.co/feed", "AI"),                    # 创投长文
-    ("AINews", "https://www.artificialintelligence-news.com/feed/", "AI"),  # curl 验证 200/12 条；该站 TLS 偶发拒握手，失手就跳过
-    # —— 9-22 欧洲一手源第一小批（章程「不可变初衷」：在对标底盘上加欧洲一手源做差异化，
-    #    不求全）。逐条 curl 实测 200 且能解析出条目才进表；非 AI 垂直的条目由管线 §7.4
-    #    AI 实体出站闸挡下，不靠源头降等级换量。
-    #    实测接不上、登记「待接/不可接」的：BNetzA RSS 404（官网已撤 newsfeed）、
-    #    Euractiv Digital 403（Cloudflare）。
+    ("AINews", "https://www.artificialintelligence-news.com/feed/", "AI"),
+    # —— 欧洲政策和数字社会 ——
     ("EU数字战略", "https://digital-strategy.ec.europa.eu/en/rss.xml", "AI"),  # 欧盟委员会官方：AI Act / AI Office 一手口径
     ("netzpolitik", "https://netzpolitik.org/feed/", "AI"),                  # 德语数字政策一手，25 条
     ("LeMonde-Pixels", "https://www.lemonde.fr/pixels/rss_full.xml", "AI"),  # 法语科技，全文 feed，20 条
     ("AlgorithmWatch", "https://algorithmwatch.org/en/feed/", "AI"),         # 欧洲算法问责一手研究
-    # —— 9-22 演示执行单 B：Marketing & Commerce / Unternehmen / China / Robotik 扩源
-    #    （Claude Opus 5.5 逐条 curl 实测 200 且出条目才进表；非 AI 条目交给相关性闸，不放宽）。
-    #    不可接：36kr.com/feed（返回 HTML）、EU news.rss（404 页，已有 rss.xml）、shopify blog.atom（HTML）、
-    #    searchengineland 403、wuv/adzine/internetworld/seroundtable/e-commerce-magazin 404、雨果网 无 RSS。
+    # —— 营销、电商、企业、出海、机器人 ——
     ("OMR", "https://omr.com/de/feed", "Marketing"),                                   # lane=marketing
     ("Horizont", "https://www.horizont.net/news/feed/", "Marketing"),                  # lane=marketing
     ("onlinemarketing.de", "https://onlinemarketing.de/feed", "Marketing"),            # lane=marketing
@@ -113,7 +112,6 @@ RSS_FEEDS = [
     ("RetailDive", "https://www.retaildive.com/feeds/news/", "Marketing"),             # lane=marketing
     ("Stripe博客", "https://stripe.com/blog/feed.rss", "Marketing"),                   # lane=marketing
     ("GoogleAds&Commerce", "https://blog.google/products/ads-commerce/rss/", "Marketing"),  # lane=marketing
-    # —— 9-23 执行单 E：德语在线营销/SEO 补源（curl -L 实测 200 + rss+xml）；absatzwirtschaft 跳 HTML、internetworld 404 不接
     ("t3n-Marketing", "https://t3n.de/tag/marketing/rss.xml", "Marketing"),         # lane=marketing
     ("SISTRIX", "https://www.sistrix.de/news/feed/", "Marketing"),                  # lane=marketing
     ("Seokratie", "https://www.seokratie.de/feed/", "Marketing"),                   # lane=marketing
@@ -122,20 +120,163 @@ RSS_FEEDS = [
     ("白鲸出海", "https://www.baijing.cn/feed", "China"),                               # lane=china
     ("霞光社", "https://www.xiaguangshe.com/feed", "China"),                            # lane=china
     ("TheRobotReport", "https://www.therobotreport.com/feed/", "Robotik"),             # lane=robotik
+    # —— 开发者平台、实验室、从业者博客 ——
+    ("GoogleDevelopers", "https://developers.googleblog.com/feeds/posts/default?alt=rss", "AI"),
+    ("Databricks", "https://www.databricks.com/feed", "AI"),
+    ("MicrosoftResearch", "https://www.microsoft.com/en-us/research/feed/", "AI"),
+    ("MIT News AI", "https://news.mit.edu/rss/topic/artificial-intelligence2", "AI"),
+    ("SemiAnalysis", "https://semianalysis.com/feed/", "AI"),
+    ("Sierra", "https://sierra.ai/rss.xml", "AI"),
+    ("TogetherAI", "https://www.together.ai/blog/rss.xml", "AI"),
+    ("AI as Normal Technology", "https://www.normaltech.ai/feed", "AI"),
+    ("EmbraceTheRed", "https://embracethered.com/blog/index.xml", "AI"),
+    ("TomTunguz", "https://tomtunguz.com/index.xml", "AI"),
+    ("Cursor Changelog", "https://cursor.com/changelog/rss.xml", "AI"),
+    ("BerkeleyRDI", "https://rdi.berkeley.edu/feed.xml", "AI"),
+    ("METR", "https://metr.org/feed.xml", "AI"),
+    ("HamelHusain", "https://hamel.dev/index.xml", "AI"),
+    ("LlamaIndex", "https://medium.com/feed/llamaindex-blog", "AI"),
+    ("Midjourney Updates", "https://updates.midjourney.com/rss/", "AI"),
+    ("SakanaAI", "https://sakana.ai/feed.xml", "AI"),
+    # —— 综合大报、企业新闻室、营销媒体；什么都报的那些只收标题带 AI 字眼的（见 GENERAL_NEWS_SOURCES） ——
+    ("Handelsblatt-Schlagzeilen", "https://feeds.cms.handelsblatt.com/schlagzeilen", "欧洲"),
+    ("Handelsblatt-Unternehmen", "https://feeds.cms.handelsblatt.com/unternehmen", "Unternehmen"),
+    ("tagesschau", "https://www.tagesschau.de/index~rss2.xml", "欧洲"),
+    ("tagesschau-Wirtschaft", "https://www.tagesschau.de/wirtschaft/index~rss2.xml", "Unternehmen"),
+    ("Spiegel-Netzwelt", "https://www.spiegel.de/netzwelt/index.rss", "欧洲"),
+    ("Spiegel-Wirtschaft", "https://www.spiegel.de/wirtschaft/index.rss", "Unternehmen"),
+    ("ZEIT-Digital", "https://newsfeed.zeit.de/digital/index", "欧洲"),
+    ("ZEIT-Wirtschaft", "https://newsfeed.zeit.de/wirtschaft/index", "Unternehmen"),
+    ("SZ-Digital", "https://rss.sueddeutsche.de/rss/Digital", "欧洲"),
+    ("SZ-Wirtschaft", "https://rss.sueddeutsche.de/rss/Wirtschaft", "Unternehmen"),
+    ("WiWo-Technologie", "https://feeds.cms.wiwo.de/rss/technologie", "欧洲"),
+    ("WiWo-Unternehmen", "https://feeds.cms.wiwo.de/rss/unternehmen", "Unternehmen"),
+    ("NZZ-Technologie", "https://www.nzz.ch/technologie.rss", "欧洲"),
+    ("NZZ-Wirtschaft", "https://www.nzz.ch/wirtschaft.rss", "Unternehmen"),
+    ("ManagerMagazin-Unternehmen", "https://www.manager-magazin.de/unternehmen/index.rss", "Unternehmen"),
+    ("DerStandard-Web", "https://www.derstandard.at/rss/web", "欧洲"),
+    ("DerStandard-Wirtschaft", "https://www.derstandard.at/rss/wirtschaft", "Unternehmen"),
+    ("ElPais-Tecnologia", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada", "欧洲"),
+    ("TNW", "https://thenextweb.com/feed", "欧洲"),
+    ("FT-Technology", "https://www.ft.com/technology?format=rss", "欧洲"),
+    ("Telekom新闻室", "https://www.telekom.com/en/newsroom/latest-updates/media-information.rss.feed.418728.xml", "Unternehmen"),
+    ("Henkel新闻室", "https://www.henkel.com/service/en/39580/asFeed/index.xml", "Unternehmen"),
+    ("Spotify新闻室", "https://newsroom.spotify.com/feed/", "Unternehmen"),
+    ("Salesforce新闻室", "https://www.salesforce.com/news/feed/?bc=OTH", "Unternehmen"),
+    ("HubSpot-Marketing", "https://blog.hubspot.com/marketing/rss.xml", "Marketing"),
+    ("AdExchanger", "https://www.adexchanger.com/feed/", "Marketing"),
+    ("MarTech", "https://martech.org/feed/", "Marketing"),
+    # —— Google News 检索桥：Otto、Schwarz 这类公司没有订阅源。检索词里带了 AI 字眼，标题还要再过一道闸（见 GNEWS_TITLE_GATES） ——
+    ("欧洲巨头-零售(gnews桥)", "https://news.google.com/rss/search?q=%28%22Otto%20Group%22%20OR%20%22Schwarz%20Gruppe%22%20OR%20Lidl%20OR%20Kaufland%20OR%20Zalando%20OR%20Aldi%20OR%20Rewe%20OR%20Ceconomy%20OR%20%22MediaMarkt%22%29%20%28KI%20OR%20%22k%C3%BCnstliche%20Intelligenz%22%20OR%20AI%20OR%20Agent%29%20when%3A2d&hl=de&gl=DE&ceid=DE:de", "Unternehmen"),
+    ("欧洲巨头-工业(gnews桥)", "https://news.google.com/rss/search?q=%28Siemens%20OR%20Bosch%20OR%20BMW%20OR%20%22Mercedes-Benz%22%20OR%20Volkswagen%20OR%20BASF%20OR%20Continental%20OR%20Airbus%29%20%28KI%20OR%20%22k%C3%BCnstliche%20Intelligenz%22%20OR%20%22KI-Agent%22%29%20when%3A2d&hl=de&gl=DE&ceid=DE:de", "Unternehmen"),
+    ("欧洲巨头-科技金融(gnews桥)", "https://news.google.com/rss/search?q=%28SAP%20OR%20%22Deutsche%20Telekom%22%20OR%20Allianz%20OR%20%22Deutsche%20Bank%22%20OR%20ASML%20OR%20Ericsson%20OR%20Nokia%20OR%20Spotify%29%20%28KI%20OR%20%22k%C3%BCnstliche%20Intelligenz%22%20OR%20%22KI-Agent%22%29%20when%3A2d&hl=de&gl=DE&ceid=DE:de", "Unternehmen"),
+    ("欧洲巨头-泛欧(gnews桥)", "https://news.google.com/rss/search?q=%28Unilever%20OR%20Nestl%C3%A9%20OR%20LVMH%20OR%20%22L%27Or%C3%A9al%22%20OR%20Philips%20OR%20%22Novo%20Nordisk%22%20OR%20Inditex%20OR%20Carrefour%20OR%20Ahold%20OR%20IKEA%20OR%20Adidas%20OR%20Heineken%20OR%20Stellantis%20OR%20Renault%20OR%20Airbus%29%20%28AI%20OR%20%22artificial%20intelligence%22%20OR%20agentic%29%20when%3A2d&hl=en-GB&gl=GB&ceid=GB:en", "Unternehmen"),
+    ("欧洲营销智能体(gnews桥)", "https://news.google.com/rss/search?q=%28%22KI-Agent%22%20OR%20%22KI-Agenten%22%20OR%20%22agentic%22%29%20%28Marketing%20OR%20Handel%20OR%20E-Commerce%20OR%20Kundenservice%29%20when%3A1d&hl=de&gl=DE&ceid=DE:de", "Marketing"),
+    ("欧洲营销-德语(gnews桥)", "https://news.google.com/rss/search?q=%28KI%20OR%20%22k%C3%BCnstliche%20Intelligenz%22%29%20%28Marketing%20OR%20Werbung%20OR%20E-Commerce%20OR%20Onlinehandel%20OR%20Kundenservice%20OR%20Einzelhandel%29%20when%3A1d&hl=de&gl=DE&ceid=DE:de", "Marketing"),
+    ("GEO搜索营销(gnews桥)", "https://news.google.com/rss/search?q=%28%22Generative%20Engine%20Optimization%22%20OR%20GEO%20OR%20%22AI%20Overviews%22%20OR%20%22AI%20Mode%22%20OR%20SEO%29%20%28KI%20OR%20AI%20OR%20ChatGPT%29%20when%3A1d&hl=de&gl=DE&ceid=DE:de", "Marketing"),
 ]
+# 停用的来源：名字留在清单里，不抓。要恢复，先确认订阅源能打开、有新条目，再从这里删掉。
+DISABLED_SOURCES = {
+    "通义Qwen博客": "最新条目停在 2025-09-22",
+    "OpenAI Skills动态": "仓库已弃用，最新提交停在 2026-06-24",
+    "Bosch新闻室": "HTTP 403，十次里八次抓不到",
+    "SISTRIX": "订阅源是空的",
+    "白鲸出海": "停更过两个月；后来出的是出海问答帖，不是新闻",
+    "BerkeleyRDI": "只有一条 2021 年的旧文",
+    "LlamaIndex": "最新条目停在 2024-03-04",
+    "SemiAnalysis": "最新条目停在 2025-09",
+    "AINews": "常常连不上，连上了也没有条目",
+    "MarTech": "HTTP 403",
+}
+# 综合大报、企业新闻室、检索桥什么都报：标题前 80 个字符里有 AI 字眼才收，别的不进台账。
+GENERAL_NEWS_SOURCES = (
+    "Handelsblatt-Schlagzeilen", "Handelsblatt-Unternehmen", "tagesschau", "tagesschau-Wirtschaft",
+    "Spiegel-Netzwelt", "Spiegel-Wirtschaft", "ZEIT-Digital", "ZEIT-Wirtschaft", "SZ-Digital",
+    "SZ-Wirtschaft", "WiWo-Technologie", "WiWo-Unternehmen", "NZZ-Technologie", "NZZ-Wirtschaft",
+    "ManagerMagazin-Unternehmen", "DerStandard-Web", "DerStandard-Wirtschaft", "ElPais-Tecnologia", "TNW",
+    "FT-Technology", "Telekom新闻室", "Henkel新闻室", "Spotify新闻室", "Salesforce新闻室",
+    "欧洲巨头-零售(gnews桥)", "欧洲巨头-工业(gnews桥)", "欧洲巨头-科技金融(gnews桥)", "欧洲巨头-泛欧(gnews桥)",
+    "欧洲营销智能体(gnews桥)", "欧洲营销-德语(gnews桥)", "GEO搜索营销(gnews桥)",
+)
+GENERAL_AI_WORDS = re.compile(
+    r"\b(AI|KI|LLM|GPT|IA)\b|K[üu]nstliche[rn]?\s+Intelligenz|artificial intelligence|inteligencia artificial"
+    r"|machine learning|maschinelles Lernen|Deep Learning|Sprachmodell|ChatGPT|OpenAI|Anthropic|Claude|Gemini"
+    r"|Copilot|Nvidia|Mistral|DeepSeek|Agentforce|Aleph Alpha|Black Forest|\bKI-|\bAI-|Chatbot|Roboter|Robot"
+    r"|Rechenzentr|data ?cent(er|re)|Supercomputer|Halbleiter|\bChips?\b|Agenten?\b|agentic", re.I)
+# Google News 按正文命中，标题常常和检索的公司、话题没关系，所以检索桥还要再过一道：
+#    公司桥：整条标题里要点到所查公司之一（末尾的媒体名也算，那是公司自家新闻室发的）；
+#    营销桥：去掉末尾的媒体名以后，要有营销、电商、零售、客服这类词，不然「Telecom Handel」这种媒体名就混过去了；
+#    「某某 Aktie: …」这种股评模板，哪座桥都不收。
+_CO = lambda names: re.compile(r"\b(?:" + names + r")s?\b", re.I)
+GNEWS_TITLE_GATES = {  # 桥名: (标题闸, 是否先去掉尾部媒体名)
+    "欧洲巨头-零售(gnews桥)": (_CO(r"Otto|Schwarz[- ]Gruppe|Schwarz Digits|STACKIT|Lidl|Kaufland|Zalando|Aldi|Rewe|Ceconomy|Media ?Markt"), False),
+    "欧洲巨头-工业(gnews桥)": (_CO(r"Siemens|Bosch|BMW|Mercedes(?:-Benz)?|Volkswagen|VW|BASF|Continental|Airbus"), False),
+    "欧洲巨头-科技金融(gnews桥)": (_CO(r"SAP|Telekom|Allianz|Deutsche[- ]Bank|ASML|Ericsson|Nokia|Spotify"), False),
+    "欧洲巨头-泛欧(gnews桥)": (_CO(r"Unilever|Nestl[eé]|LVMH|L['’]?Or[eé]al|Philips|Novo Nordisk|Inditex|Zara|Carrefour|Ahold|Delhaize|IKEA|Adidas|Heineken|Stellantis|Renault|Airbus"), False),
+    "欧洲营销智能体(gnews桥)": (re.compile(
+        r"Marketing|(?<!be)(?<!ge)(?<!\ber)Werb(?:ung|e)|Advertis|\bAds?\b|Kampagne|\bMarken?\b|\bBrand(?:s|ing)?\b|\bSEO\b|\bGEO\b"
+        r"|Kundenservice|Kundendienst|Kundensupport|Kundenerlebnis|Customer|Vertrieb|\bSales\b|\bCRM\b"
+        r"|E-?Commerce|Onlineshop|Online-Shop|\bShops?\b|Retail|Einzelhandel|Onlinehandel|Online-Handel|händler"
+        r"|\bOtto\b|Zalando", re.I), True),
+}
+# 上面 Werbung / Werbe 前面挡掉 be、ge 和词首的 er，不然「Wettbewerber」「Bewerbung」「erwerben」也算营销词；「KI-Werbung」照收。
+_MKT_PAT = GNEWS_TITLE_GATES["欧洲营销智能体(gnews桥)"][0]
+GNEWS_TITLE_GATES["欧洲营销-德语(gnews桥)"] = (_MKT_PAT, True)
+GNEWS_TITLE_GATES["GEO搜索营销(gnews桥)"] = (re.compile(_MKT_PAT.pattern + r"|Generative Engine|AI[- ]Overviews?|AI[- ]Mode|KI-Antwort|KI-Suche|AI[- ]Search"
+    r"|Suchmaschine|Suchergebnis|Google-Suche|Sichtbarkeit|Ranking|zitiert|erwähnt", re.I), True)
+# 营销桥的噪声：培训班、讲座、课程页，还有「用 AI 去广告」这类小技巧，标题（含媒体名）撞上就不收。
+_MKT_NOISE = re.compile(r"Werkstatt|Workshop|Seminar|Webinar|Schulung|Lehrgang|Weiterbildung|Masterclass"
+    r"|(?:Online|KI|Video)-?[Kk]urs\b|\bdasauge\b|werbefrei|Werbeblocker|Adblock|befrei\w*\b.{0,40}\bvon Werbung", re.I)
+GNEWS_NOISE = {n: _MKT_NOISE for n in ("欧洲营销智能体(gnews桥)", "欧洲营销-德语(gnews桥)", "GEO搜索营销(gnews桥)")}
+GNEWS_TICKER = re.compile(r"Aktie\s*:", re.I)
+# 末尾的媒体名：最后一个「空格 + 横线 + 空格」后面那段。媒体名自己可以带连字符（e-commerce magazin、ad-hoc-news.de）。
+_GNEWS_PUBLISHER_TAIL = re.compile(r"\s+[-–—|]\s+(?:(?!\s[-–—|]\s).){1,80}$")
+
+
+def gnews_title_ok(name, title):
+    """检索桥的标题闸。不在 GNEWS_TITLE_GATES 里的来源一律放行。"""
+    gate = GNEWS_TITLE_GATES.get(name)
+    if gate is None:
+        return True
+    pat, strip_tail = gate
+    core = _GNEWS_PUBLISHER_TAIL.sub("", title) if strip_tail else title
+    if GNEWS_TICKER.search(core):
+        return False
+    noise = GNEWS_NOISE.get(name)
+    if noise is not None and noise.search(title):
+        return False
+    return bool(pat.search(core))
+
+
+# 中文宽域源什么都报：标题前 40 个字里有强 AI 词才收。
+WIDE_SOURCES = ("IT之家", "量子位", "雷峰网", "InfoQ中国", "爱范儿", "钛媒体",
+                "机器之心(gnews桥)", "新智元(gnews桥)", "AppleNewsroom")
+_WIDE_STRONG = re.compile(r"AI|人工智能|大模型|GPT|Claude|Gemini|Grok|DeepSeek|Qwen|Kimi|LLM|智能体|OpenAI|Anthropic|英伟达|NVIDIA|算力|Apple Intelligence|Siri", re.I)
+
+
+def rss_title_ok(name, title):
+    """订阅源的标题闸，每条标题都过。宽域源看前 40 个字，综合大报和检索桥看前 80 个字符再过桥闸，其余放行。
+    先把 &amp; 这类 HTML 实体还原再判，免得漏掉。"""
+    t = _html.unescape(title or "")
+    if name in WIDE_SOURCES:
+        return bool(_WIDE_STRONG.search(t[:40]))
+    if name in GENERAL_NEWS_SOURCES:
+        return bool(GENERAL_AI_WORDS.search(t[:80])) and gnews_title_ok(name, t)
+    return True
+
+
 HTML_CHANNELS = [  # (名字, URL, 卡片链接正则)
     ("Anthropic", "https://www.anthropic.com/news", r'href="(/news/[a-z0-9-]+)"'),
-    ("DeepMind", "https://deepmind.google/blog/", r'href="(https://blog\.google/(?:[a-z0-9-]+/){2,6})"'),  # 9-16 修：博客迁 blog.google 后旧正则失配归零
-    ("Meta AI", "https://ai.meta.com/blog/", r'href="((?:https://ai\.meta\.com)?/blog/[^"?]+)"'),  # 9-16 修：链接改绝对URL后旧正则失配归零
+    ("DeepMind", "https://deepmind.google/blog/", r'href="(https://blog\.google/(?:[a-z0-9-]+/){2,6})"'),  # 文章都在 blog.google 上
+    ("Meta AI", "https://ai.meta.com/blog/", r'href="((?:https://ai\.meta\.com)?/blog/[^"?]+)"'),  # 链接有时带域名，有时不带
     ("Mistral", "https://mistral.ai/news", r'href="(/news/[a-z0-9-]+)"'),
     ("Cohere", "https://cohere.com/blog", r'href="(/blog/[a-z0-9-]+)"'),
     ("WorldLabs", "https://www.worldlabs.ai/blog", r'href="(/blog/[a-z0-9-]+)"'),
     ("DeepSeek", "https://api-docs.deepseek.com/news/", r'href="(/news/[a-z0-9_-]+)"'),
-    # —— 9-16 信源追赶日：对账点名官方博客（无 RSS，走 HTML 差分）——
+    # —— 没有订阅源的官方博客，看首页上的链接 ——
     ("Fireworks", "https://fireworks.ai/blog", r'href="(/blog/[a-z0-9-]+)"'),
     ("Suno", "https://suno.com/blog", r'href="(/blog/[a-z0-9-]+)"'),
-    # —— goal 第二刀：Claude Blog（goal 第二刀已点名，9-16 加过 Anthropic）、xAI News —— 
-    # xAI News: Cloudflare 403 常见，加 User-Agent fallback；抓不到静默跳过
+    # xAI 常回 403，抓不到就跳过
     ("xAI News", "https://x.ai/news", r'href="(/news/[a-z0-9-]+)"'),
 ]
 CN_HF_AUTHORS = ["deepseek-ai", "Qwen", "zai-org", "moonshotai", "MiniMaxAI",
@@ -145,14 +286,14 @@ GH_ORGS = ["zai-org", "Tencent-Hunyuan", "deepseek-ai", "moonshotai", "MiniMaxAI
 X_CORE = ["OpenAI", "AnthropicAI", "GoogleDeepMind", "xai", "MistralAI", "deepseek_ai",
           "AlibabaQwen", "MiniMaxAI", "rohanpaul_ai", "testingcatalog", "ArtificialAnlys",
           "ClementDelangue", "emollick", "SemiAnalysis_", "OpenBMB", "alibaba_cloud"]
-# 9-22 信源对账：对标公开清单里我们没接的 X 账号（按它出现频次排），轮播接入。
+# 轮播账号：上面的核心账号每轮都查，这些每轮换一批。
 # 为什么轮播而不是一股脑塞进一条查询：from_x_official 只取搜索页前 12 条 article，
 # 账号越多，一线实验室的首发越容易被个人号挤出窗口——核心恒在、其余每轮换一批，覆盖不牺牲抢跑。
 X_ROTATION = ["alexandr_wang", "kimmonismus", "omarsar0", "mark_k", "dexhorthy", "haider1",
               "karminski3", "AISafetyMemes", "EMostaque", "natolambert", "AYi_AInotes",
               "dongxi_nlp", "dair_ai", "frxiaobei", "completeskeptic", "elonmusk",
               "ericzakariasson", "fchollet", "gdb", "poteto", "finkd", "OpenRouter",
-              "XiaomiMiMo", "typesafeai", "arena", "cohere", "EpochAIResearch", "MeshyAI",
+              "XiaomiMiMo", "arena", "cohere", "EpochAIResearch", "MeshyAI",
               "PeterMcCrory", "steipete", "PixVerse", "ZHO_ZHO_ZHO", "cb_doge",
               "AIatMeta", "sama", "AravSrinivas", "OfficialLoganK", "Thom_Wolf",
               "Baidu_Inc", "HuaweiCloud1", "Kling_ai", "Replit", "runwayml"]
@@ -161,7 +302,7 @@ X_ROTATE_N = 8          # 每轮带几个轮播账号
 
 def x_query(hour=None):
     """核心账号恒在 + 轮播账号按 UTC 小时切片 → x.com 搜索用的 URL 编码查询串。
-    43 个轮播账号 ÷ 每轮 8 个 ≈ 6 轮跑完一圈（雷达每小时一轮，半天覆盖全清单）。"""
+    42 个轮播账号 ÷ 每轮 8 个 ≈ 6 轮跑完一圈（雷达每小时一轮，半天覆盖全清单）。"""
     if hour is None:
         hour = datetime.now(timezone.utc).hour
     picked = list(X_CORE)
@@ -190,17 +331,114 @@ def decode_feed(raw, ctype=""):
         return raw.decode("utf-8", "ignore")
 
 
-def http(url, timeout=25):
-    req = urllib.request.Request(url, headers=UA)
-    last = None
-    for attempt in range(2):  # 透明代理常抖 SSL，重试一次救回大半
+# ---------- 抓网页 ----------
+# 来源有一百多路。一路一路抓，碰上几家同时没反应，就会把云端任务拖过时限。所以：
+#   不同网站一起抓；同一家网站排队抓，两次之间歇一下；
+#   每个网址、每一路都有时限，到点就带着手上的结果往下走，没抓到的记一行日志，下一轮再来。
+# 最坏的情况：订阅源 8 分钟 + 博客首页 2 分钟 + 另外 8 路各 1 分钟 = 18 分钟。
+WORKERS = 8                  # 最多同时抓几家网站
+SITE_GAP = 1                 # 同一家网站，两次请求之间隔几秒
+TRIES = 2                    # 连不上、超时、对方出错（5xx）时一共试几次
+RETRY_GAP = 2                # 再试之前歇几秒
+FEEDS_LIMIT = 480            # 全部订阅源一共最多几秒
+PAGES_LIMIT = 120            # 全部博客首页一共最多几秒
+ROUTE_LIMIT = 60             # 别的路，每一路最多几秒
+MAX_BYTES = 10 * 2 ** 20     # 一个网址最多收多少字节
+
+Page = collections.namedtuple("Page", "status text etag modified")
+_route_end = None            # 现在这一路最晚抓到什么时候，main 每开始一路就重设
+
+
+def site_of(url):
+    """网址属于哪家网站：域名的最后两段。news.google.com 和 google.com 算同一家。"""
+    return ".".join((urllib.parse.urlsplit(url).hostname or "").split(".")[-2:])
+
+
+def _get(url, headers, timeout, end):
+    """请求一次。边收边看时间和大小：有的服务器隔几秒才吐几个字节，光靠连接超时拦不住。"""
+    until = min(end, time.monotonic() + timeout)
+    req = urllib.request.Request(url, headers={**UA, **headers})
+    with urllib.request.urlopen(req, timeout=max(0.1, until - time.monotonic())) as r:
+        raw, want = bytearray(), r.length          # want：对方报的长度，没报就是 None
+        while len(raw) != want:
+            part = r.read1(65536)
+            if not part:
+                break
+            raw += part
+            if len(raw) > MAX_BYTES:
+                raise ValueError(f"超过 {MAX_BYTES // 2 ** 20} MB，不收")
+            if len(raw) != want and time.monotonic() > until:
+                raise TimeoutError(f"{timeout} 秒没收完")
+        if want and len(raw) < want:
+            raise ConnectionError("没收完就断了")
+        return Page(r.status, decode_feed(bytes(raw), r.headers.get("Content-Type")), r.headers.get("ETag"), r.headers.get("Last-Modified"))
+
+
+def _get_patiently(url, headers, timeout, end):
+    """抓一个网址，出错就歇一下再试。403、404、429 不再试：再敲一次也不会给，只会招人烦。"""
+    for n in range(TRIES):
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return decode_feed(r.read(), r.headers.get("Content-Type"))
+            return _get(url, headers, timeout, end)
+        except urllib.error.HTTPError as e:
+            e.close()
+            if e.code == 304:                      # 带着 ETag 问的，对方说没变
+                return Page(304, "", None, None)
+            err = e
+            if e.code < 500:
+                break
         except Exception as e:
-            last = e
-            time.sleep(2)
-    raise last
+            err = e
+        if n + 1 < TRIES:
+            if time.monotonic() + RETRY_GAP > end:
+                break
+            time.sleep(RETRY_GAP)
+    raise err
+
+
+def fetch_all(urls, limit, timeout=25, headers=None):
+    """一起抓一批网址，返回同样长、同样顺序的结果：抓到的是 Page，没抓到的是异常。headers：{网址: 额外的请求头}。
+    最多等 limit 秒。还卡着的那几个不等了，它们在后台线程里，程序结束时一起停。"""
+    end = time.monotonic() + limit
+    out = [TimeoutError("时间用完，没抓到")] * len(urls)
+    if limit <= 0:
+        return out
+    sites, line = {}, queue.SimpleQueue()
+    for i, url in enumerate(urls):
+        sites.setdefault(site_of(url), []).append(i)
+    for group in sorted(sites.values(), key=len, reverse=True):      # 网址最多的那家先开工，免得最后只剩它在排队
+        line.put(group)
+
+    def work():
+        while True:
+            try:
+                group = line.get_nowait()
+            except queue.Empty:
+                return
+            for n, i in enumerate(group):
+                if n:
+                    time.sleep(SITE_GAP)
+                if time.monotonic() >= end:
+                    return
+                try:
+                    out[i] = _get_patiently(urls[i], (headers or {}).get(urls[i], {}), timeout, end)
+                except Exception as e:
+                    out[i] = e
+
+    crew = [threading.Thread(target=work, daemon=True) for _ in range(min(WORKERS, len(sites)))]
+    for t in crew:
+        t.start()
+    for t in crew:
+        t.join(max(0.0, end - time.monotonic()))
+    return list(out)                               # 抄一份：过了时限才回来的结果不再算数
+
+
+def http(url, timeout=25):
+    """抓一个网址，返回文字；抓不到就抛异常。同一路里的几个网址共用 ROUTE_LIMIT 秒，用完就不再发请求。"""
+    left = ROUTE_LIMIT if _route_end is None else _route_end - time.monotonic()
+    page = fetch_all([url], left, timeout)[0]
+    if isinstance(page, Exception):
+        raise page
+    return page.text
 
 
 def load_ledger():
@@ -248,6 +486,42 @@ def mark(ledger, url_or_sig, meta="", src=""):
     return True
 
 
+def ledger_key(url):
+    return hashlib.md5(url.strip().encode()).hexdigest()
+
+
+LEDGER_MAX = 8000            # 台账最多记几条
+
+
+def page_keys():
+    """页面上还在用的条目（精选库和往期）在台账里的键。有一份读不出来就返回 None：这一轮不删，免得删错。"""
+    root, urls = os.path.dirname(BASE), []
+    try:
+        with open(os.path.join(root, "data", "精选库.json"), encoding="utf-8") as f:
+            for it in json.load(f)["items"]:
+                urls += [it["url"]] + [c["url"] for c in it.get("clusters") or [] if c.get("url")]
+        with open(os.path.join(root, "api", "v1", "archive.json"), encoding="utf-8") as f:
+            urls += [it["url"] for day in json.load(f)["days"] for it in day["items"]]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print("  页面数据读不出来，这一轮台账不删旧的:", repr(e)[:120])
+        return None
+    return {ledger_key(u) for u in urls}
+
+
+def trim(book, keep):
+    """台账封顶：多出来的从最早记进来的删起，keep 里的不删。留下的顺序不变。"""
+    over = max(0, len(book) - LEDGER_MAX)
+    old = set(sorted((k for k in book if k not in keep), key=lambda k: str(book[k].get("when")))[:over])
+    return {k: v for k, v in book.items() if k not in old}
+
+
+def save_json(path, obj):
+    """先写临时文件再换名，中途被停掉也不会留下半截文件。"""
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(path + ".tmp", path)
+
+
 def since(days):
     return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
 
@@ -268,7 +542,7 @@ def from_arxiv():
     except Exception as e:
         print("  arXiv 失手:", e); return []
     out = []
-    for m in re.finditer(r"<entry>(.*?)</entry>", xml, re.S):
+    for m in re.finditer(r"<entry[^>]*>(.*?)</entry>", xml, re.S):
         e = m.group(1)
         t = re.search(r"<title>(.*?)</title>", e, re.S)
         link = re.search(r"<id>(.*?)</id>", e)
@@ -414,54 +688,56 @@ def from_hn():
     return out
 
 
+def parse_feed(name, xml):
+    """订阅源 → [(标题, 网址, 发布时间)]，RSS 和 Atom 都认。空白、普通网页、断掉的 XML 里认不出条目，返回空表。"""
+    entries = []
+    for m in re.finditer(r"<item\b[^>]*>(.*?)</item>", xml, re.S):
+        e = m.group(1)
+        t = re.search(r"<title[^>]*>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", e, re.S)
+        link = re.search(r"<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</link>", e, re.S)
+        pub = re.search(r"<pubDate>(.*?)</pubDate>", e) or \
+            re.search(r"<(?:dc:date|(?:\w+:)?published)>(.*?)</", e)          # 有的 RSS 不写 pubDate，写这两个
+        entries.append((t.group(1) if t else "", link.group(1).strip() if link else "",
+                        feed_date(name, pub.group(1) if pub else "")))
+    if not entries:  # Atom
+        for m in re.finditer(r"<entry\b[^>]*>(.*?)</entry>", xml, re.S):     # 有的 <entry> 带 xmlns、xml:lang
+            e = m.group(1)
+            t = re.search(r"<title[^>]*>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", e, re.S)
+            link = re.search(r'<link[^>]*href="([^"]+)"', e)
+            pub = re.search(r"<(?:updated|published)>(.*?)</(?:updated|published)>", e)
+            entries.append((t.group(1) if t else "", link.group(1).strip() if link else "",
+                            feed_date(name, pub.group(1) if pub else "")))
+    return entries
+
+
+ENTRIES = 15                 # 每路看前几条
+ENTRIES_NEWS = 50            # 综合大报更新快，六小时能刷过去几十条，多看一些；和 AI 不相干的有标题闸挡着
+
+
 def from_rss():
     out = []
     cutoff = datetime.now(timezone.utc) - timedelta(hours=48)
-    for name, url, sector in RSS_FEEDS:
-        try:
-            xml = http(url, 25)
-        except Exception as e:
-            print(f"  {name}RSS 失手:", e); continue
-        entries = []  # (title, url, pubdt)
-        for m in re.finditer(r"<item>(.*?)</item>", xml, re.S):
-            e = m.group(1)
-            t = re.search(r"<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", e, re.S)
-            link = re.search(r"<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</link>", e, re.S)
-            pub = re.search(r"<pubDate>(.*?)</pubDate>", e)
-            entries.append((t.group(1) if t else "", link.group(1).strip() if link else "",
-                            feed_date(name, pub.group(1) if pub else "")))
-        if not entries:  # Atom
-            for m in re.finditer(r"<entry>(.*?)</entry>", xml, re.S):
-                e = m.group(1)
-                t = re.search(r"<title[^>]*>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", e, re.S)
-                link = re.search(r'<link[^>]*href="([^"]+)"', e)
-                pub = re.search(r"<(?:updated|published)>(.*?)</(?:updated|published)>", e)
-                entries.append((t.group(1) if t else "", link.group(1).strip() if link else "",
-                                feed_date(name, pub.group(1) if pub else "")))
-        for title, u, dt in entries[:15]:
-            if not (title and u):
+    feeds = [f for f in RSS_FEEDS if f[0] not in DISABLED_SOURCES]
+    for (name, _, sector), page in zip(feeds, fetch_all([f[1] for f in feeds], FEEDS_LIMIT)):
+        if isinstance(page, Exception):
+            print(f"  {name}RSS 失手:", page); continue
+        entries = parse_feed(name, page.text)
+        if not entries:
+            print(f"  {name}RSS 打开了，没有条目")
+        news = name in GENERAL_NEWS_SOURCES and "gnews" not in name
+        for title, u, dt in entries[:ENTRIES_NEWS if news else ENTRIES]:
+            if not (title and u.startswith("http")):
                 continue
+            if not rss_title_ok(name, title):
+                continue  # 和 AI 没关系、没点到所查的公司、股评模板：整条不要，不进台账
             fresh = (dt is None) or (dt >= cutoff)  # 没给时间的保守放行，超过48h的历史条目不当大鱼
             score = 5 if fresh else 2
-            # 宽域聚合源（IT之家等）必须撞强 AI 词且在标题前 40 字（主题位）才算（打分宪法v2·9-4 夜班降噪升级）
-            # 9-16 信源追赶日：名单扩容——新中文宽域源+gnews桥+AppleNewsroom 全走同一闸
-            WIDE_SOURCES = ("IT之家", "量子位", "雷峰网", "InfoQ中国", "爱范儿", "钛媒体",
-                            "机器之心(gnews桥)", "新智元(gnews桥)", "AppleNewsroom")
-            if name in WIDE_SOURCES:
-                head = title[:40]
-                strong = re.search(r"AI|人工智能|大模型|GPT|Claude|Gemini|Grok|DeepSeek|Qwen|Kimi|LLM|智能体|OpenAI|Anthropic|英伟达|NVIDIA|算力|Apple Intelligence|Siri", head, re.I)
-                if not strong:
-                    continue  # 主题不是 AI 的整条丢弃，不灌台账
-                if not HOT_WORDS.search(title):
-                    score = 2
+            if (name in WIDE_SOURCES or name in GENERAL_NEWS_SOURCES) and not HOT_WORDS.search(title):
+                score = 2
             out.append({"src": "官方RSS", "sector": sector, "title": f"[{name}] " + re.sub(r"\s+", " ", title).strip(),
                         "url": u, "score": score,
-                        # 2026-09-22 修：这里以前不带 pub，解析出来的 pubDate 只用来算 fresh 就扔了，
-                        # 于是台账里 RSS 条目 pub 全空 → 引擎 published_utc=None（管线明令不拿 first_seen 顶替）
-                        # →「24h 内 published 0 条」，站点与 /api 的 24h 档恒空。带上即修。
-                        "pub": dt.isoformat() if dt else None,
-                        "note": f"{name}官方" + ("" if fresh else "（历史条目）")})
-        time.sleep(0.4)
+                        "pub": dt.isoformat() if dt else None,  # 一定要带：后面按发布时间挑条目，没有时间的不收
+                        "note": "" if name in GENERAL_NEWS_SOURCES else f"{name}官方" + ("" if fresh else "（历史条目）")})
     return out
 
 
@@ -493,13 +769,12 @@ def _parse_date(s):
 
 def from_official_html():
     out = []
-    for name, url, pat in HTML_CHANNELS:
-        try:
-            html = http(url, 25)
-        except Exception as e:
-            print(f"  {name}博客 失手:", e); continue
+    pages = fetch_all([url for _, url, _ in HTML_CHANNELS], PAGES_LIMIT)
+    for (name, url, pat), page in zip(HTML_CHANNELS, pages):
+        if isinstance(page, Exception):
+            print(f"  {name}博客 失手:", page); continue
         links = []
-        for m in re.finditer(pat, html):
+        for m in re.finditer(pat, page.text):
             href = m.group(1)
             full = href if href.startswith("http") else urllib.parse.urljoin(url, href)
             links.append(full)
@@ -507,7 +782,6 @@ def from_official_html():
             slug = u.rstrip("/").split("/")[-1][:60]
             out.append({"src": "官方博客", "title": f"[{name}] {slug}", "url": u,
                         "score": 5, "note": f"{name}博客更新"})
-        time.sleep(0.4)
     return out
 
 
@@ -683,6 +957,7 @@ def from_wechat_mp():
 
 # ---------- 主流程 ----------
 def main():
+    global _route_end
     use_x = "--x" in sys.argv
     stamp = datetime.now()
     print(f"抢跑雷达开机 {stamp.strftime('%Y-%m-%d %H:%M')} use_x={use_x}")
@@ -699,9 +974,16 @@ def main():
 
     all_sigs = []
     for name, fn in routes:
-        got = fn()
-        print(f"  {name}: {len(got)} 条")
+        start = time.monotonic()
+        _route_end = start + ROUTE_LIMIT
+        try:
+            got = fn()
+        except Exception as e:                     # 一路出错只丢这一路
+            print(f"  {name} 出错，跳过:", repr(e)[:200]); got = []
+        print(f"  {name}: {len(got)} 条，{time.monotonic() - start:.0f} 秒")
         all_sigs += got
+    if not all_sigs:                               # 一家都没反应，多半是自己这边断网：报错收场，别拿空数据当这一轮的结果
+        sys.exit("一条都没抓到，多半是断网了。台账没动。")
 
     # 社区源质量门槛（学 Horizon 的 min_score：低热度社区帖降权，防一股脑全筛）
     for s in all_sigs:
@@ -734,9 +1016,11 @@ def main():
         for s in fresh[:30]:
             tag = " 🐟大鱼" if (s.get("big") and s["score"] >= 9) else (" ·候选" if s.get("big") else "")
             f.write(f"- 【{s['src']}】{s['title'][:100]}{tag}\n  {s['url']}\n")
-    ledger["seen"] = dict(list(ledger["seen"].items())[-8000:])
-    ledger["items"] = dict(list(ledger.get("items", {}).items())[-8000:])
-    json.dump(ledger, open(LEDGER, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    keep = page_keys() if max(len(ledger["seen"]), len(ledger["items"])) > LEDGER_MAX else None
+    if keep is not None:                           # 这一轮还看得见的也留着：删了下一轮又会当成新条目
+        keep |= {ledger_key(s["url"]) for s in all_sigs if s.get("url")}
+        ledger["seen"], ledger["items"] = trim(ledger["seen"], keep), trim(ledger["items"], keep)
+    save_json(LEDGER, ledger)
 
     bigs_now = [s for s in fresh if s.get("big") and s["score"] >= 9]
     # 大鱼台账：逮到就记，快照取近 24h（防"早先逮到本轮丢"）

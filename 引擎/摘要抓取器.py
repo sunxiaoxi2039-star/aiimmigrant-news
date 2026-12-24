@@ -2,10 +2,9 @@
 # -*- coding: utf-8 -*-
 # 摘要抓取器 —— D2 必修1：从雷达既有 RSS 信源拉「摘要正文」，喂给打分与中文加工
 #   病根（Fable 二审）：模型只见标题，卡片只能复述标题。本模块补正文侧供给。
-#   信源清单同步自 ~/ai-radar/抢跑雷达.py RSS_FEEDS + 回填器.py TRIAL_FEEDS（2026-09-16 快照，
-#   只读镜像不 import 雷达本体——雷达归另一路 agent，扩源后这里跟着加即可）。
-# 抓取礼节（规格书 §3）：自定义 UA、ETag/Last-Modified 条件请求、失败指数退避（2s/8s）、
-#   单源失败不拖全轮、源间 0.4s 间隔。全部免费公开 RSS，零 Key。
+#   抓取（总时限、几家网站一起抓、按声明的编码解）和停用名单用雷达那一份，见 雷达/抢跑雷达.py。
+# 抓取礼节（规格书 §3）：自定义 UA、ETag/Last-Modified 条件请求、同一家网站排队抓、
+#   单源失败不拖全轮。全部免费公开 RSS，零 Key。
 # 产物：产物/摘要缓存.json
 #   {"generated_at":..., "feeds":{feed_url:{etag,last_modified,fetched_at,n}},
 #    "urls":{norm_url: 摘要正文(≤SUMMARY_MAX)}, "failures":[...]}
@@ -13,11 +12,10 @@
 #   /opt/homebrew/bin/python3 摘要抓取器.py            # 刷新缓存（条件请求，304 不重解析）
 #   /opt/homebrew/bin/python3 摘要抓取器.py --fresh    # 无视 ETag 全量重拉
 # 管线消费：load() 只读（绝不联网），body_for() 给出 条目→正文 的统一出口。
-import json, os, re, sys, time, html
-import urllib.request, urllib.error
-from datetime import datetime, timedelta
+import itertools, json, os, re, sys
+from datetime import datetime, timedelta, timezone
 
-from 共用 import WORK, norm_url, flat, norm_for_match, strip_html_stable
+from 共用 import PROJ, RADAR_DATA, WORK, norm_url, flat, norm_for_match, strip_html_stable, to_utc
 
 CACHE_FILE = os.path.join(WORK, "摘要缓存.json")
 SUMMARY_MAX = 1500          # 防爆上下文：正文截前 1500 字符（军令口径）
@@ -26,8 +24,7 @@ MIN_USEFUL = 40             # 比这还短的"摘要"基本是标题复读，不
 # 摘要缓存省的是解析时间不是钱，过期重拉只是普通 HTTP 条件请求，零模型花费。
 URL_TTL_H = 48
 
-UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-      "Accept-Language": "en,zh;q=0.8"}
+REFRESH_LIMIT = 300         # 全部来源一共最多抓几秒
 
 # (信源名, feed URL) —— 只含雷达既有 RSS 路；HTML 差分通道（Anthropic/Mistral 等）无摘要可拉，不在此列
 FEEDS = [
@@ -41,6 +38,7 @@ FEEDS = [
     ("NVIDIA生成式AI", "https://developer.nvidia.com/blog/category/generative-ai/feed/"),
     ("宝玉博客", "https://baoyu.io/feed.xml"),
     ("Claude Code Release", "https://github.com/anthropics/claude-code/releases.atom"),
+    ("Claude.dev", "https://claude.dev/rss.xml"),
     ("OpenAI Skills动态", "https://github.com/openai/skills/commits/main.atom"),
     ("IT之家", "https://www.ithome.com/rss/"),
     ("TheVerge-AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
@@ -62,6 +60,15 @@ FEEDS = [
     ("The Decoder", "https://the-decoder.com/feed/"),
 ]
 
+# 雷达后来接的来源：只留他们自己写的导语，最多 SHORT_MAX 个字符（和台账备注、页面引句同一个上限），
+# 而且只留雷达收下、三天内发布的条目。文字是别人的，这份缓存又跟着影子分支公开，够判断、够写一句话就行。
+# 综合大报和企业新闻室直接用雷达的名单，另外这些是官方博客、从业者博客和营销媒体。
+SHORT_MAX = 200
+SHORT_DAYS = 3
+SHORT_NAMES = ("Lex中文精读(乔木)", "GoogleDevelopers", "Databricks", "MicrosoftResearch", "MIT News AI", "Sierra",
+               "TogetherAI", "AI as Normal Technology", "EmbraceTheRed", "TomTunguz", "Cursor Changelog", "METR",
+               "HamelHusain", "Midjourney Updates", "SakanaAI", "HubSpot-Marketing", "AdExchanger")
+
 
 def _strip_html(s):
     """CDATA/HTML → 纯文本。D3 #2 顺序修复 + D4 修复包升级：
@@ -71,9 +78,11 @@ def _strip_html(s):
     return strip_html_stable(s)
 
 
-def parse_feed(xml):
-    """RSS/Atom → [(url, title, 摘要正文)]。摘要取 description/content/summary 中最长者。"""
+def parse_feed(xml, short=False):
+    """RSS/Atom → [(url, title, 摘要正文)]。摘要取 description/content/summary 中最长者。
+    short：只看前 50 条（雷达最多也只看这么多），只取导语 description/summary，不碰全文。"""
     out = []
+    blocks = lambda tag: itertools.islice(re.finditer(rf"<{tag}\b[^>]*>(.*?)</{tag}>", xml, re.S), 50 if short else None)
 
     def _link_of(block, atom):
         if atom:
@@ -95,102 +104,89 @@ def parse_feed(xml):
         m = re.search(rf"<{tag}(?: [^>]*)?>(.*?)</{tag}>", block, re.S | re.I)
         return m.group(1) if m else ""
 
-    for m in re.finditer(r"<item>(.*?)</item>", xml, re.S):
+    for m in blocks("item"):
         b = m.group(1)
         title = _strip_html(_text(b, "title"))
-        desc = max((_strip_html(_text(b, "description")),
-                    _strip_html(_text(b, "content:encoded")),
-                    _strip_html(_text(b, "encoded"))), key=len)
+        desc = max((_strip_html(_text(b, t)) for t in
+                    (("description",) if short else ("description", "content:encoded", "encoded"))), key=len)
         out.append((_link_of(b, False), title, desc))
     if not out:  # Atom
-        for m in re.finditer(r"<entry>(.*?)</entry>", xml, re.S):
+        for m in blocks("entry"):
             b = m.group(1)
             title = _strip_html(_text(b, "title"))
-            summ = max((_strip_html(_text(b, "summary")),
-                        _strip_html(_text(b, "content"))), key=len)
+            summ = max((_strip_html(_text(b, t)) for t in (("summary",) if short else ("summary", "content"))), key=len)
             out.append((_link_of(b, True), title, summ))
     return out
 
 
-def decode_feed(raw, ctype=""):
-    """字节 → 文字。先按 UTF-8；解不动才按它自己声明的编码（2026-12-24：Golem 的订阅源是 ISO-8859-1，
-    硬按 UTF-8 解会把 ä ö ü ß 全丢掉，标题和引句都登成错字）。声明 latin-1 的按 cp1252 解，和浏览器一致。"""
-    try:
-        return raw.decode("utf-8")
-    except UnicodeDecodeError:
-        pass
-    m = re.search(rb'<\?xml[^>]*encoding=["\']([\w.-]+)', raw[:200]) or \
-        re.search(rb'charset=["\']?([\w.-]+)', (ctype or "").encode("ascii", "ignore"), re.I)
-    name = m.group(1).decode("ascii").lower() if m else "utf-8"
-    try:
-        return raw.decode("cp1252" if name in ("iso-8859-1", "latin-1", "latin1") else name, "ignore")
-    except LookupError:
-        return raw.decode("utf-8", "ignore")
+def _radar():
+    """雷达模块。用到才导入：只读缓存的那几步不需要它。"""
+    path = os.path.join(PROJ, "雷达")
+    if path not in sys.path:
+        sys.path.append(path)
+    import 抢跑雷达
+    return 抢跑雷达
 
 
-def _http_conditional(url, etag=None, last_modified=None, timeout=25):
-    """条件请求。返回 (status, body, etag, last_modified)；status 200/304/失败抛异常。"""
-    headers = dict(UA)
-    if etag:
-        headers["If-None-Match"] = etag
-    if last_modified:
-        headers["If-Modified-Since"] = last_modified
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, decode_feed(r.read(), r.headers.get("Content-Type")), r.headers.get("ETag"), r.headers.get("Last-Modified")
+def _radar_recent(days=SHORT_DAYS):
+    """雷达收下的、这几天发布的条目：{规范网址}。没写发布时间的，按雷达第一次见到它的时间算。"""
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    try:
+        with open(os.path.join(RADAR_DATA, "抢跑台账.json"), encoding="utf-8") as f:
+            items = json.load(f)["items"].values()
+        return {norm_url(it.get("url")) for it in items if (to_utc(it.get("pub") or it.get("when")) or since) > since}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        print("  雷达台账读不出来，后来接的来源这一轮不留导语:", repr(e)[:120])
+        return set()
+
+
+def _clip(text, n):
+    """最多 n 个字符，尽量不从单词中间切断。"""
+    if len(text) <= n:
+        return text
+    cut = text[:n + 1].rfind(" ")
+    return text[:cut if cut > n // 2 else n].rstrip()
 
 
 def refresh(force=False):
-    """刷新摘要缓存。逐源条件请求；失败退避重试 2 次后放弃该源（不拖全轮）。"""
-    cache = load()
+    """刷新摘要缓存。带着 ETag 问一遍，没变的（304）和没抓到的都沿用旧缓存。
+    只留导语的那些每次整份拿：要留哪几条得看这一轮的台账，对方没变不等于我们不用重挑。"""
+    radar, cache = _radar(), load()
     feeds_meta = cache.get("feeds", {})
     urls = cache.get("urls", {})
     url_times = dict(cache.get("url_times") or {})   # M6：TTL 剪枝的时间账
     round_keys = set()
     failures = []
-    for name, feed_url in FEEDS:
-        meta = feeds_meta.get(feed_url, {})
-        status = body = etag = lm = None
-        for attempt in range(3):
-            try:
-                kw = {} if force or not meta else {"etag": meta.get("etag"), "last_modified": meta.get("last_modified")}
-                status, body, etag, lm = _http_conditional(feed_url, **kw)
-                break
-            except urllib.error.HTTPError as e:
-                if e.code == 304:
-                    status = 304
-                    break
-                last = f"HTTP {e.code}"
-                if e.code in (404, 410):
-                    break  # 永久死链不重试（礼节：别轰炸）
-                time.sleep([2, 8][min(attempt, 1)])
-            except Exception as e:
-                last = str(e)[:90]
-                time.sleep([2, 8][min(attempt, 1)])
-        else:
-            failures.append(f"{name}: {last}")
-            print(f"  {name}: 失败（跳过，用旧缓存） {last}", flush=True)
+    short = {n for n in radar.GENERAL_NEWS_SOURCES if "gnews" not in n} | set(SHORT_NAMES)      # 检索桥的导语只是一串链接，不要
+    feeds = [(n, u, False) for n, u in FEEDS] + [(n, u, True) for n, u, _ in radar.RSS_FEEDS if n in short]
+    feeds = [f for f in feeds if f[0] not in radar.DISABLED_SOURCES]
+    recent, ask = _radar_recent(), {}
+    for _, u, is_short in feeds:
+        meta = {} if force or is_short else feeds_meta.get(u) or {}
+        ask[u] = {k: v for k, v in (("If-None-Match", meta.get("etag")), ("If-Modified-Since", meta.get("last_modified"))) if v}
+    for (name, feed_url, is_short), page in zip(feeds, radar.fetch_all([f[1] for f in feeds], REFRESH_LIMIT, headers=ask)):
+        meta, stamp = feeds_meta.get(feed_url, {}), datetime.now().isoformat(timespec="seconds")
+        if isinstance(page, Exception):
+            failures.append(f"{name}: {str(page)[:90]}")
+            print(f"  {name}: 失败（跳过，用旧缓存） {str(page)[:90]}", flush=True)
             continue
-        if status == 304:
-            feeds_meta[feed_url] = dict(meta, fetched_at=datetime.now().isoformat(timespec="seconds"))
+        if page.status == 304:
+            feeds_meta[feed_url] = dict(meta, fetched_at=stamp)
             print(f"  {name}: 304 未变（{meta.get('n', '?')} 条缓存沿用）", flush=True)
-        else:
-            items = parse_feed(body or "")
-            n = 0
-            for u, title, desc in items:
-                if not u or len(desc) < MIN_USEFUL:
-                    continue
-                if desc == title or norm_for_eq(desc) == norm_for_eq(title):
-                    continue  # 摘要=标题复读，喂了等于没喂
-                key = norm_url(u)
-                if key:
-                    urls[key] = desc[:SUMMARY_MAX]
-                    round_keys.add(key)
-                    n += 1
-            feeds_meta[feed_url] = {"etag": etag, "last_modified": lm, "fetched_at":
-                                    datetime.now().isoformat(timespec="seconds"), "n": n}
-            print(f"  {name}: {len(items)} 条 → 有效摘要 {n}", flush=True)
-        time.sleep(0.4)
+            continue
+        items, n = parse_feed(page.text, is_short), 0
+        for u, title, desc in items:
+            if not u or len(desc) < MIN_USEFUL:
+                continue
+            if desc == title or norm_for_eq(desc) == norm_for_eq(title):
+                continue  # 摘要=标题复读，喂了等于没喂
+            key = norm_url(u)
+            if key and (not is_short or key in recent and key not in round_keys):
+                urls[key] = _clip(desc, SHORT_MAX) if is_short else desc[:SUMMARY_MAX]
+                round_keys.add(key)
+                n += 1
+        feeds_meta[feed_url] = {"etag": page.etag, "last_modified": page.modified, "fetched_at": stamp, "n": n}
+        print(f"  {name}: {len(items)} 条 → 有效摘要 {n}", flush=True)
     # M6：本轮活跃条目时间戳刷新 + 48h TTL 剪枝（进仓体积上界；过期条目下轮需要时重拉）
     _now = datetime.now()
     for k in round_keys:
@@ -199,8 +195,9 @@ def refresh(force=False):
     payload = {"generated_at": datetime.now().isoformat(timespec="seconds"),
                "feeds": feeds_meta, "urls": urls, "url_times": url_times, "failures": failures}
     os.makedirs(WORK, exist_ok=True)
-    with open(CACHE_FILE, "w", encoding="utf-8") as f:
+    with open(CACHE_FILE + ".tmp", "w", encoding="utf-8") as f:      # 先写临时文件再换名，中途停掉也不留半截
         json.dump(payload, f, ensure_ascii=False)
+    os.replace(CACHE_FILE + ".tmp", CACHE_FILE)
     print(f"摘要缓存 → {CACHE_FILE}（可匹配 URL {len(urls)} 个；失败 {len(failures)} 路）")
     return payload
 

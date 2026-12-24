@@ -15,7 +15,7 @@ about.html      关于/免责/纠错/AI 辅助标注
 data/           精选库 JSON 快照 + CI 状态件（台账/缓存，见下）
 generator/      网站生成器 v2
 引擎/           引擎仓内副本（十件，见下「同步纪律」）
-雷达/           抢跑雷达 CI 副本（原件零触碰）
+雷达/           抢跑雷达的云端副本 + 单元测试
 CNAME           news.aiimmigrant.de
 .github/        Actions workflow + CI_MODE 模式开关
 ```
@@ -35,6 +35,9 @@ shadow = 只推 `ci/shadow-<ts>` 分支 + 开 PR，**不碰 main**；切 live = 
 
 - 触发：`workflow_dispatch` 手动 + cron 每 6 小时（`17 */6 * * *`，影子期节奏，Phase 2 再议）
 - 链路：雷达（纯 RSS/HTML 零凭据）→ 摘要 → 引擎（条件）→ 发布链五门禁原样 → 影子 PR
+- 时限：一次任务最多 50 分钟。来源再多、几家同时没反应，雷达也最多 18 分钟，摘要最多 5 分钟，
+  到点就带着已经抓到的往下走（时限写在 `雷达/抢跑雷达.py` 的「抓网页」一节）。
+  一条都没抓到就报错停下，不推空的影子分支
 - **烧钱纪律**：DeepSeek 是按量付费。**影子期不配 Secret**——引擎层在 workflow 里 SKIP（打印
   三步指引退出 0），零双烧。Phase 2 切 live 前须按实账单报价（近 3 天日均 ÷ 轮数）并经站主点头。
 - **配 Secret 三步**（Phase 2 时才做）：① 仓库页 Settings → Secrets and variables → Actions →
@@ -47,8 +50,8 @@ shadow = 只推 `ci/shadow-<ts>` 分支 + 开 PR，**不碰 main**；切 live = 
 
 | 文件 | 上界规则 |
 |---|---|
-| data/雷达/抢跑台账.json | seen/items 各 8000 条封顶（雷达自身截断） |
-| data/引擎产物/摘要缓存.json | 条目 48h TTL 剪枝（每轮落盘前） |
+| data/雷达/抢跑台账.json | seen/items 各 8000 条封顶，从最旧的删；页面上在用的、这一轮还看得见的不删 |
+| data/引擎产物/摘要缓存.json | 条目 48h TTL 剪枝（每轮落盘前）；后来接的大报和博客只留三天内的，每条最多 200 个字符（名单见 摘要抓取器.py 的 SHORT_NAMES） |
 | data/引擎产物/页面正文缓存.json | 条目按 fetched_at 48h TTL 剪枝（落盘前） |
 | data/引擎产物/发布-台账.jsonl / 告警-日志.jsonl | 追加型小台账，月度复盘 |
 
@@ -57,5 +60,5 @@ shadow = 只推 `ci/shadow-<ts>` 分支 + 开 PR，**不碰 main**；切 live = 
 - **引擎**：Mac 原件在 `ZCodeProject/AI资讯站/引擎/`。改原件必须同步本仓 `引擎/` 副本（十件：
   管线/共用/加工层/去重器/摘要抓取器/正文抽取器/大厂通道/发布链/翻译层/scoring.zh+de.json）。
   Phase 2 后建议以本仓为源。
-- **雷达**：`雷达/抢跑雷达.py` 是 `~/ai-radar/抢跑雷达.py` 的 CI 副本（2026-09-21 快照，delta
-  仅 3 处 env 钩，见副本头注）。改原件必须重新快照。
+- **雷达**：`雷达/抢跑雷达.py` 是引擎那份雷达的云端副本。信源清单、停用名单、标题闸要和那份一字不差，
+  不一样的几处写在文件开头。改完跑 `python3 雷达/单元测试.py`：只用本机起的假网站，不连外网。
