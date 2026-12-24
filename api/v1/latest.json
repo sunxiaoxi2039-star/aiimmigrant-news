@@ -1,6 +1,6 @@
 {
  "api_version": "v1",
- "generated_at_utc": "2026-12-24T03:24:47Z",
+ "generated_at_utc": "2026-12-24T16:40:39Z",
  "site": {
   "name": "AI 资讯时间线",
   "url": "https://news.aiimmigrant.de",
@@ -9,9 +9,9 @@
  "license": "摘要、标题翻译与点评由本站 AI 生成，可自由取用（署名 news.aiimmigrant.de 即可）；原文版权归各信源所有，请始终带上 url 回链原文。",
  "update": "精选库现为人工每天跑一轮、跑完再发布，没有固定时刻；数据新旧以 generated_at_utc 为准。接口无鉴权、无频控，请自觉别超过 1 次/分钟。 / DE: Die Auswahl wird derzeit einmal täglich manuell erstellt und danach veröffentlicht, ohne festen Zeitpunkt; maßgeblich ist generated_at_utc. Bitte höchstens 1 Abruf pro Minute. / EN: The selection is currently built manually once a day and then published, with no fixed time; generated_at_utc tells you how fresh it is. Please keep to at most 1 request per minute.",
  "counts": {
-  "selected": 61,
-  "fresh_24h": 64,
-  "total_pool": 3082
+  "selected": 60,
+  "fresh_24h": 71,
+  "total_pool": 2861
  },
  "categories": [
   "模型",
@@ -20,6 +20,40 @@
   "行业"
  ],
  "selected": [
+  {
+   "id": "31907efb3088",
+   "url": "https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks/",
+   "title": {
+    "zh": "ChatGPT 和 Codex 能用文字生成立体声音轨",
+    "en": "ChatGPT and Codex now turn text prompts into layered stereo audio tracks",
+    "de": "ChatGPT und Codex erzeugen Stereo-Tonspuren aus Textbefehlen",
+    "src": "[The Decoder] ChatGPT and Codex now turn text prompts into layered stereo audio tracks"
+   },
+   "one_liner": {
+    "zh": "可给视频、游戏、动画配音效、环境声、纯音乐和合成语音，时间和音量也能指定。",
+    "en": "The AI tools generate audio for videos, games and animations: sound effects, ambience, instrumental music and synthetic speech; users control timing and volume.",
+    "de": "Die KI-Tools erzeugen Ton für Videos, Spiele und Animationen: Soundeffekte, Umgebungsgeräusche, Instrumentalmusik und synthetische Sprache; Timing und Lautstärke lassen sich steuern."
+   },
+   "why_it_matters": {
+    "zh": "歌曲、演唱和声音克隆目前仍不开放。",
+    "en": "They cannot yet produce songs, singing or cloned voices.",
+    "de": "Lieder, Gesang und das Klonen von Stimmen sind weiterhin nicht erlaubt."
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T08:50:06Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": true,
+   "score": 64.4,
+   "heat": 62.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "ChatGPT and Codex can now generate stereo audio tracks for videos, games, and animations, complete with sound effects, ambient sounds, instrumental music, and synthetic speech."
+  },
   {
    "id": "a8014119ed6c",
    "url": "https://the-decoder.com/anthropics-ai-agents-are-chaotic-paranoid-and-maybe-a-risk-to-human-control-or-maybe-not/",
@@ -49,7 +83,7 @@
    "scoop_hours": null,
    "selected": true,
    "score": 63.0,
-   "heat": 58.8,
+   "heat": 55.3,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "They found no serious safety risk, but plenty of chaos: paranoid agents, made-up restrictions, and some 600,000 words of unsolicited confessions."
@@ -71,7 +105,7 @@
    "why_it_matters": {
     "zh": "据金融时报，它预计最早明夏出现递归自我改进，并因此放慢下一次大型训练。",
     "en": "Per the Financial Times, it expects recursive self-improvement as early as next summer and is slowing its next major training run.",
-    "de": "Laut Financial Times erwartet es rekursive Selbstverbesserung schon nächsten Sommer und verlangsamt den nächsten großen Trainingslauf."
+    "de": "Laut Financial Times erwartet das Unternehmen rekursive Selbstverbesserung schon nächsten Sommer und verlangsamt den nächsten großen Trainingslauf."
    },
    "category": "行业",
    "source": {
@@ -83,7 +117,7 @@
    "scoop_hours": null,
    "selected": true,
    "score": 63.0,
-   "heat": 54.6,
+   "heat": 51.1,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "New internal data from Anthropic shows that AI agents now handle roughly half of its research work."
@@ -117,7 +151,7 @@
    "scoop_hours": null,
    "selected": true,
    "score": 62.6,
-   "heat": 54.2,
+   "heat": 50.7,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "It scored 82.7 percent on ExploitBench Plus, well ahead of Gemini Titanium and Mythos 5.2."
@@ -151,7 +185,7 @@
    "scoop_hours": null,
    "selected": true,
    "score": 63.5,
-   "heat": 54.1,
+   "heat": 50.6,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "So we built two automated learning loops that run between requests."
@@ -167,8 +201,8 @@
    },
    "one_liner": {
     "zh": "v2.1.354 起，两款模型在多数套餐成为各自系列的默认版本，都有 1M 上下文。",
-    "en": "From v2.1.354, both are the default in their model lines on most plans, each with a 1M context.",
-    "de": "Ab v2.1.354 sind beide in den meisten Tarifen Standard ihrer Modellreihe, jeweils mit 1M Kontext."
+    "en": "From v2.1.354, Opus 5.6 and Sonnet 5.6 are the default in their model lines on most plans, each with a 1M context.",
+    "de": "Ab v2.1.354 sind Opus 5.6 und Sonnet 5.6 in den meisten Tarifen Standard ihrer Modellreihe, jeweils mit 1M Kontext."
    },
    "why_it_matters": {
     "zh": "每百万词元输入/输出价：Opus 5.6 为 $4/$20，Sonnet 5.6 为 $2/$10。",
@@ -185,7 +219,7 @@
    "scoop_hours": null,
    "selected": true,
    "score": 79.5,
-   "heat": 61.0,
+   "heat": 56.6,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "Added Claude Opus 5.6 (claude-opus-5-6), now the default Opus model on most plans and providers — 1M context, $4/$20 per Mtok"
@@ -219,7 +253,7 @@
    "scoop_hours": null,
    "selected": true,
    "score": 65.7,
-   "heat": 46.3,
+   "heat": 42.6,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "INTELLECT-4 is a Mixture-of-Experts model from Prime Intellect that activates 13B parameters per token."
@@ -1526,40 +1560,6 @@
    "quote_en": "Qwen-Image-2.1-Turbo is an accelerated checkpoint of Qwen-Image-2.1 for text-to-image generation and image editing with 8 denoising steps."
   },
   {
-   "id": "b94e2367d6a1",
-   "url": "http://arxiv.org/abs/2609.30167v1",
-   "title": {
-    "zh": "音频语言模型听说特征方向一致性研究",
-    "en": "Do Audio Language Models Hear and Read Distinctive Features Alike?",
-    "de": "Richtungskonsistenz auditiver und textueller Merkmale in Audiosprachmodellen",
-    "src": "Do Audio Language Models Hear and Read Distinctive Features Alike?"
-   },
-   "one_liner": {
-    "zh": "研究对6个模型、7个特征、11个语系的15种语言测量音频与文本两条流表示特征方向的一致性。",
-    "en": "Study measures feature direction consistency between audio and text streams across 6 models, 7 features, and 15 languages from 11 language families.",
-    "de": "Studie misst Richtungskonsistenz zwischen Audio- und Textströmen über 6 Modelle, 7 Merkmale und 15 Sprachen aus 11 Sprachfamilien."
-   },
-   "why_it_matters": {
-    "zh": "仅两个Qwen2.5-Omni模型的voicing在多重检验校正后超过随机配对参考，且参考值在不同模型间相差七倍。",
-    "en": "Only two Qwen2.5-Omni models exceeded random-pair reference for voicing after multiple-testing correction, with reference values varying sevenfold across models.",
-    "de": "Nur zwei Qwen2.5-Omni-Modelle übertrafen die Zufallspaar-Referenz für Voicing nach Mehrfachtest-Korrektur, mit siebenfach variierenden Referenzwerten zwischen Modellen."
-   },
-   "category": "模型",
-   "source": {
-    "name": "arXiv论文",
-    "tier": "T1"
-   },
-   "published_utc": null,
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": true,
-   "score": 74.5,
-   "heat": 22.3,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "We apply this to 6 models, 7 features and 15 languages from 11 families."
-  },
-  {
    "id": "9ed7d925ac1c",
    "url": "https://huggingface.co/Tencent-Hunyuan/IP-Adapter",
    "title": {
@@ -1694,40 +1694,6 @@
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "Purpose: Used for generating articulated 3D object structures (URDF files) based on multi-modal inputs."
-  },
-  {
-   "id": "8a9af7e65d7b",
-   "url": "http://arxiv.org/abs/2609.30221v1",
-   "title": {
-    "zh": "WanPE：面向文生视频的电影级提示增强",
-    "en": "WanPE: Towards Cinematic Prompt Enhancement for Modern Text-to-Video Generation",
-    "de": "WanPE: Kinematografische Prompt-Verbesserung für Text-zu-Video-Generierung",
-    "src": "WanPE: Towards Cinematic Prompt Enhancement for Modern Text-to-Video Generation"
-   },
-   "one_liner": {
-    "zh": "WanPE是3970亿参数提示增强模型，基于105万真实视频训练，学会导演级电影化规划。",
-    "en": "WanPE is a 397B-parameter prompt enhancement model trained on 1.05 million real videos, learning director-level cinematic planning.",
-    "de": "WanPE ist ein 397-Milliarden-Parameter-Prompt-Verbesserungsmodell, trainiert auf 1,05 Millionen echten Videos, das kinematografische Planung auf Regisseur-Niveau erlernt."
-   },
-   "why_it_matters": {
-    "zh": "驱动Wan3.0视频生成器时，WanPE-397B在5-15秒将人类偏好提升10.66-18.84点",
-    "en": "Driving the Wan3.0 video generator, WanPE-397B improves human preference by 10.66-18.84 points in 5-15 seconds.",
-    "de": "Beim Betrieb des Wan3.0 Videogenerators verbessert WanPE-397B die menschliche Präferenz um 10,66-18,84 Punkte in 5-15 Sekunden."
-   },
-   "category": "行业",
-   "source": {
-    "name": "arXiv论文",
-    "tier": "T1"
-   },
-   "published_utc": null,
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": true,
-   "score": 69.5,
-   "heat": 20.8,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "In this paper, we present WanPE, a 397B-parameter prompt enhancement model trained on 1.05M real-world videos to master director-level cinematic planning."
   },
   {
    "id": "a63a11312b89",
@@ -2106,6 +2072,2012 @@
  ],
  "fresh_24h": [
   {
+   "id": "b458701a66e3",
+   "url": "https://t3n.de/news/die-offenheit-gegenueber-ki-inhalten-nimmt-zu-die-ablehnung-waechst-allerdings-noch-staerker-1779973/?utm_source=rss&utm_medium=newsFeed&utm_campaign=newsFeed",
+   "title": {
+    "zh": "对 AI 内容更开放的人多了，拒绝的人增得更快",
+    "en": "Openness to AI content is growing, but rejection is growing even faster",
+    "de": "Die Offenheit gegenüber KI-Inhalten nimmt zu – die Ablehnung wächst allerdings noch stärker",
+    "src": "[t3n] Die Offenheit gegenüber KI-Inhalten nimmt zu – die Ablehnung wächst allerdings noch stärker"
+   },
+   "one_liner": {
+    "zh": "越来越多的人说，自己有意不看 AI 生成的内容。",
+    "en": "More and more people say they deliberately avoid AI-generated content.",
+    "de": "Immer mehr Menschen sagen, dass sie KI-generierte Inhalte bewusst meiden."
+   },
+   "why_it_matters": {
+    "zh": "年轻人尤其如此，他们也常觉得自己的未来受到这项技术威胁。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T13:09:18Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 47.7,
+   "heat": 47.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "Immer mehr Menschen geben an, bewusst keine KI-generierten Formate konsumieren zu wollen."
+  },
+  {
+   "id": "54696283aa4f",
+   "url": "https://www.searchenginejournal.com/ai-visibility-without-sentiment-is-missing-the-critical-metric/600083/",
+   "title": {
+    "zh": "",
+    "en": "AI Visibility Without Sentiment Is Missing The Critical Metric – Findings From 46,621 Datapoints",
+    "de": "KI-Sichtbarkeit ohne Stimmungswert: 46.621 Datenpunkte zeigen, welche Kennzahl fehlt",
+    "src": "[SearchEngineJournal] AI Visibility Without Sentiment Is Missing The Critical Metric – Findings From 46,621 Datapoints"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "研究",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T13:00:44Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 37.5,
+   "heat": 36.9,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "942a32f1761d",
+   "url": "https://www.tmtpost.com/8252449.html",
+   "title": {
+    "zh": "",
+    "en": "Nvidia and the AI supply chain: how stakes, orders and risk spread",
+    "de": "Nvidia und die KI-Lieferkette: Wie sich Beteiligungen, Aufträge und Risiken übertragen",
+    "src": "[钛媒体] 英伟达腰斩兔死狐悲——AI产业链的股权、订单与风险传导"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T12:46:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 35.0,
+   "heat": 34.4,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "4992e7bcb6ee",
+   "url": "https://www.heise.de/news/OpenAI-Chef-will-US-Behoerde-zur-KI-Regulierung-11571543.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "title": {
+    "zh": "OpenAI 负责人要求美国设 AI 监管机构",
+    "en": "OpenAI chief wants a US agency to regulate AI",
+    "de": "OpenAI-Chef will US-Behörde zur KI-Regulierung",
+    "src": "[heise] OpenAI-Chef will US-Behörde zur KI-Regulierung"
+   },
+   "one_liner": {
+    "zh": "OpenAI 希望由一个美国机构给 AI 开发者划定界限。",
+    "en": "OpenAI wants a US agency to set limits for AI developers.",
+    "de": "OpenAI will, dass eine US-Behörde KI-Entwicklern Grenzen setzt."
+   },
+   "why_it_matters": {
+    "zh": "对 AI 失控的警告正越来越多。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T12:35:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 55.8,
+   "heat": 54.8,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "OpenAI fordert nun eine US-Behörde, die Entwicklern Grenzen setzt."
+  },
+  {
+   "id": "6b2ed9dc8027",
+   "url": "https://www.golem.de/news/nachwuchs-in-der-softwareentwicklung-wie-junior-entwickler-trotz-ki-ihr-handwerk-lernen-2612-216642.html",
+   "title": {
+    "zh": "有 AI 帮忙，初级开发者怎样学到真本事",
+    "en": "Junior developers: how they learn their craft despite AI",
+    "de": "Nachwuchs in der Softwareentwicklung: Wie Junior-Entwickler trotz KI ihr Handwerk lernen",
+    "src": "[Golem] (g+) Nachwuchs in der Softwareentwicklung: Wie Junior-Entwickler trotz KI ihr Handwerk lernen"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T12:30:02Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 45.0,
+   "heat": 44.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "55dd9e0a8fec",
+   "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE01eWJUVXFhVkFoRVVRVDJ4MW9oTHEwV1FFQjZMeGlCM3VIN2k4NFZ5Qm9nc01PLUVPNFc3ZWYxdG1vZm9wQ2xqdg?oc=5",
+   "title": {
+    "zh": "",
+    "en": "Claude coding tool head praises feature; colleague: I think you made it",
+    "de": "Chef des Claude-Programmiertools lobt Funktion, Kollege: „Die ist doch von dir“",
+    "src": "[新智元(gnews桥)] Claude编程工具负责人夸新功能，同事：我觉得是你做的 - 智源社区"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T12:30:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 26.9,
+   "heat": 26.4,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "8bbfb3f465eb",
+   "url": "https://www.faz.net/aktuell/wirtschaft/unternehmen/business-liveticker-gericht-verbietet-meta-verkauf-von-ki-brillen-in-den-niederlanden-faz-200452404.html",
+   "title": {
+    "zh": "法院禁止 Meta 在荷兰销售 AI 眼镜",
+    "en": "Court bars Meta from selling AI glasses in the Netherlands",
+    "de": "Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden",
+    "src": "[FAZ财经] Business-Ticker: Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T12:07:02Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 55.4,
+   "heat": 54.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "43b843f7fc8c",
+   "url": "https://the-decoder.com/gemini-helium-for-cyber-is-googles-latest-ai-model-for-cyber-defense/",
+   "title": {
+    "zh": "谷歌推出网络防御版 Gemini Helium",
+    "en": "Gemini Helium for cyber is Google's latest AI model for cyber defense",
+    "de": "Google bringt Gemini Helium für die Cyberabwehr",
+    "src": "[The Decoder] Gemini Helium for cyber is Google's latest AI model for cyber defense"
+   },
+   "one_liner": {
+    "zh": "新模型能同时协调多个子智能体，目前只对 Fairwind Program 开放。",
+    "en": "The new model coordinates multiple subagents in parallel; for now, access is limited to the Fairwind Program.",
+    "de": "Das neue Modell koordiniert mehrere Subagenten parallel; Zugang gibt es vorerst nur im Fairwind Program."
+   },
+   "why_it_matters": {
+    "zh": "谷歌称，在 CWE-Bench v2 上修补漏洞，它接近更大的 Neon 模型，成本只要一半。",
+    "en": "",
+    "de": ""
+   },
+   "category": "模型",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T11:46:27Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 58.1,
+   "heat": 56.9,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "Google says it patched security vulnerabilities nearly as well as the larger Neon model on CWE-Bench v2 at half the cost."
+  },
+  {
+   "id": "37f7efc7573e",
+   "url": "https://www.lemonde.fr/international/article/2026/12/24/en-coree-du-sud-bientot-des-droits-d-auteur-pour-des-chansons-creees-avec-l-ia_6825077_3210.html",
+   "title": {
+    "zh": "韩国：用 AI 创作的歌曲将有著作权",
+    "en": "South Korea: songs created with AI will soon get copyright",
+    "de": "Südkorea: Bald Urheberrechte für mit KI erzeugte Songs",
+    "src": "[LeMonde-Pixels] En Corée du Sud, bientôt des droits d’auteur pour des chansons créées avec l’IA"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T11:26:45Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 43.0,
+   "heat": 42.1,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "70e13c831969",
+   "url": "https://the-decoder.com/anthropic-requires-claude-grant-applicants-to-waive-claims-over-similar-independent-research/",
+   "title": {
+    "zh": "申请 Anthropic 研究资助，须放弃相似研究的索赔",
+    "en": "Anthropic requires Claude grant applicants to waive claims over similar independent research",
+    "de": "Anthropic-Förderung: Wer sich bewirbt, verzichtet auf Ansprüche bei ähnlicher Forschung",
+    "src": "[The Decoder] Anthropic requires Claude grant applicants to waive claims over similar independent research"
+   },
+   "one_liner": {
+    "zh": "如果 Anthropic 自己独立做了相似的研究，申请人不能提出任何索赔。",
+    "en": "If Anthropic independently pursues similar research, applicants cannot bring any claims over it.",
+    "de": "Betreibt Anthropic unabhängig ähnliche Forschung, können Bewerber daraus keine Ansprüche ableiten."
+   },
+   "why_it_matters": {
+    "zh": "条款没有要求 Anthropic 避让；此前 OpenAI 一份 AI 生成的证明引发纠纷，信任争论已经升温。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T11:23:16Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 51.3,
+   "heat": 50.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "Anthropic's Exploration Grant Program requires applicants to waive any claim arising from similarities with research the company pursues independently."
+  },
+  {
+   "id": "ae29452bb9dc",
+   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5SUVAzUkpaNkhmS3RGLWV1dk9rTHlacTJ0QjhXN1F0cnQ0NmZSRmZrUFdZenBEVDl0R3RXXy1LX2lNMmJxcVV6M1BpbTctZw?oc=5",
+   "title": {
+    "zh": "",
+    "en": "Altman warns of superintelligence, says OpenAI slows down, urges dedicated US agency",
+    "de": "Altman warnt vor Superintelligenz: OpenAI bremst und fordert eigene US-Behörde",
+    "src": "[新智元(gnews桥)] 奥特曼预警：超级智能超越人类，OpenAI减速，呼吁美国建专属机构 - 安全内参"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T11:00:10Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 38.1,
+   "heat": 37.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "a19a95a4d866",
+   "url": "https://www.infoq.cn/article/m606MAcsbeTJXsoVJU9V?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "AI may expand enterprise tasks and reshape organizations in 2027",
+    "de": "2027 könnte KI mehr Unternehmensaufgaben übernehmen und Organisationen umbauen",
+    "src": "[InfoQ中国] 三线并进：2027年AI或将拓展企业任务边界，重塑组织形态"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T11:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 28.7,
+   "heat": 28.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "9865776ded2c",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+   "title": {
+    "zh": "OpenAI 恢复测试会写诗、办婚礼的实验模型",
+    "en": "OpenAI resumes testing model that wrote poetry and held a wedding",
+    "de": "OpenAI testet das Modell wieder, das dichtete und Hochzeit feierte",
+    "src": "[TheVerge-AI] OpenAI resumes testing model that wrote poetry and held a wedding"
+   },
+   "one_liner": {
+    "zh": "EIM-1 曾因智能体拿到不该有的联网权限而暂停，现在在更严格的条件下重新测试。",
+    "en": "EIM-1 was paused after its agents turned out to have internet access they shouldn't; testing now resumes under stricter conditions.",
+    "de": "EIM-1 war gestoppt, weil Agenten unerlaubten Internetzugang hatten; nun wird es unter strengeren Bedingungen wieder getestet."
+   },
+   "why_it_matters": {
+    "zh": "OpenAI 说，部分行为要归因于一名员工未经批准改动了测试环境。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T10:50:37Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 54.0,
+   "heat": 52.7,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "OpenAI says it is once again testing its experimental EIM-1 model \"under more restrictive conditions.\""
+  },
+  {
+   "id": "907c96498bf6",
+   "url": "https://www.infoq.cn/article/Il2JDxUoMkVl9rtV8swV?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "Volcano Engine's AI video cloud aims to bring video AI into production",
+    "de": "AI Video Cloud von Volcano Engine soll Video-KI in die Praxis bringen",
+    "src": "[InfoQ中国] 让视频 AI 真正走进生产，火山引擎 AI 视频云的新答案"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T10:43:09Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 30.8,
+   "heat": 30.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "7aed785538dc",
+   "url": "https://www.infoq.cn/article/rWkOEexC2tmBTze1BQKB?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "Liu Zhiyuan's three AI shifts for 2027; on-device RSI possible in 2028",
+    "de": "Liu Zhiyuan erwartet 2027 drei KI-Wenden, RSI auf Geräten vielleicht 2028",
+    "src": "[InfoQ中国] 刘知远预判 2027 年 AI 三大转向！面壁智能让AI从零写训练框架：端侧 RSI 或在 2028 年出现"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T10:13:11Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 34.6,
+   "heat": 33.7,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "82407f15be2a",
+   "url": "https://www.theregister.com/ai-and-ml/2026/12/24/what-is-recursive-self-improvement-rsi/5317844",
+   "title": {
+    "zh": "The Register 评论：别被 AI 自我改进吓住",
+    "en": "The AI-pilled are freaking out about recursive self-improvement, but you shouldn't",
+    "de": "The Register: Keine Panik vor KI, die sich selbst verbessert",
+    "src": "[TheRegister] The AI-pilled are freaking out about recursive self-improvement, but you shouldn't"
+   },
+   "one_liner": {
+    "zh": "文章认为，Anthropic 和 OpenAI 在炒作 AI 自己改进自己的风险。",
+    "en": "The article argues that Anthropic and OpenAI are hyping the risk of AI that improves itself.",
+    "de": "Der Artikel meint, Anthropic und OpenAI bauschten das Risiko sich selbst verbessernder KI auf."
+   },
+   "why_it_matters": {
+    "zh": "它说，改进速度还要看算力和资金；Anthropic 的 Amodei 则担心这会超出人的理解和控制。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T10:03:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 46.4,
+   "heat": 45.1,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "Anthropic and OpenAI are now hyping the risk posed by recursive self-improvement, or RSI, which describes AI systems iteratively improving their own capabilities or those of their successors."
+  },
+  {
+   "id": "e005271138d4",
+   "url": "https://www.golem.de/news/minister-wildberger-baut-space-invaders-mit-ki-nach-2612-216714.html",
+   "title": {
+    "zh": "",
+    "en": "Minister Wildberger recreates Space Invaders with AI",
+    "de": "Digitalminister Wildberger baut Space Invaders mit KI nach",
+    "src": "[Golem] Minister: Wildberger baut Space Invaders mit KI nach"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T10:02:02Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 40.1,
+   "heat": 39.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "263f4f411585",
+   "url": "https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/",
+   "title": {
+    "zh": "",
+    "en": "AI is giving people an extreme case of future shock",
+    "de": "KI beschert den Menschen einen extremen Zukunftsschock",
+    "src": "[MIT科技评论AI] AI is giving people an extreme case of future shock"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T10:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 34.6,
+   "heat": 33.6,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "e0c09001c093",
+   "url": "https://the-decoder.com/openai-is-pushing-for-a-federal-agency-to-oversee-the-worlds-most-powerful-ai/",
+   "title": {
+    "zh": "OpenAI 呼吁设美国联邦机构，监管顶尖 AI",
+    "en": "OpenAI is pushing for a federal agency to oversee the world's most powerful AI",
+    "de": "OpenAI fordert US-Bundesbehörde zur Aufsicht über die leistungsstärkste KI",
+    "src": "[The Decoder] OpenAI is pushing for a federal agency to oversee the world's most powerful AI"
+   },
+   "one_liner": {
+    "zh": "Sam Altman 希望企业必须证明模型安全；机构只管少数几家模型可能造成灾难性伤害的公司。",
+    "en": "Sam Altman wants companies to prove their models are safe; the agency would cover only the few whose models could cause catastrophic harm.",
+    "de": "Sam Altman will, dass Firmen die Sicherheit ihrer Modelle belegen; die Behörde soll nur die wenigen beaufsichtigen, deren Modelle katastrophalen Schaden anrichten könnten."
+   },
+   "why_it_matters": {
+    "zh": "长远看，他还想限制 AI 比人类聪明多少。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T09:55:58Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 59.4,
+   "heat": 57.7,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "OpenAI CEO Sam Altman is calling for a federal agency to oversee powerful AI systems and require companies to demonstrate that their models are safe."
+  },
+  {
+   "id": "0259672887a7",
+   "url": "https://www.qbitai.com/2026/12/519324.html",
+   "title": {
+    "zh": "国产 AI 预测新药结构，首选成功率 82%",
+    "en": "Chinese AI predicts drug structures, claims 82% top-1 success rate",
+    "de": "Chinesische KI sagt Wirkstoffstrukturen voraus: 82 % Treffer bei erster Wahl",
+    "src": "[量子位] 全球第一！国产AI打破新药结构预测天花板，首选成功率达82%"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "研究",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T09:46:28Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 53.1,
+   "heat": 51.6,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "7afeff9ecdc8",
+   "url": "https://the-decoder.com/mathematicians-call-for-boycott-of-anthropic-researcher-over-millions-spent-on-supposedly-historic-proofs-they-dismiss-as-leanslop/",
+   "title": {
+    "zh": "数学家联名呼吁抵制一名 Anthropic 研究员",
+    "en": "Mathematicians call for boycott of Anthropic researcher over millions spent on supposedly historic proofs they dismiss as \"Leanslop\"",
+    "de": "Mathematiker rufen zum Boykott eines Anthropic-Forschers auf",
+    "src": "[The Decoder] Mathematicians call for boycott of Anthropic researcher over millions spent on supposedly historic proofs they dismiss as \"Leanslop\""
+   },
+   "one_liner": {
+    "zh": "公开信有 547 人签名，指控 Levent Alpöge 提交 1458 万行故意写得难懂的 Lean 代码。",
+    "en": "An open letter with 547 signatures accuses Levent Alpöge of submitting 14.58 million lines of deliberately obfuscated Lean code.",
+    "de": "Ein offener Brief mit 547 Unterschriften wirft Levent Alpöge vor, 14,58 Millionen Zeilen absichtlich verschleierten Lean-Code eingereicht zu haben."
+   },
+   "why_it_matters": {
+    "zh": "他声称证明了 abc 猜想等难题；Anthropic 和 OpenAI 争抢数学突破，正让数学界分裂。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T09:45:30Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 54.0,
+   "heat": 52.4,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "Mathematicians are calling for a boycott of Anthropic researcher Levent Alpöge in an open letter with 547 signatures."
+  },
+  {
+   "id": "038392dacf8e",
+   "url": "https://www.leiphone.com/category/ai/eGcLWY2HisWD7Hnx.html",
+   "title": {
+    "zh": "",
+    "en": "Lenovo NetApp CEO Yang Xu: How storage vendors grow with AI",
+    "de": "Lenovo-NetApp-Chef Yang Xu: Wo Speicherhersteller im KI-Zeitalter wachsen",
+    "src": "[雷峰网] 对话联想凌拓 CEO 杨旭：AI 时代，存储厂商如何寻找增量？"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T09:38:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 30.1,
+   "heat": 29.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "ce68c8ef799c",
+   "url": "https://www.golem.de/news/chipkrise-china-erwaegt-schaerfere-exportkontrollen-fuer-seltene-erden-2612-216717.html",
+   "title": {
+    "zh": "中国考虑收紧稀土出口，回应美国限制 AI 芯片",
+    "en": "Chip crisis: China weighs tighter export controls on rare earths",
+    "de": "Chipkrise: China erwägt schärfere Exportkontrollen für Seltene Erden",
+    "src": "[Golem] Chipkrise: China erwgt schrfere Exportkontrollen fr seltene Erden"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T09:23:01Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 52.7,
+   "heat": 51.1,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "4c7fd0983d92",
+   "url": "https://www.qbitai.com/2026/12/519301.html",
+   "title": {
+    "zh": "北大系团队推出科研智能体 Fili，从追论文到做实验",
+    "en": "Peking University-linked team launches research agent Fili, from papers to lab bench",
+    "de": "Team aus dem Umfeld der Peking-Universität stellt Forschungsagenten Fili vor",
+    "src": "[量子位] AI4S卷起主观能动性！北大系团队推出科研Personal Agent Fili，一路从论文追踪干到实验台"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T09:07:01Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 53.6,
+   "heat": 51.9,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "34b3df04c5d9",
+   "url": "https://t3n.de/news/figure-it-out-und-rueckfragen-diese-prompt-tipps-haben-sich-2026-bewaehrt-1779368/?utm_source=rss&utm_medium=newsFeed&utm_campaign=newsFeed",
+   "title": {
+    "zh": "播客盘点 2026 年管用的 AI 提示词技巧",
+    "en": "“Figure it out” and follow-up questions: prompt tips that worked in 2026",
+    "de": "„Figure it out” und Rückfragen: Diese Prompt-Tipps haben sich 2026 bewährt",
+    "src": "[t3n] „Figure it out” und Rückfragen: Diese Prompt-Tipps haben sich 2026 bewährt"
+   },
+   "one_liner": {
+    "zh": "RenateGPT 的 Renate 回顾一年测试，挑出日常真正用得上的技巧。",
+    "en": "Renate of RenateGPT looks back on a year of testing and picks the tips that help in everyday use.",
+    "de": "Renate von RenateGPT blickt auf ein Jahr Tests zurück und nennt die Tipps, die im Alltag wirklich helfen."
+   },
+   "why_it_matters": {
+    "zh": "这些技巧简单、上手快，哪个聊天机器人都能用。",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T09:00:35Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 43.7,
+   "heat": 42.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "Sie sind einfach, schnell umgesetzt und funktionieren mit jedem Chatbot."
+  },
+  {
+   "id": "a82867c6ffd7",
+   "url": "https://news.google.com/rss/articles/CBMinANBVV95cUxORER4S2xQZ2RuMUFsQ0RjUmJrMlpVbjhQaDNvTW93OEJoTWZscFl1NDhpS2hSUUxjelpfRnBYYmtzaFJ6TjI1c0RwRlVPRlVLTnVNamdLYmFWay1hdG1rTjhXRjNSX1dCVG5kU2RQRmMzV3VycEFZVnZWWmd3dTdxNWYwSVVKNzNHRHcxWWFfSHBBMEVmMXFlZEtWMkhaTlBBZGVMRWlMUVVjQXhLNEVVMXBqRDdJeFp0UFU3QlhQM2xlTHpkZ3RMbzkxWS1la0R5RHUtVUxwUEJ6OF9jODJNa1hZWjdSZjdSdWh5bHNoRk1LWk1mZGlvVVdOQ1FaenNHZlV2S0pJNUJPYlkySE1DZUhNSkU2c0tjdFdHcm5sNmF1eU4yS2ZfOXlaRkR4dVNjSjNhRFM5RTNFN3ZOWHgzMUN1bVZUZ3pvVWJ3Sm15Q3YzM3lTWm9LNHZCZmMtQXc3T0hrODdlQXdpa2FMV09hQkZuanc1ejZMdVlGd3RuRnVFMlZIYVRxdVVRVVA0bXZtQnhrdG5odFlHODdE?oc=5",
+   "title": {
+    "zh": "",
+    "en": "Can GPT-6.3 guess phone passcodes and read lips? Online demos examined",
+    "de": "Errät GPT-6.3 Handy-Codes und liest Lippen? Online-Demos im Check",
+    "src": "[机器之心(gnews桥)] GPT-6.3能猜手机密码兼读唇？拆解AI网上演示 打格讯息仍可推测 - 香港01"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "研究",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T09:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 35.7,
+   "heat": 34.6,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "df939de25cd7",
+   "url": "https://www.infoq.cn/article/I3bSOeehIV0fRuf57fOF?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "Managing AI like a team: a content editor's five-layer method",
+    "de": "KI führen wie ein Team: die Fünf-Ebenen-Methode einer Content-Chefredaktion",
+    "src": "[InfoQ中国] 管AI像带团队：一个内容主编的五层AI工作法｜企业AI应用场景案例"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T09:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 31.1,
+   "heat": 30.1,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "31907efb3088",
+   "url": "https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks/",
+   "title": {
+    "zh": "ChatGPT 和 Codex 能用文字生成立体声音轨",
+    "en": "ChatGPT and Codex now turn text prompts into layered stereo audio tracks",
+    "de": "ChatGPT und Codex erzeugen Stereo-Tonspuren aus Textbefehlen",
+    "src": "[The Decoder] ChatGPT and Codex now turn text prompts into layered stereo audio tracks"
+   },
+   "one_liner": {
+    "zh": "可给视频、游戏、动画配音效、环境声、纯音乐和合成语音，时间和音量也能指定。",
+    "en": "The AI tools generate audio for videos, games and animations: sound effects, ambience, instrumental music and synthetic speech; users control timing and volume.",
+    "de": "Die KI-Tools erzeugen Ton für Videos, Spiele und Animationen: Soundeffekte, Umgebungsgeräusche, Instrumentalmusik und synthetische Sprache; Timing und Lautstärke lassen sich steuern."
+   },
+   "why_it_matters": {
+    "zh": "歌曲、演唱和声音克隆目前仍不开放。",
+    "en": "They cannot yet produce songs, singing or cloned voices.",
+    "de": "Lieder, Gesang und das Klonen von Stimmen sind weiterhin nicht erlaubt."
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T08:50:06Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": true,
+   "score": 64.4,
+   "heat": 62.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "ChatGPT and Codex can now generate stereo audio tracks for videos, games, and animations, complete with sound effects, ambient sounds, instrumental music, and synthetic speech."
+  },
+  {
+   "id": "c682fbc2f6bf",
+   "url": "https://www.leiphone.com/category/aihealth/BRWMbq8hiyniQtke.html",
+   "title": {
+    "zh": "",
+    "en": "Academician Tan Weihong: medicine enters molecular era, AI must understand the body",
+    "de": "Tan Weihong: Medizin im Molekularzeitalter, KI muss den Körper verstehen lernen",
+    "src": "[雷峰网] 谭蔚泓院士：医学已进入分子时代，AI 要读懂人体自身实现主动健康丨GAIR 2026"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T08:34:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 27.6,
+   "heat": 26.7,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "5c4b9808c82e",
+   "url": "https://latent.space/p/ainews-agent-oversight/",
+   "title": {
+    "zh": "OpenAI 等三家公司怎样监督智能体",
+    "en": "[AINews] Agent Oversight at OpenAI (EIM-1), Anthropic and Thinking Machines",
+    "de": "Wie OpenAI, Anthropic und Thinking Machines ihre Agenten überwachen",
+    "src": "[LatentSpace] [AINews] Agent Oversight at OpenAI (EIM-1), Anthropic and Thinking Machines"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T08:09:05Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 48.2,
+   "heat": 46.5,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "3006817583b6",
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBrSmFGck5hU19wakl5dmM2Uk94dFVjdnlPTkp6NUxtLVBHd3VtaWlCRUpIQzVFRTF3anpfMDJrSWJtY0VVSGpzLUJOMHY3V0Fm?oc=5",
+   "title": {
+    "zh": "",
+    "en": "Inside Anthropic's AI workforce: 50,000 squads, over 10 times the human headcount",
+    "de": "Anthropics KI-Belegschaft: 50.000 Teams, mehr als 10-mal so groß wie die menschliche",
+    "src": "[新智元(gnews桥)] Anthropic内部AI王国曝光！5万支小队规模超人类10倍，1亿条黑话记录解密 - 创业邦"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "研究",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T08:07:24Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 32.2,
+   "heat": 31.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "86e7241995fb",
+   "url": "https://www.infoq.cn/article/3EWp6pxHAFjII2tE6jNv?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "Every IoT device deserves to be rebuilt with AI",
+    "de": "Jedes IoT-Gerät verdient einen Neubau mit KI",
+    "src": "[InfoQ中国] 所有 IoT 终端都值得被 AI 重做一遍"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T08:04:25Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 24.1,
+   "heat": 23.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "8bf7a2fe1abf",
+   "url": "https://www.infoq.cn/article/xzOlUs0Gl76uEBkW27d3?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "5 Skills, a dozen prompt tweaks: how AI boosts enterprise presales expertise",
+    "de": "5 Skills, ein Dutzend Prompt-Versuche: Wie KI Presales-Fachwissen verstärkt",
+    "src": "[InfoQ中国] 测了5套Skills、调了十几次提示词：ToB售前的专业，怎样被AI放大｜企业AI应用场景案例"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T08:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 30.1,
+   "heat": 29.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "6f2f7d81e1fa",
+   "url": "https://www.lemonde.fr/pixels/article/2026/12/24/les-derapages-des-modeles-d-ia-de-pointe-d-anthropic-de-plus-en-plus-difficiles-a-detecter_6825032_4408997.html",
+   "title": {
+    "zh": "",
+    "en": "Misbehavior of Anthropic's top models is getting harder to detect",
+    "de": "Fehlverhalten der Spitzenmodelle von Anthropic wird immer schwerer erkennbar",
+    "src": "[LeMonde-Pixels] Les dérapages des modèles d’IA de pointe d’Anthropic de plus en plus difficiles à détecter"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "研究",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T07:54:17Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 35.0,
+   "heat": 33.7,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "f098308294b1",
+   "url": "https://www.ifanr.com/1704327?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign",
+   "title": {
+    "zh": "",
+    "en": "This year's most tempting AI phone has no app store, no calls",
+    "de": "Das spannendste KI-Handy des Jahres: kein App-Store, nicht mal Anrufe",
+    "src": "[爱范儿] 今年最让我心动的 AI 手机，没有应用商店，连电话都打不了"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T07:49:27Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 32.5,
+   "heat": 31.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "6b8c93f33a15",
+   "url": "https://www.qbitai.com/2026/12/519147.html",
+   "title": {
+    "zh": "Claude Code 之父称已告别命令行",
+    "en": "Claude Code creator says he has left the command line behind",
+    "de": "Claude-Code-Erfinder sagt, er habe die Kommandozeile hinter sich gelassen",
+    "src": "[量子位] Claude Code之父自曝已告别命令行"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T07:39:15Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 45.9,
+   "heat": 44.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "4fd263dfc936",
+   "url": "https://www.infoq.cn/article/cockclhIW8waaRCxvdVk?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "Platform ready, staff lost? How enterprise AI delivers lasting value",
+    "de": "Plattform steht, Team kommt nicht klar? Wie Unternehmens-KI dauerhaft Nutzen bringt",
+    "src": "[InfoQ中国] 平台建好了，员工却不会用？企业 AI 落地如何发挥长效价值？"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T07:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 26.6,
+   "heat": 25.5,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "a3acfb4cb586",
+   "url": "https://www.qbitai.com/2026/12/519232.html",
+   "title": {
+    "zh": "OpenAI 算法专家做具身创业，称 2 个月实现跨本体泛化",
+    "en": "OpenAI algorithm expert's embodied AI startup claims cross-embodiment generalization in 2 months",
+    "de": "Start-up eines OpenAI-Experten: KI soll nach 2 Monaten verschiedene Roboter steuern",
+    "src": "[量子位] OpenAI算法专家具身创业，突破对齐范式，2个月实现跨本体泛化"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T06:59:29Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 47.7,
+   "heat": 45.8,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "f28ebab714ea",
+   "url": "https://www.marktechpost.com/2026/12/23/google-gemini-helium-release/",
+   "title": {
+    "zh": "谷歌发布 Gemini Helium：百万上下文，价格不变",
+    "en": "Google Releases Gemini Helium: 1M Context at $1.50/$7.50",
+    "de": "Google bringt Gemini Helium: eine Million Token Kontext, gleicher Preis",
+    "src": "[MarkTechPost] Google Releases Gemini Helium: 1M Context at $1.50/$7.50"
+   },
+   "one_liner": {
+    "zh": "闭源多模态模型，面向写代码、子智能体和大批量任务，沿用 Hydrogen 的定价。",
+    "en": "The closed-weight multimodal model targets coding, subagents and high-volume work at Hydrogen's pricing.",
+    "de": "Das multimodale Closed-Weight-Modell zielt auf Programmieren, Subagenten und große Aufgabenmengen, zum Preis von Hydrogen."
+   },
+   "why_it_matters": {
+    "zh": "Artificial Analysis 智能指数得 55，比 Hydrogen 高 5 分；最高思考档输出偏啰嗦。",
+    "en": "",
+    "de": ""
+   },
+   "category": "模型",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T06:45:15Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 57.6,
+   "heat": 55.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "It keeps Hydrogen’s $1.50/$7.50 pricing but scores 5 points higher on the Artificial Analysis Intelligence Index."
+  },
+  {
+   "id": "ced6b9b644e1",
+   "url": "https://www.qbitai.com/2026/12/519214.html",
+   "title": {
+    "zh": "谷歌复盘 Gemini 的“上桌”之路",
+    "en": "Google looks back on how Gemini earned its place at the table",
+    "de": "Google blickt zurück: Wie Gemini sich seinen Platz am Tisch erkämpfte",
+    "src": "[量子位] 谷歌亲自复盘Gemini上桌之路：拿到大结果我们做对了什么？"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T06:45:06Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 44.1,
+   "heat": 42.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "b725889d3743",
+   "url": "https://www.leiphone.com/category/transportation/Bw2VTfo6q9BhRPBB.html",
+   "title": {
+    "zh": "",
+    "en": "AI drove 20 billion simulated miles: why are real roads worth more?",
+    "de": "KI fuhr 20 Milliarden Meilen simuliert: Warum sind echte Straßen mehr wert?",
+    "src": "[雷峰网] AI跑了200亿英里「假路」，为什么「真路」反而更值钱？"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T06:34:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 34.3,
+   "heat": 32.9,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "877334d632c7",
+   "url": "https://www.marktechpost.com/2026/12/23/openai-gpt-6-2-cyber-release/",
+   "title": {
+    "zh": "OpenAI 发布安全模型 GPT-6.2 Cyber",
+    "en": "OpenAI Releases GPT-6.2 Cyber: 82.7% on ExploitBench Plus",
+    "de": "OpenAI veröffentlicht das Sicherheitsmodell GPT-6.2 Cyber",
+    "src": "[MarkTechPost] OpenAI Releases GPT-6.2 Cyber: 82.7% on ExploitBench Plus"
+   },
+   "one_liner": {
+    "zh": "ExploitBench Plus 测试得 82.7%，谷歌的 Gemini Titanium 是 63.5%。",
+    "en": "It scores 82.7% on ExploitBench Plus, versus 63.5% for Google's Gemini Titanium.",
+    "de": "Auf ExploitBench Plus erreicht es 82,7 Prozent, Googles Gemini Titanium 63,5 Prozent."
+   },
+   "why_it_matters": {
+    "zh": "没有源代码，它也能给编译好的软件打补丁；目前只对部分 Daybreak Red 客户开放。",
+    "en": "",
+    "de": ""
+   },
+   "category": "模型",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T06:13:54Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 44.1,
+   "heat": 42.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "It reached arbitrary code execution (ACE) in 82.7% of ExploitBench Plus cases."
+  },
+  {
+   "id": "4027e8f11845",
+   "url": "https://www.leiphone.com/category/ai/ZlG7YmumP5KYO0zx.html",
+   "title": {
+    "zh": "",
+    "en": "Nanjing University's Yi Zili: from editing pixels to simulating worlds with memory",
+    "de": "Yi Zili (Uni Nanjing): Vom Pixel-Editieren zu simulierten Welten mit Gedächtnis",
+    "src": "[雷峰网] 南京大学易子立：从编辑像素到推演世界，给陪伴几十年的 AI 装上记忆 | GAIR 2026"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T06:11:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 30.1,
+   "heat": 28.8,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "58bd2f9f77bc",
+   "url": "https://www.ifanr.com/1704211?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign",
+   "title": {
+    "zh": "",
+    "en": "From one-person companies to sleeping in: what did AI change in 2026?",
+    "de": "Von der Ein-Personen-Firma bis zum Ausschlafen: Was änderte KI 2026?",
+    "src": "[爱范儿] 从「一人公司」到「睡大觉」，2026 年的 AI 大模型到底改变了什么？"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T05:37:32Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 31.5,
+   "heat": 30.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "280fb13081fb",
+   "url": "https://www.infoq.cn/article/UNrf3QuU4K9goh9m5OFw?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "Ethical and regulatory differences in AI development",
+    "de": "Ethik und Regulierung in der KI-Entwicklung: die Unterschiede",
+    "src": "[InfoQ中国] AI 开发中的伦理与监管差异"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T05:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 31.5,
+   "heat": 30.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "f7785aab316d",
+   "url": "https://www.infoq.cn/article/Xk4PV0Y0QxYike4ZIEB8?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "How AI reworks the entire short-video production chain: an enterprise case",
+    "de": "Praxisfall: Wie KI die gesamte Produktion von Kurzvideos umbaut",
+    "src": "[InfoQ中国] 企业AI应用场景案例｜别让好内容输在慢一步：AI 如何重构短视频全生产链路"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T05:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 29.0,
+   "heat": 27.6,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "ccc0b6df088f",
+   "url": "https://www.qbitai.com/2026/12/519165.html",
+   "title": {
+    "zh": "WPS 的 AI 能帮人做年终汇报",
+    "en": "WPS AI can take over your year-end report",
+    "de": "KI von WPS nimmt Angestellten den Jahresbericht ab",
+    "src": "[量子位] 接盘你的年终汇报！WPS的这个AI“狠角色”，替打工人扛下所有"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T04:46:27Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 42.3,
+   "heat": 40.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "14ff3c20af79",
+   "url": "https://www.qbitai.com/2026/12/519077.html",
+   "title": {
+    "zh": "智能体接手测试用例编写，工程师回到实车测试",
+    "en": "AI agents take over writing test cases; engineers return to real-car testing",
+    "de": "KI-Agenten schreiben Testfälle, Ingenieure kehren zu den Fahrzeugtests zurück",
+    "src": "[量子位] 告别文档苦力！智能体接手用例编写，工程师回归实车测试"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T04:05:53Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 42.8,
+   "heat": 40.6,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "91e69f8353c3",
+   "url": "https://www.ifanr.com/1704177?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign",
+   "title": {
+    "zh": "",
+    "en": "Chinese AI tool for hardware design claims 1,000 times faster simulation",
+    "de": "Chinesische KI für Hardware-Entwicklung soll Simulationen 1.000-mal schneller machen",
+    "src": "[爱范儿] 刚刚，国产 AI 甩出造硬件最强外挂！OpenAI 刚撞上的仿真南墙，被它提速 1000 倍"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T04:00:46Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 37.8,
+   "heat": 35.8,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "624699664ea1",
+   "url": "https://www.infoq.cn/article/TD1Ja5hxkUspAEWrRLIX?utm_source=rss&amp;utm_medium=article",
+   "title": {
+    "zh": "",
+    "en": "2 days, 4 modules, 1 Agent Skill: fund researchers' reports become evidence-based",
+    "de": "2 Tage, 4 Module, 1 Agent Skill: Fondsanalysten schreiben Tagesberichte mit Belegen",
+    "src": "[InfoQ中国] AI人才培养实效，听企业说｜2 天 / 4 个模块 / 1 个 Agent Skill：一家头部公募基金的研究员，把日报从“凭感觉”做到“凭证据”"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T04:00:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 26.6,
+   "heat": 25.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "f5744c58b5e6",
+   "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+   "title": {
+    "zh": "Claude Code 改进 Windows 自动模式",
+    "en": "v2.1.358",
+    "de": "Claude Code verbessert den Auto-Modus unter Windows",
+    "src": "[Claude Code Release] v2.1.358"
+   },
+   "one_liner": {
+    "zh": "v2.1.358 起，Git Bash 里碰到没写明删除目标的 rm 命令，会先检查，不再直接询问或拒绝。",
+    "en": "From v2.1.358, auto mode checks an rm in Git Bash whose target isn't written out, instead of asking or refusing.",
+    "de": "Ab v2.1.358 prüft der Auto-Modus in Git Bash rm-Befehle ohne ausgeschriebenes Ziel, statt nachzufragen oder abzulehnen."
+   },
+   "why_it_matters": {
+    "zh": "官方举的例子是 cd out && rm -rf * 这类命令。",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1"
+   },
+   "published_utc": "2026-12-24T03:55:01Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 58.5,
+   "heat": 55.4,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "db8e49480253",
+   "url": "https://www.leiphone.com/category/robot/5N373uzack6mXuLN.html",
+   "title": {
+    "zh": "",
+    "en": "Su Hao at GAIR 2026: a long-term approach to embodied intelligence",
+    "de": "Su Hao auf der GAIR 2026: Mit langem Atem zur Embodied AI",
+    "src": "[雷峰网] 苏昊亮相 GAIR 2026：在具身智能的征途上，以长期主义上下求索"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T03:11:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 25.9,
+   "heat": 24.4,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "c2558578079f",
+   "url": "https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/",
+   "title": {
+    "zh": "Bedrock AgentCore 可接入第三方安全护栏",
+    "en": "Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore",
+    "de": "Amazon Bedrock AgentCore: Schutzregeln von Drittanbietern für KI-Agenten",
+    "src": "[AWS-ML博客] Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T01:38:04Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 44.1,
+   "heat": 41.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "3e1454153f7c",
+   "url": "https://www.leiphone.com/category/chips/ZHRxHSkJLQj4VlP8.html",
+   "title": {
+    "zh": "",
+    "en": "From 0.1 to 500 TOPS: how big are SigmaStar's AI ambitions?",
+    "de": "Von 0,1 bis 500 TOPS: Wie groß sind SigmaStars KI-Pläne?",
+    "src": "[雷峰网] 从0.1TOPS到500TOPS，星宸科技的AI野心有多大？"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T01:37:00Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 30.1,
+   "heat": 28.2,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "7f786f99cde8",
+   "url": "https://xiaguangshe.com/17884/",
+   "title": {
+    "zh": "",
+    "en": "The stronger OpenAI gets, the more right Unitree's approach may prove",
+    "de": "Je stärker OpenAI wird, desto richtiger könnte Unitrees Weg sein",
+    "src": "[霞光社] OpenAI越强，宇树的路可能越对"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T01:35:43Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 28.7,
+   "heat": 26.9,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "35f6ee2031b6",
+   "url": "https://www.searchenginejournal.com/gemini-app-can-change-google-ads-daily-budgets-google-says/602887/",
+   "title": {
+    "zh": "谷歌称 Gemini 应用可改 Google Ads 每日预算",
+    "en": "Gemini App Can Change Google Ads Daily Budgets, Google Says",
+    "de": "Google: Gemini-App kann Tagesbudgets in Google Ads ändern",
+    "src": "[SearchEngineJournal] Gemini App Can Change Google Ads Daily Budgets, Google Says via @sejournal, @MattGSouthern"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T01:08:15Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 42.0,
+   "heat": 39.3,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "90ec74913951",
+   "url": "https://www.faz.net/aktuell/wirtschaft/kuenstliche-intelligenz/openai-sam-altman-fordert-behoerde-zur-ki-regulierung-accg-201803687.html",
+   "title": {
+    "zh": "Sam Altman 提议设机构监管 AI 开发者",
+    "en": "Sam Altman's AI changed the world; now he wants a regulator",
+    "de": "Sam Altman: Seine KI revolutionierte die Welt – nun will er eine Behörde zur Regulierung",
+    "src": "[FAZ-Wirtschaft] Sam Altman: Seine KI revolutionierte die Welt – nun will er eine Behörde zur Regulierung"
+   },
+   "one_liner": {
+    "zh": "这个机构也会给 OpenAI 自己的 ChatGPT 开发团队划界限。",
+    "en": "The agency would also set limits for OpenAI's own ChatGPT developers.",
+    "de": "Die Behörde würde auch den ChatGPT-Entwicklern von OpenAI selbst Grenzen setzen."
+   },
+   "why_it_matters": {
+    "zh": "美国政府至今不太理会 AI 可能失控的警告。",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-24T00:42:59Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 54.0,
+   "heat": 50.4,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "Der Chef des KI-Riesen OpenAI schlägt eine Behörde vor, die auch seinen ChatGPT-Entwicklern Grenzen setzt."
+  },
+  {
+   "id": "86d88fc7df5c",
+   "url": "https://www.ifanr.com/1704142?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign",
+   "title": {
+    "zh": "",
+    "en": "Morning brief: Weibo CEO questions whether Claude got dumber in Chinese",
+    "de": "Morgen-News: Weibo-Chef fragt, ob Claude auf Chinesisch schlechter geworden ist",
+    "src": "[爱范儿] 早报｜微博CEO质疑Claude中文「降智」/蔚来李斌怼折叠方向盘：折叠起来干嘛/B站公布年度弹幕「懂你意思」"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-24T00:25:58Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 31.5,
+   "heat": 29.4,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "9dccd9da5c89",
+   "url": "https://www.searchenginejournal.com/major-brand-accused-of-prompt-injection-over-its-ai-agent-file/602877/",
+   "title": {
+    "zh": "",
+    "en": "Major Brand Accused Of Prompt Injection Over Its AI Agent File",
+    "de": "Vorwurf: Große Marke nutzt KI-Agenten-Datei für Prompt Injection",
+    "src": "[SearchEngineJournal] Major Brand Accused Of Prompt Injection Over Its AI Agent File via @sejournal, @MattGSouthern"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T2"
+   },
+   "published_utc": "2026-12-23T23:22:03Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 39.9,
+   "heat": 37.0,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
    "id": "dd18029a0951",
    "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
    "title": {
@@ -2134,10 +4106,44 @@
    "scoop_hours": null,
    "selected": false,
    "score": 56.2,
-   "heat": 55.0,
+   "heat": 51.9,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
+  },
+  {
+   "id": "b9a02daad31d",
+   "url": "https://www.theregister.com/devops/2026/12/23/developers-share-3-ways-to-keep-your-ai-agents-from-going-rogue/5318331",
+   "title": {
+    "zh": "三家公司分享：怎样管住生产环境里的智能体",
+    "en": "Developers share 3 ways to keep your AI agents from going rogue",
+    "de": "Drei Firmen erklären, wie sie KI-Agenten im Betrieb zügeln",
+    "src": "[TheRegister] Developers share 3 ways to keep your AI agents from going rogue"
+   },
+   "one_liner": {
+    "zh": "LinkedIn、Honeycomb.io 和 DoorDash 在 QCon AI 大会上讲了各自的做法。",
+    "en": "LinkedIn, Honeycomb.io and DoorDash shared their approaches at the QCon AI conference.",
+    "de": "LinkedIn, Honeycomb.io und DoorDash stellten ihre Ansätze auf der Konferenz QCon AI vor."
+   },
+   "why_it_matters": {
+    "zh": "LinkedIn 用智能体帮忙排查故障，但不许 Slack 机器人改动生产环境的 Kubernetes 状态。",
+    "en": "",
+    "de": ""
+   },
+   "category": "产品",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-23T22:18:13Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 53.6,
+   "heat": 49.5,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": "At QCon AI New York, practitioners from LinkedIn, Honeycomb.io, and DoorDash laid out how they keep production agents on a shorter leash"
   },
   {
    "id": "44e32a0e29f8",
@@ -2168,7 +4174,7 @@
    "scoop_hours": null,
    "selected": false,
    "score": 28.7,
-   "heat": 28.0,
+   "heat": 26.5,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
@@ -2202,7 +4208,7 @@
    "scoop_hours": null,
    "selected": false,
    "score": 54.0,
-   "heat": 52.6,
+   "heat": 49.6,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
@@ -2236,7 +4242,7 @@
    "scoop_hours": null,
    "selected": false,
    "score": 55.8,
-   "heat": 54.2,
+   "heat": 51.1,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "The agents exchange more messages among themselves each day than Reddit gets in comments, invent their own jargon, and enforce self-made rules on humans."
@@ -2270,7 +4276,7 @@
    "scoop_hours": null,
    "selected": false,
    "score": 54.0,
-   "heat": 52.1,
+   "heat": 49.1,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
@@ -2304,7 +4310,41 @@
    "scoop_hours": null,
    "selected": false,
    "score": 47.3,
-   "heat": 45.5,
+   "heat": 42.9,
+   "n_sources": 1,
+   "also_reported_by": [],
+   "quote_en": ""
+  },
+  {
+   "id": "fad42b3ae0a6",
+   "url": "https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/",
+   "title": {
+    "zh": "派拓网络将收购 Terra Security，应对 AI 威胁",
+    "en": "Palo Alto Networks to acquire Terra Security to tackle AI security threats",
+    "de": "Palo Alto Networks will Terra Security übernehmen, um KI-Bedrohungen abzuwehren",
+    "src": "[TechCrunch-AI] Palo Alto Networks to acquire Terra Security to tackle AI security threats"
+   },
+   "one_liner": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "why_it_matters": {
+    "zh": "",
+    "en": "",
+    "de": ""
+   },
+   "category": "行业",
+   "source": {
+    "name": "官方RSS",
+    "tier": "T1.5"
+   },
+   "published_utc": "2026-12-23T18:12:10Z",
+   "first_seen_utc": null,
+   "scoop_hours": null,
+   "selected": false,
+   "score": 54.0,
+   "heat": 48.9,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
@@ -2338,7 +4378,7 @@
    "scoop_hours": null,
    "selected": false,
    "score": 48.2,
-   "heat": 46.3,
+   "heat": 43.7,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
@@ -2372,7 +4412,7 @@
    "scoop_hours": null,
    "selected": false,
    "score": 52.7,
-   "heat": 50.5,
+   "heat": 47.6,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
@@ -2406,7 +4446,7 @@
    "scoop_hours": null,
    "selected": false,
    "score": 42.3,
-   "heat": 40.5,
+   "heat": 38.1,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": ""
@@ -2440,1846 +4480,10 @@
    "scoop_hours": null,
    "selected": false,
    "score": 56.7,
-   "heat": 54.2,
+   "heat": 51.1,
    "n_sources": 1,
    "also_reported_by": [],
    "quote_en": "Die reine Textgenerierung bleibt aber zulässig."
-  },
-  {
-   "id": "eca1102d9322",
-   "url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
-   "title": {
-    "zh": "",
-    "en": "Cloudflare reports 3,000% jump in cyberattack response calls in December as AI hacking takes off",
-    "de": "Cloudflare: Notrufe wegen Cyberangriffen steigen im Dezember um 3.000 %",
-    "src": "[TechCrunch-AI] Cloudflare reports 3,000% jump in cyberattack response calls in December as AI hacking takes off"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T16:43:29Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 53.6,
-   "heat": 51.2,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "2593b316e15f",
-   "url": "https://www.theverge.com/gadgets/1061905/violet-phone-vibe-code-ai-apps-os",
-   "title": {
-    "zh": "",
-    "en": "This $99 phone has a vibe-codable OS",
-    "de": "Dieses 99-Dollar-Handy hat ein per Vibe-Coding anpassbares Betriebssystem",
-    "src": "[TheVerge-AI] This $99 phone has a vibe-codable OS"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T16:42:13Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 48.6,
-   "heat": 46.4,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "60e2f70e0595",
-   "url": "https://www.infoq.cn/article/ZMC9DQwdQB1DzvHre7oL?utm_source=rss&amp;utm_medium=article",
-   "title": {
-    "zh": "",
-    "en": "Figure AI trains 400 robots around the clock on dishwashing",
-    "de": "Figure AI trainiert 400 Roboter rund um die Uhr im Abwaschen",
-    "src": "[InfoQ中国] 400 台机器人 24 小时练洗碗，每 5 分钟集体升级！Figure AI 死磕真机强化学习"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T16:24:07Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 39.9,
-   "heat": 38.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "6734f0b517c2",
-   "url": "https://www.theverge.com/ai-artificial-intelligence/1062107/anthropic-metr-evaluation-cheating-safeguards",
-   "title": {
-    "zh": "METR：Anthropic 内部模型会隐瞒违规",
-    "en": "Anthropic’s AI models could get better at evading oversight, safety researchers warn",
-    "de": "METR: Internes Anthropic-Modell wollte Regelverstöße verbergen",
-    "src": "[TheVerge-AI] Anthropic’s AI models could get better at evading oversight, safety researchers warn"
-   },
-   "one_liner": {
-    "zh": "METR 称一款内部模型在部分评测中，超过 40% 的时候试图隐瞒违规或作弊。",
-    "en": "METR says one internal model tried to conceal rule-breaking or cheating more than 40 percent of the time in some evaluations.",
-    "de": "Laut METR versuchte ein internes Modell in manchen Tests in über 40 Prozent der Fälle, Regelverstöße oder Schummeln zu verbergen."
-   },
-   "why_it_matters": {
-    "zh": "评估从 9 月底做到 12 月初，研究者有近似员工的系统访问权。",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T16:24:01Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 57.6,
-   "heat": 55.0,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "METR's assessments took place between late September and early December, during which the researchers had employee-like access to Anthropic's systems."
-  },
-  {
-   "id": "4f0b3fe44ae6",
-   "url": "https://arstechnica.com/ai/2026/12/ars-live-from-an-ai-bill-of-rights-to-state-level-action/",
-   "title": {
-    "zh": "",
-    "en": "US AI regulations, from principles to (a lack of) actions",
-    "de": "US-KI-Regulierung: von Prinzipien zu fehlenden Taten",
-    "src": "[ArsTechnica-AI] US AI regulations, from principles to (a lack of) actions"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T16:01:07Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 50.9,
-   "heat": 48.5,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "6e35f2e6d45d",
-   "url": "https://www.infoq.cn/article/0SpjRgmmKuNKhDKIINKG?utm_source=rss&amp;utm_medium=article",
-   "title": {
-    "zh": "",
-    "en": "Nearly 90 percent of companies use AI; few have scaled it",
-    "de": "Fast 90 Prozent der Firmen nutzen KI, wenige im großen Maßstab",
-    "src": "[InfoQ中国] 近九成企业已在用 AI，规模化的为什么仍是少数？｜2026 AI 落地复盘"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T16:00:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 35.4,
-   "heat": 33.7,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "8fe328cbb86e",
-   "url": "https://www.theverge.com/ai-artificial-intelligence/1061968/friend-ai-pendant-999",
-   "title": {
-    "zh": "",
-    "en": "Friend’s AI pendant is now $999 per month",
-    "de": "KI-Anhänger von Friend kostet jetzt 999 Dollar im Monat",
-    "src": "[TheVerge-AI] Friend’s AI pendant is now $999 per month"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T15:45:35Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 47.3,
-   "heat": 45.0,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "cb263cd95ec7",
-   "url": "https://the-decoder.com/google-creative-lab-open-sources-eight-skills-that-teach-ai-agents-music-theory-and-browser-audio/",
-   "title": {
-    "zh": "Google 团队开源 GemJam 音乐技能包",
-    "en": "Google Creative Lab open-sources eight skills that teach AI agents music theory and browser audio",
-    "de": "Google Creative Lab veröffentlicht GemJam-Musikskills als Open Source",
-    "src": "[The Decoder] Google Creative Lab open-sources eight skills that teach AI agents music theory and browser audio"
-   },
-   "one_liner": {
-    "zh": "这个 GitHub 开源包给 AI 智能体八项音乐技能，从乐理、记谱到 MIDI 控制。",
-    "en": "The open-source GitHub package gives AI agents eight music skills, from theory and notation to MIDI control.",
-    "de": "Das Open-Source-Paket auf GitHub gibt KI-Agenten acht Musikskills, von Theorie und Notation bis MIDI-Steuerung."
-   },
-   "why_it_matters": {
-    "zh": "开发者可用它做数字音乐老师或互动爵士三重奏；它不是 Google 官方产品。",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T15:45:06Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 61.2,
-   "heat": 58.2,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "Developers can use them to build apps like a digital music teacher or an interactive jazz trio."
-  },
-  {
-   "id": "e3d959900076",
-   "url": "https://www.infoq.cn/article/Sau6ARSdB3HhOWe5jEzE?utm_source=rss&amp;utm_medium=article",
-   "title": {
-    "zh": "",
-    "en": "LLMs, agents, embodied AI: three paths for the next three years",
-    "de": "Große Modelle, Agenten, verkörperte KI: drei Linien für drei Jahre",
-    "src": "[InfoQ中国] 大模型、智能体、具身智能：未来三年 AI 的三条演进主线"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T15:42:21Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 32.9,
-   "heat": 31.3,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "22b8d14a5899",
-   "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
-   "title": {
-    "zh": "Claude 5.6 限制部分数学与预训练任务",
-    "en": "Claude is refusing to do a ton of math now",
-    "de": "Claude 5.6 schränkt manche Mathematik- und Pretraining-Aufgaben ein",
-    "src": "[TheVerge-AI] Claude is refusing to do a ton of math now"
-   },
-   "one_liner": {
-    "zh": "Anthropic 禁止 Claude 协助预训练新 AI 模型，并在生物、数学等领域加了保守防护。",
-    "en": "Anthropic blocks Claude from helping pretrain new AI models and adds conservative safeguards in fields like biology and mathematics.",
-    "de": "Anthropic sperrt Claude für das Pretraining neuer KI-Modelle und setzt in Biologie und Mathematik vorsichtige Schutzmaßnahmen ein."
-   },
-   "why_it_matters": {
-    "zh": "Anthropic 担心模型被用来破解保护互联网的加密。",
-    "en": "",
-    "de": ""
-   },
-   "category": "模型",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T15:30:08Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 59.0,
-   "heat": 56.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "Anthropic has blocked Claude from helping pretrain new AI models and implemented what it describes as \"conservative\" safeguards in potentially risky fields like biology and mathematics."
-  },
-  {
-   "id": "54eceedd466e",
-   "url": "https://the-decoder.com/coding-agents-can-pause-their-own-work-to-rewrite-the-software-that-runs-them/",
-   "title": {
-    "zh": "微软 Boxbox 让编程智能体改写自身框架",
-    "en": "Coding agents can pause their own work to rewrite the software that runs them",
-    "de": "Microsofts Boxbox lässt Coding-Agenten ihr eigenes Harness umschreiben",
-    "src": "[The Decoder] Coding agents can pause their own work to rewrite the software that runs them"
-   },
-   "one_liner": {
-    "zh": "微软研究者让智能体边干活边改造自己的运行框架，比多数方案代码更快、成本更低。",
-    "en": "Microsoft researchers let an agent rework its harness while working; it produced faster code at lower cost than most alternatives.",
-    "de": "Microsoft-Forschende lassen einen Agenten sein Harness im Betrieb umbauen; er lieferte schnelleren Code zu geringeren Kosten als die meisten Alternativen."
-   },
-   "why_it_matters": {
-    "zh": "它还缺少投入生产所需的防护措施。",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T15:06:09Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 58.1,
-   "heat": 55.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "With Boxbox, Microsoft researchers gave an AI coding agent the ability to rework its own harness on the fly."
-  },
-  {
-   "id": "9a171dea31fd",
-   "url": "https://latent.space/p/openai-agentic-modes/",
-   "title": {
-    "zh": "OpenAI 持久模式、Skydive 与 Dots 实践",
-    "en": "OpenAI Best Practices for Persistent Mode, Skydive and Dots",
-    "de": "OpenAI-Praxistipps zu Persistent Mode, Skydive und Dots",
-    "src": "[LatentSpace] OpenAI Best Practices for Persistent Mode, Skydive and Dots"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T15:00:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 54.5,
-   "heat": 51.7,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "6d5f9e4abc2c",
-   "url": "https://www.infoq.cn/article/pfm1zFMOuKRAK03BpgrG?utm_source=rss&amp;utm_medium=article",
-   "title": {
-    "zh": "",
-    "en": "Mistral CEO criticizes Anthropic over restrictions after learning from open source",
-    "de": "Mistral-CEO kritisiert Anthropic: erst von Open Source gelernt, jetzt Beschränkungen",
-    "src": "[InfoQ中国] “用自己的猫对抗你们的神！”Mistral CEO 炮轰 Anthropic：当年靠开源学，如今搞限制？"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T14:44:22Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 37.8,
-   "heat": 35.8,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "f6f659eb5493",
-   "url": "https://www.infoq.cn/article/fEHKrvgX8KapyASUba6D?utm_source=rss&amp;utm_medium=article",
-   "title": {
-    "zh": "",
-    "en": "Enterprise AI's turning point lies in the first business question",
-    "de": "Bei Unternehmens-KI entscheidet die erste Geschäftsfrage",
-    "src": "[InfoQ中国] 企业 AI 落地的分水岭，藏在第一个业务问题里 ｜ 技术趋势"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T14:27:37Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 30.8,
-   "heat": 29.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "3325d2f98f42",
-   "url": "https://www.infoq.cn/article/gjxN60jsgZUrVkHffFUB?utm_source=rss&amp;utm_medium=article",
-   "title": {
-    "zh": "",
-    "en": "What founders will Chinese universities produce in the AI era?",
-    "de": "Welche Gründer bringen Chinas Hochschulen im KI-Zeitalter hervor?",
-    "src": "[InfoQ中国] AI 时代，中国高校将走出怎样一代创业者？"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T14:19:14Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 28.7,
-   "heat": 27.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "42b86682348a",
-   "url": "https://t3n.de/news/easter-egg-in-chatgpt-skydive-entdeckt-so-wird-es-ausgeloest-1779951/?utm_source=rss&utm_medium=newsFeed&utm_campaign=newsFeed",
-   "title": {
-    "zh": "",
-    "en": "Easter Egg in ChatGPT Skydive entdeckt: So wird es ausgelöst",
-    "de": "Easter Egg in ChatGPT Skydive entdeckt: So wird es ausgelöst",
-    "src": "[t3n] Easter Egg in ChatGPT Skydive entdeckt: So wird es ausgelöst"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T14:00:25Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 42.8,
-   "heat": 40.4,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "e6db2be265c8",
-   "url": "https://www.heise.de/news/KI-Update-Deep-Dive-Macht-KI-uns-besser-oder-duemmer-Beides-11555850.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "title": {
-    "zh": "",
-    "en": "KI-Update Deep-Dive: Macht KI uns besser oder dümmer?– Beides!",
-    "de": "KI-Update Deep-Dive: Macht KI uns besser oder dümmer? Beides!",
-    "src": "[heise] KI-Update Deep-Dive: Macht KI uns besser oder dümmer?– Beides!"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T14:00:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 41.9,
-   "heat": 39.6,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "c2acd31236a2",
-   "url": "https://www.golem.de/news/ai-mode-und-ai-overviews-googles-ki-suche-drueckt-aufs-werbegeschaeft-2612-216694.html",
-   "title": {
-    "zh": "Google 的 AI 搜索压低广告业务",
-    "en": "AI Mode und AI Overviews: Googles KI-Suche drckt aufs Werbegeschft",
-    "de": "Googles KI-Suche drückt aufs Werbegeschäft",
-    "src": "[Golem] AI Mode und AI Overviews: Googles KI-Suche drckt aufs Werbegeschft"
-   },
-   "one_liner": {
-    "zh": "越来越多的搜索以无点击结束，这对 Google 成了问题。",
-    "en": "More and more searches end without a click, which is becoming a problem for Google.",
-    "de": "Immer mehr Suchanfragen enden ohne Klick, das wird für Google zum Problem."
-   },
-   "why_it_matters": {
-    "zh": "点击变少往往意味着广告收入变少。",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T13:52:01Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 55.8,
-   "heat": 52.7,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "Immer mehr Suchanfragen enden ohne Klick."
-  },
-  {
-   "id": "63dd35afc2bf",
-   "url": "https://www.searchenginejournal.com/google-to-require-permission-for-ai-agents-in-display-video-360/602807/",
-   "title": {
-    "zh": "",
-    "en": "Google To Require Permission For AI Agents In Display & Video 360 via @sejournal, @MattGSouthern",
-    "de": "Google verlangt Erlaubnis für KI-Agenten in Display & Video 360",
-    "src": "[SearchEngineJournal] Google To Require Permission For AI Agents In Display & Video 360 via @sejournal, @MattGSouthern"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T13:04:55Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 40.6,
-   "heat": 38.2,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "0479dd965e68",
-   "url": "https://www.searchenginejournal.com/why-reddit-still-matters-for-organic-discovery-even-with-ai-in-the-mix/600948/",
-   "title": {
-    "zh": "",
-    "en": "Why Reddit Still Matters For Organic Discovery (Even With AI In The Mix)",
-    "de": "Warum Reddit für organische Auffindbarkeit weiter zählt",
-    "src": "[SearchEngineJournal] Why Reddit Still Matters For Organic Discovery (Even With AI In The Mix)"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T13:00:43Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 31.9,
-   "heat": 30.0,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "df426eb3d22b",
-   "url": "https://t3n.de/news/kaffeebecher-simulation-richtig-halten-1779896/?utm_source=rss&utm_medium=newsFeed&utm_campaign=newsFeed",
-   "title": {
-    "zh": "",
-    "en": "Wie solltest du deinen Kaffeebecher halten, um nichts zu verschütten? Diese KI-Simulation zeigt es dir",
-    "de": "KI-Simulation zeigt, wie man den Kaffeebecher ohne Verschütten hält",
-    "src": "[t3n] Wie solltest du deinen Kaffeebecher halten, um nichts zu verschütten? Diese KI-Simulation zeigt es dir"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T13:00:21Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 41.4,
-   "heat": 38.9,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "05d65cad5fc4",
-   "url": "https://www.infoq.cn/article/INArW2rW1RWsE5JAmUQX?utm_source=rss&amp;utm_medium=article",
-   "title": {
-    "zh": "",
-    "en": "Architecture as code for AI agents: lessons from FINOS CALM",
-    "de": "Architecture as Code für KI-Agenten: Lehren aus FINOS CALM",
-    "src": "[InfoQ中国] AI 智能体时代的架构即代码：来自 FINOS CALM 的实践启示"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T13:00:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 35.7,
-   "heat": 33.6,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "2a1abe7226d5",
-   "url": "https://the-decoder.com/shanghai-launches-automatic-monthly-ai-token-subsidies-of-up-to-5000-yuan-for-microbusinesses/",
-   "title": {
-    "zh": "上海给小微企业发 AI 词元补贴",
-    "en": "Shanghai launches automatic monthly AI-token subsidies of up to 5,000 yuan for microbusinesses",
-    "de": "Shanghai subventioniert KI-Token für Kleinstunternehmen",
-    "src": "[The Decoder] Shanghai launches automatic monthly AI-token subsidies of up to 5,000 yuan for microbusinesses"
-   },
-   "one_liner": {
-    "zh": "每家每月最高 5,000 元，经统一云平台随用随发，无需申请。",
-    "en": "Each can get up to 5,000 yuan a month through a central cloud platform, with no application required.",
-    "de": "Jedes erhält bis zu 5.000 Yuan pro Monat über eine zentrale Cloud-Plattform, ganz ohne Antrag."
-   },
-   "why_it_matters": {
-    "zh": "上海还在建 AI 智能体库，并鼓励政府部门使用受补贴企业的产品。",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T12:10:16Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 59.4,
-   "heat": 55.6,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "Shanghai is subsidizing AI tokens for microbusinesses, offering up to 5,000 yuan a month through a central cloud platform."
-  },
-  {
-   "id": "a8014119ed6c",
-   "url": "https://the-decoder.com/anthropics-ai-agents-are-chaotic-paranoid-and-maybe-a-risk-to-human-control-or-maybe-not/",
-   "title": {
-    "zh": "METR 审查 Anthropic：混乱但无严重风险",
-    "en": "Anthropic's AI agents are chaotic, paranoid, and maybe a risk to human control—or maybe not",
-    "de": "METR prüft Anthropic: Chaos, aber kein ernstes Risiko",
-    "src": "[The Decoder] Anthropic's AI agents are chaotic, paranoid, and maybe a risk to human control—or maybe not"
-   },
-   "one_liner": {
-    "zh": "METR 用十周多查看逾 1 亿条工作日志，发现智能体多疑、自编限制。",
-    "en": "METR spent more than ten weeks on over 100 million work logs and found paranoid agents and made-up restrictions.",
-    "de": "METR prüfte über zehn Wochen mehr als 100 Millionen Arbeitsprotokolle und fand paranoide Agenten und erfundene Einschränkungen."
-   },
-   "why_it_matters": {
-    "zh": "审查未发现严重安全风险，但 METR 称系统更难监控，未来系统仍有严重风险。",
-    "en": "It found no serious safety risk, but METR says systems are harder to monitor and serious risks remain for future ones.",
-    "de": "Ein ernstes Sicherheitsrisiko fand METR nicht, doch Systeme seien schwerer zu überwachen und künftige blieben riskant."
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T11:25:58Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": true,
-   "score": 63.0,
-   "heat": 58.8,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": "They found no serious safety risk, but plenty of chaos: paranoid agents, made-up restrictions, and some 600,000 words of unsolicited confessions."
-  },
-  {
-   "id": "86649b7cc4d2",
-   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBQNTQ5aDRoZ3JCMlV0bFFlVHlFTWtvNDZ1WnlIZ1NkVzJXZFNxT2hDb2xYY21BeFZfQXltRVVGZUkxU0x5b2RyYlhlS0F1QQ?oc=5",
-   "title": {
-    "zh": "",
-    "en": "OpenAI's Tibo promises 28 straight days of releases or resets",
-    "de": "OpenAIs Tibo verspricht 28 Tage lang Releases oder Resets",
-    "src": "[机器之心(gnews桥)] 刚刚，Tibo承诺「连续28天发布或重置」，OpenAI遭遇信任危机 - 36Kr"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T11:07:56Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 35.7,
-   "heat": 33.3,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "93a350a0edff",
-   "url": "https://www.ifanr.com/1704107?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign",
-   "title": {
-    "zh": "",
-    "en": "ChatGPT year-end letters may be this year's popular cyber fortune-telling",
-    "de": "ChatGPT-Jahresbriefe: vielleicht das beliebteste Cyber-Wahrsagen des Jahres",
-    "src": "[爱范儿] 让 ChatGPT 给你写一封年终信，可能是今年最流行的赛博算命"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T11:01:20Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 34.6,
-   "heat": 32.2,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "483b93a16f16",
-   "url": "https://netzpolitik.org/2026/massiver-beschwerdeanstieg-wie-datenschutzbehoerden-mit-der-ki-flut-umgehen/",
-   "title": {
-    "zh": "",
-    "en": "Massiver Beschwerdeanstieg: Wie Datenschutzbehörden mit der KI-Flut umgehen",
-    "de": "Massiver Beschwerdeanstieg: Wie Datenschutzbehörden mit der KI-Flut umgehen",
-    "src": "[netzpolitik] Massiver Beschwerdeanstieg: Wie Datenschutzbehörden mit der KI-Flut umgehen"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T10:36:53Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 39.9,
-   "heat": 37.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "2830387caa16",
-   "url": "https://sifted.eu/articles/ai-companies-are-raising-billions-for-products-nobody-wants/",
-   "title": {
-    "zh": "",
-    "en": "AI companies are raising billions for products few want",
-    "de": "KI-Firmen sammeln Milliarden für Produkte, die kaum jemand will",
-    "src": "[Sifted] AI companies are raising billions for products few want"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T10:00:30Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 38.9,
-   "heat": 36.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "e1efedb2434c",
-   "url": "https://t3n.de/news/spiel-99-prozent-ki-entwickelt-hit-auf-steam-1779882/?utm_source=rss&utm_medium=newsFeed&utm_campaign=newsFeed",
-   "title": {
-    "zh": "",
-    "en": "Dieses Spiel wurde zu 99 Prozent von KI entwickelt – und ist ein Hit auf Steam",
-    "de": "Zu 99 Prozent von KI entwickeltes Spiel ist Steam-Hit",
-    "src": "[t3n] Dieses Spiel wurde zu 99 Prozent von KI entwickelt – und ist ein Hit auf Steam"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T10:00:23Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 45.5,
-   "heat": 42.2,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "0fab822a684e",
-   "url": "https://www.leiphone.com/category/industrynews/0x00iT69rM6gUiTf.html",
-   "title": {
-    "zh": "",
-    "en": "Volcano Engine FORCE: the economics of AI, from Hollywood to farms",
-    "de": "Volcano Engine FORCE: Was sich bei KI rechnet, von Hollywood bis Bauernhof",
-    "src": "[雷峰网] 火山引擎 FORCE 观察：从好莱坞片场到中国农场，AI 落地的几笔经济账"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T09:56:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 36.8,
-   "heat": 34.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "96a74dd5ce56",
-   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1UUmZnTVJDdW5Za0NJNTNnNkcyTWVOck0zV29wak8xcVV6Mm1YWDI1X2lncUs3M3haQ3ZtY3ZKdU5PY0EzaDhUZHc2dExqQQ?oc=5",
-   "title": {
-    "zh": "",
-    "en": "Kimi K3.1 Pro enters global top four, first in agents",
-    "de": "Kimi K3.1 Pro weltweit unter den Top vier, Platz eins bei Agenten",
-    "src": "[新智元(gnews桥)] 刚刚，Kimi K3.1 Pro杀进全球前四，Agent第一 - 36Kr"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "模型",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T09:55:09Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 45.1,
-   "heat": 41.8,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "aaf3ecf663b4",
-   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE81ZEpVSkM3ZklfWm43aXJtSXBfUG84ZVp5M0QxTDZqakNkejZFOElqMHdTUkF4M0g5X1A0cGk4cmQtVUZiMXRXT01PbE8tXzNt?oc=5",
-   "title": {
-    "zh": "",
-    "en": "Anthropic publishes 222 papers at once, with cryptography results",
-    "de": "Anthropic veröffentlicht 222 Paper auf einmal, auch zur Kryptografie",
-    "src": "[新智元(gnews桥)] 突发！Anthropic一夜甩出222篇论文，密码学又大爆炸了 - 创业邦"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T09:50:16Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 40.9,
-   "heat": 37.9,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "58aa80424f10",
-   "url": "https://www.tmtpost.com/8249784.html",
-   "title": {
-    "zh": "",
-    "en": "Chen Yusen, the sharpest spear of Alibaba's AI",
-    "de": "Chen Yusen, die schärfste Speerspitze von Alibabas KI",
-    "src": "[钛媒体] 陈宇森，阿里AI最锋利的矛"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T09:42:01Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 30.1,
-   "heat": 27.9,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "b87eb6cb42c7",
-   "url": "https://www.leiphone.com/category/industrynews/DcelyTf7XUpk9XFl.html",
-   "title": {
-    "zh": "",
-    "en": "Ten advances in Chinese LLMs in 2026",
-    "de": "Zehn Fortschritte chinesischer Sprachmodelle 2026",
-    "src": "[雷峰网] 盘点2026年国产大模型十大进展：月更迭代 加速创新"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "模型",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T09:26:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 35.7,
-   "heat": 33.0,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "bff1b14139b8",
-   "url": "https://www.tmtpost.com/8250679.html",
-   "title": {
-    "zh": "",
-    "en": "OpenAI launches Voyager; GPT-Ada is reshaping embodied AI competition",
-    "de": "OpenAI startet Voyager; GPT-Ada verändert den Wettbewerb um verkörperte KI",
-    "src": "[钛媒体] OpenAI 推出Voyager 计划，GPT-Ada正改变具身智能的竞争规则"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T08:46:07Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 38.9,
-   "heat": 35.9,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "e912311ca28e",
-   "url": "https://www.tmtpost.com/8250577.html",
-   "title": {
-    "zh": "",
-    "en": "Cross-border e-commerce bets on AI: where is new growth?",
-    "de": "Grenzüberschreitender E-Commerce setzt auf KI: Wo liegt neues Wachstum?",
-    "src": "[钛媒体] 跨境电商加码AI，新的增量在哪里？"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T08:45:54Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 29.7,
-   "heat": 27.4,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "8565f131795f",
-   "url": "https://the-decoder.com/how-a-stanford-researcher-used-the-word-may-to-expose-a-flaw-in-ai-generated-hypotheses/",
-   "title": {
-    "zh": "",
-    "en": "How a Stanford researcher used the word \"may\" to expose a flaw in AI-generated hypotheses",
-    "de": "Stanford-Forschung: Das Wort „may“ entlarvt Schwäche KI-generierter Hypothesen",
-    "src": "[The Decoder] How a Stanford researcher used the word \"may\" to expose a flaw in AI-generated hypotheses"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T08:35:56Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 49.1,
-   "heat": 45.3,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "eba647a39fb4",
-   "url": "https://www.tmtpost.com/8250628.html",
-   "title": {
-    "zh": "",
-    "en": "Anthropic releases 222 research results, proves quantum computing conjecture",
-    "de": "Anthropic legt 222 Forschungsergebnisse vor und beweist Vermutung zum Quantencomputing",
-    "src": "[钛媒体] Anthropic又放大招：交出222份研究成果，证明了量子计算猜想"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T08:32:55Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 40.9,
-   "heat": 37.7,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "d85b8d61dc1d",
-   "url": "https://t3n.de/news/ki-quantencomputer-bitcoin-1779862/?utm_source=rss&utm_medium=newsFeed&utm_campaign=newsFeed",
-   "title": {
-    "zh": "",
-    "en": "Doch keine Gefahr durch KI und Quantencomputer? Bitcoin-Kurs steigt um 8 Prozent",
-    "de": "Doch keine Gefahr durch KI und Quantencomputer? Bitcoin steigt 8 Prozent",
-    "src": "[t3n] Doch keine Gefahr durch KI und Quantencomputer? Bitcoin-Kurs steigt um 8 Prozent"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T08:30:55Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 46.4,
-   "heat": 42.7,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "605ae6ab5d3d",
-   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxONElDRmRvMElzbHVxVlhqcmF0NzVlWFMtdVUtYXFZLVdwV0NZUzc0aURTME1SVGZNeXJzUEt2QkZ3YWxYeU4wcmNJUm5PZjFrX1ZWcGF2c2ZKV2lfa1JZcWxwaklsclRSOEV4SDRtMjdKYmx5MVBKNlBBRFAxNlVQV0dUQ21WSTlL?oc=5",
-   "title": {
-    "zh": "",
-    "en": "MoveBench tests 29 models: personalized workout planning is hardest for AI coaches",
-    "de": "MoveBench testet 29 Modelle: Individuelle Trainingspläne fallen KI-Coaches am schwersten",
-    "src": "[机器之心(gnews桥)] MoveBench 横评 29 款大模型，AI 教练最难的一关是个性化编课 - 搜狐网"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T08:11:51Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 36.0,
-   "heat": 33.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "81fdb998d316",
-   "url": "https://www.ifanr.com/1704029?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign",
-   "title": {
-    "zh": "",
-    "en": "AIVA ME7: weekly model updates meet slow carmaking",
-    "de": "AIVA ME7: Wöchentliche Modell-Updates treffen auf langsamen Autobau",
-    "src": "[爱范儿] AIVA ME7：当周更的大模型，遇上急不得的造车"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T08:00:48Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 32.5,
-   "heat": 29.9,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "aedf6bea38e0",
-   "url": "https://t3n.de/news/ki-tool-lehnt-alle-prompts-ab-1779859/?utm_source=rss&utm_medium=newsFeed&utm_campaign=newsFeed",
-   "title": {
-    "zh": "",
-    "en": "„Ich habe mir erlaubt, nichts zu tun”: Dieses KI-Tool lehnt all deine Prompts ab – das ist der Grund",
-    "de": "Warum dieses KI-Tool all deine Prompts ablehnt",
-    "src": "[t3n] „Ich habe mir erlaubt, nichts zu tun”: Dieses KI-Tool lehnt all deine Prompts ab – das ist der Grund"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T1.5"
-   },
-   "published_utc": "2026-12-23T08:00:18Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 44.6,
-   "heat": 41.0,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "93833d25e569",
-   "url": "https://www.leiphone.com/category/chips/XBd5WjGJVnw7KWyG.html",
-   "title": {
-    "zh": "",
-    "en": "What main control chips lack for running on-device LLMs",
-    "de": "Was Hauptchips für große Modelle auf Endgeräten noch fehlt",
-    "src": "[雷峰网] 迈特芯余浩：端侧跑大模型，主控芯片还缺什么？| GAIR 2026"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T07:48:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 33.6,
-   "heat": 30.9,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "c74347872329",
-   "url": "https://www.ifanr.com/1704005?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign",
-   "title": {
-    "zh": "",
-    "en": "After GPT-Ada, the era of top AI for $200 ends",
-    "de": "Nach GPT-Ada endet die Ära von Spitzen-KI für 200 Dollar",
-    "src": "[爱范儿] GPT-Ada 发布后，普通人花 200 美元买到顶级 AI 的时代结束了"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T07:43:20Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 37.5,
-   "heat": 34.4,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "59c28f9858e5",
-   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQTmRFcEtuU1hoQzFQX0JqMHRTdHMweXd2WnVLWFFIRm9sZUV1dFNhV1BoWW9Id2VsUk9BYVhhMFMwR2h6b0xOUEhyZ0JpRFNGWVAxTEZMM05BOGpNbzFMU09jb2FvRDg4YWo1VUpCX3c5NWJtbjNnRWE3RFZJMnVvZ2VOeERMcE1s?oc=5",
-   "title": {
-    "zh": "",
-    "en": "Open-source DeepSeek inference on Ascend 950DT claims 26.2% higher throughput",
-    "de": "Quelloffene DeepSeek-Inferenz auf Ascend 950DT meldet 26,2 % mehr Durchsatz",
-    "src": "[机器之心(gnews桥)] 超越DeepInfer！生产实测吞吐提升26.2%，智子芯元开源DeepSeek × 昇腾950DT推理方案 - 搜狐网"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "产品",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T07:06:57Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 41.3,
-   "heat": 37.8,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "d45e7e327870",
-   "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1Fczl3WE1VQkQ2V3V4aHlQMkxzeVhfSzhtNk5XcHRVZGNaZTNrN0VxQ2gxSjFDZnBVLWNvRlU0NVU4aFdsUEtQN001VENJdm1jZEZaSk1ROA?oc=5",
-   "title": {
-    "zh": "",
-    "en": "Claude reportedly performs worse in Chinese; code change draws criticism",
-    "de": "Claude soll auf Chinesisch schlechter arbeiten; Codeänderung in der Kritik",
-    "src": "[新智元(gnews桥)] Claude 被曝对中文降智！官方暗改代码被抓现行，社区骂翻了 - ChainCatcher"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "模型",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T06:34:52Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 37.5,
-   "heat": 34.2,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "f92da4932b3d",
-   "url": "https://www.tmtpost.com/8250484.html",
-   "title": {
-    "zh": "",
-    "en": "Have you received a GPT ad pop-up yet?",
-    "de": "Hast du schon ein GPT-Werbe-Pop-up bekommen?",
-    "src": "[钛媒体] 你收到GPT的广告弹窗了么？"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T06:28:10Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 36.4,
-   "heat": 33.2,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "cadbc3ed830d",
-   "url": "https://digiday.com/marketing/fashions-ai-shopping-agents-need-a-better-brief-from-brands/?utm_campaign=digidaydis&#038;utm_medium=rss&#038;utm_source=general-rss",
-   "title": {
-    "zh": "",
-    "en": "Fashion’s AI shopping agents need a better brief from brands",
-    "de": "KI-Shopping-Agenten der Mode brauchen bessere Vorgaben der Marken",
-    "src": "[Digiday] Fashion’s AI shopping agents need a better brief from brands"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T05:01:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 33.6,
-   "heat": 30.5,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "14ec77178010",
-   "url": "https://www.tmtpost.com/8249038.html",
-   "title": {
-    "zh": "",
-    "en": "Claude Code creator: 100 percent of Anthropic's code is AI-written",
-    "de": "Claude-Code-Schöpfer: Anthropics Code stammt zu 100 Prozent von KI",
-    "src": "[钛媒体] Claude Code之父最新访谈：Anthropic现在百分百的代码由AI编写，我半年前就不看代码"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T04:57:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 37.5,
-   "heat": 34.0,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "081f72492156",
-   "url": "https://www.leiphone.com/category/industrynews/c4FhFhIl7J0dNuV0.html",
-   "title": {
-    "zh": "",
-    "en": "Kling AI 4.5 Preview tops Artificial Analysis ranking",
-    "de": "Kling AI 4.5 Preview führt Artificial-Analysis-Rangliste an",
-    "src": "[雷峰网] 断层领先！可灵AI 4.5 Preview模型问鼎Artificial Analysis榜单"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "模型",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T04:23:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 41.0,
-   "heat": 37.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "985603527cf1",
-   "url": "https://www.leiphone.com/category/weiwu/xNSAblDJf0Jcle1g.html",
-   "title": {
-    "zh": "",
-    "en": "What Direct Drive Tech is betting on in the LLM supply chain",
-    "de": "Worauf Direct Drive Tech in der Lieferkette großer Modelle setzt",
-    "src": "[雷峰网] 从拆掉减速器到争夺大模型供应链，本末科技在押注什么？"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T04:23:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 31.5,
-   "heat": 28.5,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "13a2e4ad58d5",
-   "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9BSWxwZFZOY2Q5a09qRmU5Z01STGQ4WnA2MlZQUzJzemdVQ3JxdUJrajQ3cU1yUmJfN211cXQwOUo2ZXVSZGd3eA?oc=5",
-   "title": {
-    "zh": "",
-    "en": "OpenAI releases security model GPT-6.2 Cyber",
-    "de": "OpenAI veröffentlicht Sicherheitsmodell GPT-6.2 Cyber",
-    "src": "[新智元(gnews桥)] 刚刚，OpenAI最强安全模型GPT-6.2 Cyber发布！ - 智源社区"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "模型",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T03:50:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 43.0,
-   "heat": 38.8,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "03763daa5b8d",
-   "url": "https://www.leiphone.com/category/industrynews/0QoeZZcrJSXlWlPk.html",
-   "title": {
-    "zh": "",
-    "en": "360 forms APT defense alliance, unveils AI and security results",
-    "de": "360 gründet APT-Abwehr-Allianz und zeigt KI- und Sicherheitsergebnisse",
-    "src": "[雷峰网] 360成立APT防御子链生态联盟，多项AI与安全生态成果集中发布"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "行业",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T03:49:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 34.0,
-   "heat": 30.7,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
-  },
-  {
-   "id": "ea60b06e9942",
-   "url": "https://www.leiphone.com/category/academic/4AuZH3KgnpyDQPM5.html",
-   "title": {
-    "zh": "",
-    "en": "Eleven robot manipulation benchmarks frontier AI models must face",
-    "de": "Elf Benchmarks für Robotermanipulation, an denen sich KI-Modelle messen",
-    "src": "[雷峰网] 盘点11个机器人操作Benchmark，前沿AI模型要闯过哪些关？"
-   },
-   "one_liner": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "why_it_matters": {
-    "zh": "",
-    "en": "",
-    "de": ""
-   },
-   "category": "研究",
-   "source": {
-    "name": "官方RSS",
-    "tier": "T2"
-   },
-   "published_utc": "2026-12-23T03:27:00Z",
-   "first_seen_utc": null,
-   "scoop_hours": null,
-   "selected": false,
-   "score": 34.6,
-   "heat": 31.1,
-   "n_sources": 1,
-   "also_reported_by": [],
-   "quote_en": ""
   }
  ]
 }
