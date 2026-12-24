@@ -1,0 +1,45 @@
+# 每小时快讯：抓「快的那一批」来源 → 把关 → 并进数据分支 live-data → 有新的才叫 pages-deploy 部署一次。
+# 不往 main 提交，不用任何密钥。开关是 live-data 分支里的 开关.txt，没有就当「停」。说明见 README「每小时快讯」。
+#   停：    gh workflow run live.yml -f action=停        不再抓，网上那一块清空
+#   退回：  gh workflow run live.yml -f action=退回      撤下最近一批，开关不动
+# 或者在网页上点：Actions → live → Run workflow。
+name: live
+
+on:
+  schedule:
+    - cron: '47 * * * *'      # 避开整点，也离 news-pipeline 的 17 分远一点
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 做什么
+        type: choice
+        default: 跑一次
+        options: [跑一次, 开, 停, 退回, 撤下]
+      url:
+        description: 撤下哪一条：填原文网址。别的不用填
+        required: false
+
+permissions:
+  contents: write     # 推数据分支 live-data
+  actions: write      # 叫 pages-deploy 部署
+
+concurrency:          # 每小时那条一次只跑一个；人下的命令不排队，说停就停
+  group: ${{ contains(fromJSON('["开", "停", "退回", "撤下"]'), inputs.action) && format('live-{0}', github.run_id) || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 快讯
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action || '跑一次' }}
+          URL: ${{ inputs.url }}
+        run: python3 快讯/快讯.py "$ACTION" "$URL"

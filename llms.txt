@@ -19,6 +19,13 @@
   日期新→旧、同日内新→旧；条目字段同 latest.json，另含 `rubriken`（栏目键列表）；`selected=true` 表示曾进过精选，营销栏目里没进精选的条目为 false。
 - [https://news.aiimmigrant.de/feed.xml](https://news.aiimmigrant.de/feed.xml)：RSS 2.0，中文标题 + 原文链接，三语摘要在 content:encoded；
   `<category>` 分「精选」与「24h」两档。
+- [https://news.aiimmigrant.de/api/v1/live.json](https://news.aiimmigrant.de/api/v1/live.json)：快讯，最近 72 小时的 AI 新闻标题，新→旧，每小时自动更新一次。
+  和上面人工挑选的精选是两回事：只有标题（原文语言）、来源、时间、题材和原文链接，不写摘要、不翻译，按规则挑、没有人工过目。
+  结构 `{api_version, status, generated_at_utc, window_hours, counts.{items,europa}, topics, items[]}`；
+  `status` 是 `live`（在更新）或 `paused`（停着，`items` 为空）；没有新条目就不更新，`generated_at_utc` 会早几个小时。
+  每条含 id、title、lang、url、source.{name,domain,country}、published_utc、topic（键，三语名称在 `topics` 里）、
+  europa（欧洲媒体和机构发的，或者标题点到欧洲）、n_sources 与 also_reported_by（几家在报，只认同一种语言的）。一家来源最多 10 条。
+- [https://news.aiimmigrant.de/api/v1/live.xml](https://news.aiimmigrant.de/api/v1/live.xml)：同一份快讯的 RSS 2.0，`<category>` 是题材，欧洲的另带 `Europa`。
 - [https://news.aiimmigrant.de/data/%E7%B2%BE%E9%80%89%E5%BA%93.json](https://news.aiimmigrant.de/data/%E7%B2%BE%E9%80%89%E5%BA%93.json)：
   完整精选库原始契约（字段最全，含评分闸门细节）。
 

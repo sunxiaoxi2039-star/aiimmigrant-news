@@ -1073,6 +1073,7 @@ INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 <p class="q-status" id="q-status" role="status" hidden></p>
 
 <main id="main">
+<script src="assets/live.js" async></script>
 <section class="front sec" id="front" aria-live="polite">
   <div class="blk-lead">
     <div class="sec-head"><h2 class="blk-h" data-i="hLead">Schlagzeile</h2></div>
@@ -1834,6 +1835,13 @@ def build_llms_txt(seed, items, sources):
   日期新→旧、同日内新→旧；条目字段同 latest.json，另含 `rubriken`（栏目键列表）；`selected=true` 表示曾进过精选，营销栏目里没进精选的条目为 false。
 - [%(site)s/feed.xml](%(site)s/feed.xml)：RSS 2.0，中文标题 + 原文链接，三语摘要在 content:encoded；
   `<category>` 分「精选」与「24h」两档。
+- [%(site)s/api/%(v)s/live.json](%(site)s/api/%(v)s/live.json)：快讯，最近 72 小时的 AI 新闻标题，新→旧，每小时自动更新一次。
+  和上面人工挑选的精选是两回事：只有标题（原文语言）、来源、时间、题材和原文链接，不写摘要、不翻译，按规则挑、没有人工过目。
+  结构 `{api_version, status, generated_at_utc, window_hours, counts.{items,europa}, topics, items[]}`；
+  `status` 是 `live`（在更新）或 `paused`（停着，`items` 为空）；没有新条目就不更新，`generated_at_utc` 会早几个小时。
+  每条含 id、title、lang、url、source.{name,domain,country}、published_utc、topic（键，三语名称在 `topics` 里）、
+  europa（欧洲媒体和机构发的，或者标题点到欧洲）、n_sources 与 also_reported_by（几家在报，只认同一种语言的）。一家来源最多 10 条。
+- [%(site)s/api/%(v)s/live.xml](%(site)s/api/%(v)s/live.xml)：同一份快讯的 RSS 2.0，`<category>` 是题材，欧洲的另带 `Europa`。
 - [%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json](%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json)：
   完整精选库原始契约（字段最全，含评分闸门细节）。
 
@@ -1885,10 +1893,10 @@ AGENTS_TMPL = """<!doctype html>
 </header>
 
 <main class="container api" id="main">
-  <p>{{SITE_NAME}} 首先是给机器读的。下面六个地址随每次发布更新，直接 <code>curl</code> 即可，
+  <p>{{SITE_NAME}} 首先是给机器读的。下面的地址，两个 <code>live</code> 每小时自动更新，其余随每次发布更新，直接 <code>curl</code> 即可，
   不需要 key、不需要 UA 伪装。<strong>接口一旦公布就不破坏</strong>：只增字段，要改就开 <code>/api/v2/</code>。</p>
 
-  <h2>六个地址</h2>
+  <h2>八个地址</h2>
   <table>
     <tr><th>地址</th><th>是什么</th><th>格式</th></tr>
     <tr><td><a href="/api/v1/latest.json"><code>/api/v1/latest.json</code></a></td>
@@ -1901,6 +1909,10 @@ AGENTS_TMPL = """<!doctype html>
         <td>往期：历次精选和营销栏目全部条目，按柏林日分组、只增不减，条目字段同 latest.json 并带 <code>rubriken</code>（<code>selected</code> 表示是否进过精选）；人读版见 <a href="/archive/">/archive/</a></td><td>JSON</td></tr>
     <tr><td><a href="/feed.xml"><code>/feed.xml</code></a></td>
         <td>RSS 2.0，中文标题 + 原文链接，三语摘要在 <code>content:encoded</code></td><td>XML</td></tr>
+    <tr><td><a href="/api/v1/live.json"><code>/api/v1/live.json</code></a></td>
+        <td>快讯：最近 72 小时的 AI 新闻标题，每小时自动更新。只有原文标题、来源、时间、题材和链接，按规则挑、没有人工过目；<code>status</code> 为 <code>paused</code> 表示停着</td><td>JSON</td></tr>
+    <tr><td><a href="/api/v1/live.xml"><code>/api/v1/live.xml</code></a></td>
+        <td>同一份快讯的 RSS 2.0</td><td>XML</td></tr>
     <tr><td><a href="/llms.txt"><code>/llms.txt</code></a></td>
         <td>本页的机器版：字段说明与取数口径</td><td>Markdown</td></tr>
   </table>
@@ -1927,6 +1939,8 @@ curl -s https://{{DOMAIN}}/feed.xml | head -40</pre>
     <tr><td><code>published_utc</code> / <code>first_seen_utc</code></td><td>原文发布时间 / 我们首次捕获时间，均为 UTC。</td></tr>
     <tr><td><code>source.name</code></td><td>原文的域名；X 上的写 @账号；经 Google News 找到的写媒体名。</td></tr>
     <tr><td><code>source.tier</code></td><td>信源等级：T1 一手官方 / T2 专业媒体 / T3 聚合。</td></tr>
+    <tr><td><code>europa</code> / <code>topic</code> / <code>lang</code>（live.json）</td>
+        <td>是不是欧洲的消息（欧洲媒体和机构发的，或者标题点到欧洲） / 题材的键，三语名称在 <code>topics</code> 里 / 标题的语言。</td></tr>
     <tr><td><code>rubriken</code>（archive.json）</td><td>栏目键：marketing / unternehmen / china / modelle / robotik / forschung，一条可属多个。</td></tr>
   </table>
 
