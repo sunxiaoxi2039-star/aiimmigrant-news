@@ -31,6 +31,8 @@
 !/assets/style.css
 !/assets/app.js
 !/assets/god-hand.webp
+!/assets/review.css
+!/assets/review.js
 !/data/
 /data/*
 !/data/精选库.json
@@ -51,6 +53,17 @@
 /generator/*
 !/generator/build.py
 !/generator/README.md
+# 2026-12-24 Review 版块（generator/review.py 生成；原料与真跑输出在 generator/review/，不上站；每加一篇放行一组）
+!/generator/review.py
+!/generator/review/
+/generator/review/*
+!/generator/review/70-ai-tips/
+!/review/
+/review/*
+!/review/index.html
+!/review/en/
+!/review/zh/
+!/review/70-ai-tips/
 # Actions workflow 与模式开关（M5：默认 shadow；切 live=改一行一个 commit）
 !/.github/
 /.github/*

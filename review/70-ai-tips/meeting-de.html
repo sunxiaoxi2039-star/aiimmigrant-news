@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meeting-Kosten</title>
+<style>
+  :root {
+    --dunkel: #14213d;
+    --hell: #ffffff;
+    --akzent: #fca311;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--dunkel);
+    color: var(--hell);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  main {
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  h1 { font-size: 1.1rem; font-weight: 600; text-align: center; }
+  .anzeige {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  #betrag {
+    font-size: 18vw;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--akzent);
+    white-space: nowrap;
+  }
+  #zeit { font-size: 2rem; font-weight: 600; }
+  #info { font-size: 1.1rem; min-height: 1.5em; }
+  .felder, .knoepfe {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .feld { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+  label { font-size: 1rem; }
+  input {
+    width: 100%;
+    height: 64px;
+    font: inherit;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--dunkel);
+    background: var(--hell);
+    border: 3px solid var(--hell);
+    border-radius: 14px;
+  }
+  input[aria-invalid="true"] { border-color: var(--akzent); border-style: dashed; }
+  button {
+    height: 68px;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    border-radius: 14px;
+    border: 3px solid var(--akzent);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #start { background: var(--akzent); color: var(--dunkel); }
+  #reset { background: var(--dunkel); color: var(--hell); border-color: var(--hell); }
+  input:focus-visible, button:focus-visible {
+    outline: 3px solid var(--akzent);
+    outline-offset: 3px;
+  }
+  #start:focus-visible { outline-color: var(--hell); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Was kostet dieses Meeting?</h1>
+
+  <section class="anzeige">
+    <div id="betrag">0,00&nbsp;€</div>
+    <div id="zeit">00:00:00</div>
+    <div id="info" role="status"></div>
+  </section>
+
+  <section class="felder">
+    <div class="feld">
+      <label for="personen">Personen</label>
+      <input id="personen" type="text" inputmode="numeric" autocomplete="off" value="6">
+    </div>
+    <div class="feld">
+      <label for="satz">Stundensatz in €</label>
+      <input id="satz" type="text" inputmode="decimal" autocomplete="off" value="45">
+    </div>
+  </section>
+
+  <section class="knoepfe">
+    <button id="start" type="button">Start</button>
+    <button id="reset" type="button">Zurücksetzen</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var el = function (id) { return document.getElementById(id); };
+  var betrag = el("betrag"), zeit = el("zeit"), info = el("info");
+  var personen = el("personen"), satz = el("satz");
+  var start = el("start"), reset = el("reset");
+
+  var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+
+  var laeuft = false;
+  var timer = null;
+  var letzter = 0;      // Zeitpunkt der letzten Abrechnung
+  var dauer = 0;        // gelaufene Millisekunden
+  var kosten = 0;       // aufgelaufene Euro
+  var proStunde = 270;  // zuletzt gültige Kosten pro Stunde
+
+  function leseEingaben() {
+    var pText = personen.value.trim();
+    var sText = satz.value.trim();
+    var pOk = /^\d{1,5}$/.test(pText) && Number(pText) > 0;
+    var sOk = /^\d{1,5}([.,]\d{1,2})?$/.test(sText);
+    personen.setAttribute("aria-invalid", String(!pOk));
+    satz.setAttribute("aria-invalid", String(!sOk));
+    if (!pOk || !sOk) return null;
+    return Number(pText) * Number(sText.replace(",", "."));
+  }
+
+  // Rechnet mit echter Uhrzeit, damit auch ein Tab im Hintergrund stimmt.
+  function abrechnen() {
+    if (!laeuft) return;
+    var jetzt = Date.now();
+    var delta = Math.max(0, jetzt - letzter);
+    letzter = jetzt;
+    dauer += delta;
+    kosten += proStunde * delta / 3600000;
+  }
+
+  function zwei(n) { return String(n).padStart(2, "0"); }
+
+  function zeigen() {
+    var text = euro.format(kosten);
+    betrag.textContent = text;
+    // Schrift verkleinern, sobald der Betrag länger wird
+    var vw = Math.min(18, 150 / text.length);
+    betrag.style.fontSize = "min(" + vw + "vw, " + (vw * 9) + "px)";
+
+    var s = Math.floor(dauer / 1000);
+    zeit.textContent = zwei(Math.floor(s / 3600)) + ":" +
+      zwei(Math.floor(s / 60) % 60) + ":" + zwei(s % 60);
+  }
+
+  function zeigeInfo(gueltig) {
+    info.textContent = gueltig
+      ? euro.format(proStunde) + " pro Stunde"
+      : "Bitte gültige Zahlen eingeben";
+  }
+
+  function tick() {
+    abrechnen();
+    zeigen();
+  }
+
+  function anhalten() {
+    abrechnen();
+    laeuft = false;
+    clearInterval(timer);
+    timer = null;
+  }
+
+  // Änderungen gelten ab sofort, bisherige Kosten bleiben stehen.
+  function eingabeGeaendert() {
+    abrechnen();
+    var wert = leseEingaben();
+    if (wert !== null) proStunde = wert;
+    zeigeInfo(wert !== null);
+    zeigen();
+  }
+
+  personen.addEventListener("input", eingabeGeaendert);
+  satz.addEventListener("input", eingabeGeaendert);
+
+  start.addEventListener("click", function () {
+    if (laeuft) {
+      anhalten();
+      start.textContent = "Weiter";
+      zeigen();
+      return;
+    }
+    var wert = leseEingaben();
+    zeigeInfo(wert !== null);
+    if (wert === null) return;
+    proStunde = wert;
+    laeuft = true;
+    letzter = Date.now();
+    timer = setInterval(tick, 1000);
+    start.textContent = "Pause";
+  });
+
+  reset.addEventListener("click", function () {
+    anhalten();
+    dauer = 0;
+    kosten = 0;
+    start.textContent = "Start";
+    zeigen();
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) tick();
+  });
+
+  eingabeGeaendert();
+})();
+</script>
+</body>
+</html>

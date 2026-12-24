@@ -1,0 +1,154 @@
+<p class="rv-dek">Wir haben dieselbe KI zweimal um eine Zahlungserinnerung gebeten. Auf einen Satz kam ein Lückentext mit 14 Lücken. Auf vier Zeilen kam eine E-Mail, die du sofort abschicken kannst. Was in diese vier Zeilen gehört, steckt in 70 Tipps, die Google zum Jahresende gesammelt hat. Der Beitrag dazu wurde über 100.000-mal gespeichert. Wir haben alle 70 gelesen und die Methode ausprobiert.</p>
+<p class="rv-takes">Zum Mitnehmen: <a href="#c1">2 Prompts</a><a href="#c3">1 Skill</a><a href="#c4">1 Workflow</a></p>
+
+<section class="duel" aria-label="Dieselbe E-Mail, zweimal bestellt">
+  <input type="radio" name="duel" id="d-a" checked><input type="radio" name="duel" id="d-b">
+  <div class="score">
+    <label for="d-a"><span class="say">Ein Satz</span><b class="bad">{{gaps}}</b><span class="u">Lücken, die du füllst</span></label>
+    <label for="d-b"><span class="say">Vier Zeilen</span><b>0</b><span class="u">Lücken, sofort versandfertig</span></label>
+  </div>
+  <div class="letters">
+    <figure class="ltr ltr-a"><figcaption>Du schreibst: <q>Schreib mir eine Zahlungserinnerung per E-Mail.</q> Die KI antwortet:</figcaption>
+<div class="paper">
+<!--run mail-short.de.1.txt | to: --- | gaps | count-->
+</div></figure>
+    <figure class="ltr ltr-b"><figcaption>Du schreibst: <a href="#c1">die vier Zeilen weiter unten</a>. Die KI antwortet:</figcaption>
+<div class="paper">
+<!--run mail.de.1.txt-->
+</div></figure>
+    <p class="ran">Echte Ausgaben, kein Wort geändert, die roten Markierungen sind von uns. Beide Fassungen gingen je 3-mal an Claude: Mit einem Satz blieben jedes Mal 14 Lücken, mit vier Zeilen jedes Mal 0. Personen und Rechnung sind erfunden. Die Hinweise, die unter dem Lückentext standen, haben wir weggelassen.</p>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>Vier Zeilen, jede mit einer Aufgabe</h2>
+  <div class="rv-c">
+    <p>Unter ihren Lückentext schrieb die KI selbst: <q>Wenn Sie mir Empfänger, Betrag und Daten nennen, fülle ich die Vorlage aus.</q> Ihr fehlten also nur deine Fakten. Die vier Zeilen hier liefern sie gleich mit. So einen Text an die KI nennt man Prompt.</p>
+    <div class="pair">
+      <div class="cp" id="c1">
+        <p class="cp-k">Prompt</p>
+        <h3>Zahlungserinnerung ohne Lücken</h3>
+<!--copy mail.de.txt | steps | label: Prompt kopieren | blank: blank.de.txt | bl: Leere Fassung kopieren-->
+        <p class="tip"><b>So geht’s</b>Ersetze in der ersten Zeile unsere Notizen durch deine und pass das Datum an. Für andere Aufgaben nimmst du die leere Fassung. Echte Namen und Kontonummern tauschst du vorher gegen erfundene und setzt sie vor dem Abschicken wieder ein.</p>
+      </div>
+      <dl class="why">
+        <dt class="st s1">Geben</dt><dd>Alles, was du schon hast: wirre Notizen, ein Chatverlauf, eine abgetippte Sprachnachricht. Aufräumen musst du vorher nichts.</dd>
+        <dt class="st s2">Begrenzen</dt><dd>Aus „nett“ und „kurz“ wird etwas, das man nachzählen kann: höchstens 70 Wörter, bis 8. Januar.</dd>
+        <dt class="st s3">Bestellen</dt><dd>Verlang das fertige Ergebnis. Wer „ein paar Vorschläge“ bestellt, bekommt auch nur Vorschläge.</dd>
+        <dt class="st s4">Freigeben</dt><dd>Kleinigkeiten entscheidet die KI, sagt dir aber, welche. Abschicken, bezahlen und löschen bleibt bei dir.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>70 Tipps, aber nur 5 Handgriffe</h2>
+  <div class="rv-c">
+    <p>Googles 70 Tipps reichen vom Lebenslauf über Reisen und Fotos bis zum Programmieren. Bei jedem haben wir gefragt: Klappt das auch mit einer anderen KI? Bei 58 ist die Antwort Ja. Sie laufen auf die vier Zeilen von oben hinaus, dazu kommt ein fünfter Handgriff: Speichern.</p>
+    <table class="ut">
+      <caption>Ein Kästchen ist ein Tipp. Die längste Reihe ist „Geben“: Am häufigsten geht es darum, der KI zu überlassen, was du schon hast.</caption>
+      <tbody>
+        <tr><th scope="row"><span class="st s1">Geben</span></th><td class="uc"><!--units 22 s1--></td><td>Zum Beispiel: Kamera auf eine unverständliche Anleitung halten und sich Schritt für Schritt helfen lassen (Tipp 12)</td></tr>
+        <tr><th scope="row"><span class="st s2">Begrenzen</span></th><td class="uc"><!--units 6 s2--></td><td>Zum Beispiel: bei der Geschenksuche sagen, für wen, welche Hobbys und wie viel höchstens (Tipp 38)</td></tr>
+        <tr><th scope="row"><span class="st s3">Bestellen</span></th><td class="uc"><!--units 13 s3--></td><td>Zum Beispiel: aus einer Skizze auf Papier gleich eine App machen lassen, die läuft (Tipp 28)</td></tr>
+        <tr><th scope="row"><span class="st s4">Freigeben</span></th><td class="uc"><!--units 15 s4--></td><td>Zum Beispiel: Preise und Vorverkauf beobachten lassen, bis sich etwas tut (Tipp 19)</td></tr>
+        <tr><th scope="row"><span class="st s5">Speichern</span></th><td class="uc"><!--units 2 s5--></td><td>Zum Beispiel: einen guten Prompt ablegen und mit einem Klick wieder starten (Tipp 6)</td></tr>
+        <tr><th scope="row"><span class="st s0">Nur Funktion</span></th><td class="uc"><!--units 12 s0--></td><td>Steckt in einem bestimmten Produkt und lässt sich nicht übertragen, zum Beispiel die Live-Übersetzung in Videokonferenzen (Tipp 3)</td></tr>
+      </tbody>
+    </table>
+    <p class="tip"><b>Das Original lesen?</b>Wenn du viel mit Google-Produkten arbeitest, lohnt sich das Durchblättern. Wenn du nur lernen willst, wie man mit KI redet, reicht diese Seite.</p>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>Ein Absatz rein, ein Werkzeug raus</h2>
+  <div class="rv-c">
+    <p>Das klappt nicht nur bei E-Mails. Auf den Absatz hier bekamen wir einen Kostenzähler für Meetings. Wir zeigen ihn genau so, wie er zurückkam. Drück auf „Start“ und schau zu, wie das Geld verrinnt.</p>
+    <div class="pair tool">
+      <div class="cp" id="c2">
+        <p class="cp-k">Prompt</p>
+        <h3>Was kostet dieses Meeting?</h3>
+<!--copy tool.de.txt | steps | label: Prompt kopieren-->
+        <p class="tip"><b>So geht’s</b>Viele KI-Apps zeigen dir gleich eine Vorschau. Wenn nicht, speicherst du den Code als meeting.html und öffnest die Datei mit einem Doppelklick.</p>
+      </div>
+      <figure class="live">
+        <iframe src="/review/70-ai-tips/meeting-de.html" title="Kostenzähler für Meetings, von der KI gebaut, direkt benutzbar" loading="lazy" sandbox="allow-scripts"></iframe>
+        <figcaption>Echtes Ergebnis zum Ausprobieren. <a href="/review/70-ai-tips/meeting-de.html" target="_blank" rel="noopener">Einzeln öffnen</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>Vier Zeilen sind dir zu viel? Mach einen Skill daraus</h2>
+  <div class="rv-c">
+    <p>Ein Skill ist eine gespeicherte Anleitung. Ist er eingerichtet, sagst du nur noch, was du willst. Die KI holt die Anleitung selbst hervor und hält sich daran. Das ist der fünfte Handgriff: Speichern.</p>
+    <div class="pair">
+      <div class="cp" id="c3">
+        <p class="cp-k">Skill</p>
+        <h3>Aufträge in fünf Schritten</h3>
+<!--copy skill.de.md | clip | label: Skill kopieren | file: SKILL.md | dl: SKILL.md herunterladen-->
+        <p class="tip"><b>So geht’s</b>In Claude: Datei herunterladen und nach der <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" rel="noopener">offiziellen Anleitung</a> (Englisch) hochladen, das geht auch kostenlos. In anderen KI-Apps: Text in einen neuen Chat einfügen und deinen Wunsch darunterschreiben.</p>
+      </div>
+      <figure class="res">
+        <figcaption>Du schreibst: <q>Ich will unser altes Sofa loswerden. Dreisitzer, grauer Stoff, vier Jahre alt, Kratzspuren von der Katze an einer Armlehne, steht in Stuttgart, nur Abholung.</q> Die KI holt den Skill selbst hervor und antwortet:</figcaption>
+<div class="paper ad">
+<!--run skill.de.1.txt | to: **Fotos:** | gaps | fold: r3-->
+</div>
+        <p class="ran">Echtes Ergebnis, Auszug. Die rote Lücke ist richtig: Die Maße hatten wir nicht genannt, also hat die KI auch keine erfunden. Den Preis hat sie geschätzt und mit „nicht geprüft“ markiert. Danach kamen noch Fototipps, eine Antwort für Interessenten und ein Abgleich mit dem Zettel.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>Lange Artikel auf Halde? Erledige eine Sache daraus</h2>
+  <div class="rv-c">
+    <p>Ein Workflow ist ein Ablauf mit Zwischenstopps: Die KI macht einen Schritt, wartet auf dein Okay und geht erst dann weiter. Wir haben ihr den langen Google-Artikel gegeben. Das kam dabei heraus:</p>
+    <ol class="flow">
+      <li><b>Zerlegen</b><span>den Artikel in einzelne Tipps</span><em>70 Tipps gezählt</em></li>
+      <li><b>Stapeln</b><span>nach dem, was du tun willst</span><em>4 brauchbare Stapel, 16 Tipps beiseite</em></li>
+      <li><b>Ausprobieren</b><span>an einer echten Aufgabe</span><em>1 fertiges Protokoll</em></li>
+      <li><b>Speichern</b><span>als kleine Karte</span><em>1 Satz fürs nächste Mal</em></li>
+    </ol>
+    <div class="pair">
+      <div class="cp" id="c4">
+        <p class="cp-k">Workflow</p>
+        <h3>Vom langen Artikel zur erledigten Sache</h3>
+<!--copy workflow.de.txt | clip | label: Workflow kopieren-->
+        <p class="tip"><b>So geht’s</b>In einen neuen Chat einfügen und ganz unten den Artikeltext oder den Link anhängen. Nach jedem Schritt wartet die KI auf dich.</p>
+      </div>
+      <figure class="res">
+        <figcaption>In Schritt 3 bekam sie nur diese Notizen: <q>neue Speisekarte, dunkelgrüner Hintergrund, Preise rechtsbündig, fertig bis 15. Januar, alle Fotos neu, Jana ruft den Fotografen an, Budget 600 Euro, Allergene klar kennzeichnen, nächstes Treffen 8. Januar, 10 Uhr.</q> Zurück kam:</figcaption>
+<div class="paper">
+<!--run wf.de.3.txt | from: **Protokoll: | to: --- | fold: r4-->
+</div>
+        <figcaption>Schritt 4, die Karte zum Aufheben:</figcaption>
+<div class="paper">
+<!--run wf.de.4.txt | from: > **Karte: | to: Damit sind alle-->
+</div>
+        <p class="ran">Echtes Ergebnis. Wofür die 600 Euro gelten, stand nicht in den Notizen. Die KI hat nicht geraten, sondern es unter „Ungeprüft“ notiert. Das Datum hat sie aus „Mittwoch“ geschlossen und uns danach gefragt, ob es stimmt.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s rv-now">
+  <h2>Heute nur eine Sache</h2>
+  <div class="rv-c">
+    <p>Such dir eine Kleinigkeit aus, um die du diese Woche nicht herumkommst: eine E-Mail, eine Anzeige, ein Protokoll. Sag sie der KI in vier Zeilen. Dann zähl nach, wie viele Lücken übrig sind.</p>
+    <p class="rv-go"><a href="#c1">Zurück zu den vier Zeilen</a></p>
+  </div>
+</section>
+
+<section class="rv-s rv-src">
+  <h2>Quellen, und was wir nicht geprüft haben</h2>
+  <div class="rv-c">
+    <ul>
+      <li>Original: <a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" rel="noopener">70 of our most helpful tips and prompts of 2026</a>, Molly McHugh-Johnson, offizieller Google-Blog, 21. Dezember 2026, auf Englisch. Die Zahl der Lesezeichen stammt aus dem <a href="https://x.com/NewsFromGoogle/status/2135763894199050439" rel="noopener">Beitrag von @NewsFromGoogle</a>, Stand 24. Dezember 2026.</li>
+      <li>Die fünf Handgriffe sind unsere Zusammenfassung. Von Google stammen sie nicht, und mit dieser Seite hat Google nichts zu tun. Wer anders sortiert, kommt auf andere Zahlen: Schon unser Workflow oben hat anders gestapelt.</li>
+      <li>So haben wir getestet: am 24. Dezember 2026 mit Claude in der Kommandozeile, Prompts unverändert. Die Zahlungserinnerung lief je 3-mal, alles andere je einmal. Gezeigt wird immer der erste Durchlauf. <a href="https://github.com/sunxiaoxi2039-star/aiimmigrant-news/tree/main/generator/review/70-ai-tips/runs" rel="noopener">Hier liegen die Ausgaben in voller Länge</a>. Nur Schritt 1 des Workflows fehlt, weil er alle 70 Tipps nacherzählt. Bei dir wird der Wortlaut anders ausfallen.</li>
+      <li>Nicht gemacht: Wir haben nicht jeden der 70 Tipps einzeln getestet und nichts mit ChatGPT oder Gemini ausprobiert. Googles Funktionen hängen von Land und Tarif ab, schau vorher ins Original.</li>
+    </ul>
+  </div>
+</section>

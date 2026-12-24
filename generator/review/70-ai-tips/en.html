@@ -1,0 +1,154 @@
+<p class="rv-dek">We asked the same AI for a payment reminder twice. One sentence got us a template with 10 blanks. Four lines got us an email that’s ready to send. What goes into those four lines is buried in 70 tips Google rounded up at the end of the year. The post has been bookmarked more than 100,000 times. We read all 70 and tried the method.</p>
+<p class="rv-takes">Yours to keep: <a href="#c1">2 prompts</a><a href="#c3">1 skill</a><a href="#c4">1 workflow</a></p>
+
+<section class="duel" aria-label="The same email, asked for twice">
+  <input type="radio" name="duel" id="d-a" checked><input type="radio" name="duel" id="d-b">
+  <div class="score">
+    <label for="d-a"><span class="say">One sentence</span><b class="bad">{{gaps}}</b><span class="u">blanks for you to fill</span></label>
+    <label for="d-b"><span class="say">Four lines</span><b>0</b><span class="u">blanks, ready to send</span></label>
+  </div>
+  <div class="letters">
+    <figure class="ltr ltr-a"><figcaption>You write: <q>Write me a payment reminder email.</q> The AI replies:</figcaption>
+<div class="paper">
+<!--run mail-short.en.1.txt | to: --- | gaps | count-->
+</div></figure>
+    <figure class="ltr ltr-b"><figcaption>You write: <a href="#c1">the four lines further down</a>. The AI replies:</figcaption>
+<div class="paper">
+<!--run mail.en.1.txt-->
+</div></figure>
+    <p class="ran">Real output, not a word changed; the red marks are ours. Each version went to Claude 3 times: the single sentence left 10, 11 and 12 blanks, the four lines left none every time. The people and the invoice are made up. We left out the notes and the firmer version that came below the template.</p>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>Four lines, one job each</h2>
+  <div class="rv-c">
+    <p>Below its template, the AI added: <q>If you share the client's name, the amount, the due date, and how firm you'd like to be, I can fill in the details and adjust the tone.</q> All it was missing were your facts. These four lines hand them over up front. A message like this is called a prompt.</p>
+    <div class="pair">
+      <div class="cp" id="c1">
+        <p class="cp-k">Prompt</p>
+        <h3>A payment reminder with no blanks</h3>
+<!--copy mail.en.txt | steps | label: Copy prompt | blank: blank.en.txt | bl: Copy empty version-->
+        <p class="tip"><b>How to use it</b>Swap our notes in the first line for yours and change the date. For any other job, take the empty version. Replace real names and account numbers with made-up ones first, then put them back before you send.</p>
+      </div>
+      <dl class="why">
+        <dt class="st s1">Give</dt><dd>Whatever you already have: messy notes, a chat log, a transcribed voice memo. No tidying up first.</dd>
+        <dt class="st s2">Limit</dt><dd>Turn “nice” and “short” into something you can count: 70 words at most, by 8 January.</dd>
+        <dt class="st s3">Order</dt><dd>Ask for the finished thing. If you order “a few suggestions”, suggestions are all you’ll get.</dd>
+        <dt class="st s4">Release</dt><dd>Let the AI settle the small stuff, as long as it tells you what it settled. Sending, paying and deleting stay with you.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>70 tips, five moves</h2>
+  <div class="rv-c">
+    <p>Google’s 70 tips jump from CVs to travel, photos and coding. For each one we asked: would this still work with a different AI? For 58 of them, yes. They come down to the four lines above, plus a fifth move: Save.</p>
+    <table class="ut">
+      <caption>One square is one tip. The longest row is “Give”: the most common advice is about handing over what you already have.</caption>
+      <tbody>
+        <tr><th scope="row"><span class="st s1">Give</span></th><td class="uc"><!--units 22 s1--></td><td>For example: point your camera at a confusing manual and get talked through it step by step (tip 12)</td></tr>
+        <tr><th scope="row"><span class="st s2">Limit</span></th><td class="uc"><!--units 6 s2--></td><td>For example: when hunting for a gift, say who it’s for, their hobbies and your top price (tip 38)</td></tr>
+        <tr><th scope="row"><span class="st s3">Order</span></th><td class="uc"><!--units 13 s3--></td><td>For example: turn a sketch on paper straight into an app that runs (tip 28)</td></tr>
+        <tr><th scope="row"><span class="st s4">Release</span></th><td class="uc"><!--units 15 s4--></td><td>For example: have it watch prices and ticket sales until something changes (tip 19)</td></tr>
+        <tr><th scope="row"><span class="st s5">Save</span></th><td class="uc"><!--units 2 s5--></td><td>For example: store a good prompt and run it again with one click (tip 6)</td></tr>
+        <tr><th scope="row"><span class="st s0">Just a feature</span></th><td class="uc"><!--units 12 s0--></td><td>Built into one product and no use elsewhere, such as live translation in video calls (tip 3)</td></tr>
+      </tbody>
+    </table>
+    <p class="tip"><b>Worth reading the original?</b>If you use a lot of Google products, yes, skim it for features. If you just want to know how to talk to AI, this page is enough.</p>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>One paragraph in, a working tool out</h2>
+  <div class="rv-c">
+    <p>This works for more than emails. The paragraph below got us a cost ticker for meetings, shown exactly as it came back. Press “Start” and watch the money go.</p>
+    <div class="pair tool">
+      <div class="cp" id="c2">
+        <p class="cp-k">Prompt</p>
+        <h3>What is this meeting costing us?</h3>
+<!--copy tool.en.txt | steps | label: Copy prompt-->
+        <p class="tip"><b>How to use it</b>Many AI apps show you a preview straight away. If yours doesn’t, save the code as meeting.html and double-click the file.</p>
+      </div>
+      <figure class="live">
+        <iframe src="/review/70-ai-tips/meeting-en.html" title="Meeting cost ticker, built by the AI, ready to use" loading="lazy" sandbox="allow-scripts"></iframe>
+        <figcaption>Real result, go ahead and try it. <a href="/review/70-ai-tips/meeting-en.html" target="_blank" rel="noopener">Open on its own</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>Four lines too many? Turn them into a skill</h2>
+  <div class="rv-c">
+    <p>A skill is a saved set of instructions. Once it’s installed, you just say what you want. The AI pulls out the instructions on its own and follows them. That’s the fifth move: Save.</p>
+    <div class="pair">
+      <div class="cp" id="c3">
+        <p class="cp-k">Skill</p>
+        <h3>Hand over a job in five steps</h3>
+<!--copy skill.en.md | clip | label: Copy skill | file: SKILL.md | dl: Download SKILL.md-->
+        <p class="tip"><b>How to use it</b>In Claude: download the file and upload it by following the <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" rel="noopener">official steps</a>; the free plan works too. In other AI apps: paste the text into a new chat and write your wish underneath.</p>
+      </div>
+      <figure class="res">
+        <figcaption>You write: <q>I want to get rid of our old sofa. Three-seater, grey fabric, four years old, cat scratches on one armrest, in Stuttgart, pick-up only.</q> The AI pulls out the skill on its own and replies:</figcaption>
+<div class="paper ad">
+<!--run skill.en.1.txt | to: **Photos:** | gaps | fold: r3-->
+</div>
+        <p class="ran">Real result, excerpt. The red blanks are right: we never mentioned the size, the district or the floor, so the AI didn’t make them up. It wrote the ad in German because the sofa is in Stuttgart. The price is its own guess, and it says so. Photo tips, a plan B and a check against the sheet came after this.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>A pile of saved articles? Finish one thing from one of them</h2>
+  <div class="rv-c">
+    <p>A workflow is a routine with stops: the AI takes one step, waits for your okay, then moves on. We gave it Google’s long article. Here’s what came out:</p>
+    <ol class="flow">
+      <li><b>Take apart</b><span>the article into single tips</span><em>70 tips counted</em></li>
+      <li><b>Stack</b><span>by what you want to do</span><em>4 useful stacks, 15 tips set aside</em></li>
+      <li><b>Try</b><span>on a real task</span><em>1 finished set of minutes</em></li>
+      <li><b>Save</b><span>as a small card</span><em>1 sentence for next time</em></li>
+    </ol>
+    <div class="pair">
+      <div class="cp" id="c4">
+        <p class="cp-k">Workflow</p>
+        <h3>From long article to one thing done</h3>
+<!--copy workflow.en.txt | clip | label: Copy workflow-->
+        <p class="tip"><b>How to use it</b>Paste it into a new chat and add the article text or the link at the very end. After each step, the AI waits for you.</p>
+      </div>
+      <figure class="res">
+        <figcaption>For step 3 it got nothing but these notes: <q>new menu, dark green background, prices right-aligned, final version by 15 January, all photos to be redone, Jana calls the photographer, budget 600 euros, mark allergens clearly, next meeting 8 January, 10 am.</q> Back came:</figcaption>
+<div class="paper">
+<!--run wf.en.3.txt | from: **Minutes: | to: **Tip used:** | fold: r4-->
+</div>
+        <figcaption>Step 4, the card to keep:</figcaption>
+<div class="paper">
+<!--run wf.en.4.txt | from: **Card: | to: That's all four-->
+</div>
+        <p class="ran">Real result. The notes didn’t say what the 600 euros cover. The AI didn’t guess; it listed the question under “Unchecked”.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s rv-now">
+  <h2>Just one thing today</h2>
+  <div class="rv-c">
+    <p>Pick one small job you can’t get out of this week: an email, an ad, some meeting notes. Tell the AI in four lines. Then count how many blanks are left.</p>
+    <p class="rv-go"><a href="#c1">Back to the four lines</a></p>
+  </div>
+</section>
+
+<section class="rv-s rv-src">
+  <h2>Sources, and what we didn’t check</h2>
+  <div class="rv-c">
+    <ul>
+      <li>Original: <a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" rel="noopener">70 of our most helpful tips and prompts of 2026</a>, Molly McHugh-Johnson, Google’s official blog, 21 December 2026. The bookmark count comes from <a href="https://x.com/NewsFromGoogle/status/2135763894199050439" rel="noopener">the post by @NewsFromGoogle</a>, as of 24 December 2026.</li>
+      <li>The five moves are our own summary. They don’t come from Google, and Google has nothing to do with this page. Sort the tips differently and you’ll get different numbers: our own workflow above stacked them another way.</li>
+      <li>How we tested: on 24 December 2026, with Claude on the command line, prompts unchanged. The payment reminders ran 3 times each, everything else once. We always show the first run. <a href="https://github.com/sunxiaoxi2039-star/aiimmigrant-news/tree/main/generator/review/70-ai-tips/runs" rel="noopener">Here are the outputs in full</a>, except step 1 of the workflow, which retells all 70 tips. Your wording will come out differently.</li>
+      <li>What we didn’t do: test all 70 tips one by one, or run anything in ChatGPT or Gemini. Google’s features depend on country and plan, so check the original first.</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,154 @@
+<p class="rv-dek">我们让同一个 AI 写了两次催款邮件。只说一句，它留下 14 个空等你填。说四行，拿到的邮件能直接发。这四行怎么说，藏在 Google 年底发的 70 条技巧里。那条帖子被收藏了 10 万多次，我们替你读完，也试过了。</p>
+<p class="rv-takes">这篇能剪走：<a href="#c1">2 个提示词</a><a href="#c3">1 个 Skill</a><a href="#c4">1 个工作流</a></p>
+
+<section class="duel" aria-label="同一封邮件，两种说法">
+  <input type="radio" name="duel" id="d-a" checked><input type="radio" name="duel" id="d-b">
+  <div class="score">
+    <label for="d-a"><span class="say">只说一句</span><b class="bad">{{gaps}}</b><span class="u">个空，等你填</span></label>
+    <label for="d-b"><span class="say">说四行</span><b>0</b><span class="u">个空，能直接发</span></label>
+  </div>
+  <div class="letters">
+    <figure class="ltr ltr-a"><figcaption>你说：<q>帮我写一封催款邮件。</q>它回：</figcaption>
+<div class="paper">
+<!--run mail-short.zh.1.txt | to: **如果已经催过多次 | gaps | count-->
+</div></figure>
+    <figure class="ltr ltr-b"><figcaption>你说：<a href="#c1">下面那四行</a>。它回：</figcaption>
+<div class="paper">
+<!--run mail.zh.1.txt-->
+</div></figure>
+    <p class="ran">真跑结果，一字没改，红色是我们标的。两种说法各发给 Claude 3 次：一句的每次都留 14 个空，四行的每次都是 0 个。人和发票是编的。一句的那封，后面还附了一段强硬版，没放。</p>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>四行话，每行管一件事</h2>
+  <div class="rv-c">
+    <p>只听了一句的 AI，在末尾自己补了一句：<q>如果告诉我对方是谁……我可以帮你改成更贴合实际情况的版本</q>。它缺的是你手上的事实，下面这四行一次给齐。这样一段发给 AI 的话，就叫提示词。</p>
+    <div class="pair">
+      <div class="cp" id="c1">
+        <p class="cp-k">提示词</p>
+        <h3>不用填空的催款邮件</h3>
+<!--copy mail.zh.txt | steps | label: 复制提示词 | blank: blank.zh.txt | bl: 复制空白版-->
+        <p class="tip"><b>怎么用</b>第一行换成你的笔记，日期改一改。写别的东西，就用空白版。真名和账号先换成假的，发之前再改回来。</p>
+      </div>
+      <dl class="why">
+        <dt class="st s1">给</dt><dd>手上有什么就倒给它。乱笔记、聊天记录、语音转的字都行，不用先整理。</dd>
+        <dt class="st s2">划</dt><dd>把「客气点」「短一点」换成数得出来的：80 个字以内，1 月 8 日前。</dd>
+        <dt class="st s3">要</dt><dd>点名要成品。你要「一些建议」，就只会拿到建议。</dd>
+        <dt class="st s4">放</dt><dd>小事让它定，但要它写明定了什么。发送、花钱、删除，留给你自己。</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>70 条技巧，归起来就 5 个动作</h2>
+  <div class="rv-c">
+    <p>Google 的 70 条，从改简历、订旅行，一直讲到修图和写代码。我们逐条问：换成别家的 AI，这条还管用吗？管用的有 58 条，归起来就是上面四行，再加一步「存」。</p>
+    <table class="ut">
+      <caption>一格是一条技巧。最长的是「给」：讲得最多的，是怎么把手上的东西交给它。</caption>
+      <tbody>
+        <tr><th scope="row"><span class="st s1">给</span></th><td class="uc"><!--units 22 s1--></td><td>比如把镜头对准看不懂的说明书，让它一步步教（第 12 条）</td></tr>
+        <tr><th scope="row"><span class="st s2">划</span></th><td class="uc"><!--units 6 s2--></td><td>比如挑礼物时，先说清送谁、爱好和预算上限（第 38 条）</td></tr>
+        <tr><th scope="row"><span class="st s3">要</span></th><td class="uc"><!--units 13 s3--></td><td>比如手画一张草图，直接要一个能用的应用（第 28 条）</td></tr>
+        <tr><th scope="row"><span class="st s4">放</span></th><td class="uc"><!--units 15 s4--></td><td>比如让它盯着降价和开票，有消息再叫你（第 19 条）</td></tr>
+        <tr><th scope="row"><span class="st s5">存</span></th><td class="uc"><!--units 2 s5--></td><td>比如好用的提示词存起来，点一下就能重跑（第 6 条）</td></tr>
+        <tr><th scope="row"><span class="st s0">只是功能</span></th><td class="uc"><!--units 12 s0--></td><td>产品自带，换一家用不上，比如会议实时翻译（第 3 条）</td></tr>
+      </tbody>
+    </table>
+    <p class="tip"><b>原文要读吗</b>常用 Google 的产品，值得翻一遍找功能。只想学会怎么跟 AI 说，看完这页就够。</p>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>一段话，换一个能用的小工具</h2>
+  <div class="rv-c">
+    <p>这套说法不只能写邮件。我们用下面这段话，要到了一个计时器。它交回来什么样，就放上来什么样。按「开始」试试，看你们开会一分钟烧多少钱。</p>
+    <div class="pair tool">
+      <div class="cp" id="c2">
+        <p class="cp-k">提示词</p>
+        <h3>会议烧钱计时器</h3>
+<!--copy tool.zh.txt | steps | label: 复制提示词-->
+        <p class="tip"><b>怎么用</b>很多 AI 会直接让你预览。没有预览，就把它回的代码存成 meeting.html，双击打开。</p>
+      </div>
+      <figure class="live">
+        <iframe src="/review/70-ai-tips/meeting-zh.html" title="会议烧钱计时器，AI 写的，可以直接用" loading="lazy" sandbox="allow-scripts"></iframe>
+        <figcaption>真跑结果，能点。<a href="/review/70-ai-tips/meeting-zh.html" target="_blank" rel="noopener">单独打开</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>懒得每次说四行？存成 Skill</h2>
+  <div class="rv-c">
+    <p>Skill 是一张存好的说明书。装上以后，你只管许愿，AI 自己翻出来照着做。这就是第五个动作「存」。</p>
+    <div class="pair">
+      <div class="cp" id="c3">
+        <p class="cp-k">Skill</p>
+        <h3>派活五步</h3>
+<!--copy skill.zh.md | clip | label: 复制 Skill | file: SKILL.md | dl: 下载 SKILL.md-->
+        <p class="tip"><b>怎么用</b>用 Claude：下载文件，照<a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" rel="noopener">官方步骤</a>上传，免费版也行。用别的 AI：贴进新对话，下面接着写你的愿望。</p>
+      </div>
+      <figure class="res">
+        <figcaption>你说：<q>想把家里的旧沙发卖掉。三人座，灰色布面，买了四年，扶手有猫抓痕，在斯图加特，要自己来搬。</q>它自己翻出 Skill，回：</figcaption>
+<div class="paper ad">
+<!--run skill.zh.1.txt | to: **回复一 | gaps | fold: r3-->
+</div>
+        <p class="ran">真跑结果，节选。红色那几个空留得对：尺寸和楼层我们没说，它就没编。广告写成德语，是它看到「斯图加特」自己定的。价格是它估的，也写明了「没核实」。后面还有两条回复话术和一张拍照清单。</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s">
+  <h2>收藏了一堆长文？让它带你做掉一件</h2>
+  <div class="rv-c">
+    <p>工作流就是一步一停的做法：AI 做一步，等你点头，再走下一步。我们把 Google 那篇长文交给它，走完是这样：</p>
+    <ol class="flow">
+      <li><b>拆</b><span>把文章拆成一条条</span><em>数出 70 条</em></li>
+      <li><b>堆</b><span>按「我要做什么」分堆</span><em>4 堆能用，20 条放一边</em></li>
+      <li><b>试</b><span>拿手上的真事做一小块</span><em>一份写好的会议纪要</em></li>
+      <li><b>存</b><span>记成一张卡片</span><em>一句话，下次照抄</em></li>
+    </ol>
+    <div class="pair">
+      <div class="cp" id="c4">
+        <p class="cp-k">工作流</p>
+        <h3>长文变动作</h3>
+<!--copy workflow.zh.txt | clip | label: 复制工作流-->
+        <p class="tip"><b>怎么用</b>粘贴到新对话，在最后接上文章全文或链接。每走一步，它都会停下来等你。</p>
+      </div>
+      <figure class="res">
+        <figcaption>第 3 步，我们只给了这串笔记：<q>新菜单，深绿底，价格右对齐，1 月 15 号前定稿，照片全部重拍，小陈联系摄影师，预算 600 欧，过敏原要标清楚，下次碰头 1 月 8 号 10 点。</q>它交回：</figcaption>
+<div class="paper">
+<!--run wf.zh.3.txt | from: > **主题 | to: **用到的做法 | fold: r4-->
+</div>
+        <figcaption>第 4 步，存成卡片：</figcaption>
+<div class="paper">
+<!--run wf.zh.4.txt | from: > **会议纪要卡 | to: 四步都做完了-->
+</div>
+        <p class="ran">真跑结果。600 欧包什么，笔记里没写。它没有替我们猜，记进了「未核实」。</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="rv-s rv-now">
+  <h2>今天只做一件</h2>
+  <div class="rv-c">
+    <p>挑一件这周躲不掉的小事：一封邮件，一张帖子，一份纪要。用四行话说给 AI 听，然后数一数，它还留了几个空。</p>
+    <p class="rv-go"><a href="#c1">回去复制那四行</a></p>
+  </div>
+</section>
+
+<section class="rv-s rv-src">
+  <h2>来源，和我们没核实的</h2>
+  <div class="rv-c">
+    <ul>
+      <li>原文：<a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" rel="noopener">70 of our most helpful tips and prompts of 2026</a>，Molly McHugh-Johnson，Google 官方博客，2026 年 12 月 21 日，英文。收藏数来自 <a href="https://x.com/NewsFromGoogle/status/2135763894199050439" rel="noopener">@NewsFromGoogle 的帖子</a>，2026 年 12 月 24 日看的。</li>
+      <li>五个动作是我们归纳的，Google 没有这么说，也和这个页面无关。换个人分，数字会不同：上面的工作流自己就分成了另外几堆。</li>
+      <li>怎么跑的：2026 年 12 月 24 日，Claude 命令行版，提示词原样发出。催款邮件各跑 3 次，其余各跑 1 次，放的都是第一次的结果。<a href="https://github.com/sunxiaoxi2039-star/aiimmigrant-news/tree/main/generator/review/70-ai-tips/runs" rel="noopener">原始输出在这里</a>，只有工作流第 1 步没放，因为那是 70 条的逐条转述。你跑出来的字句会不一样。</li>
+      <li>没做的：70 条没有逐条试，ChatGPT 和 Gemini 没有跑。Google 的功能分地区和订阅，用之前看原文。</li>
+    </ul>
+  </div>
+</section>
