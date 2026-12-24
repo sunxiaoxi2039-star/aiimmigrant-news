@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-# 雷达和摘要抓取器的单元测试。全用本机起的假网站，不连外网，不碰真台账。
-# 跑法：python3 雷达/单元测试.py                     全部，半分钟左右
-#       python3 雷达/单元测试.py --对照 另一份雷达.py   再核对两份雷达的清单和标题闸是不是一字不差
+# 雷达、摘要抓取器，和后面几步跟来源有关的地方的单元测试。全用本机起的假网站，不连外网，不碰真台账。
+# 跑法：python3 雷达/单元测试.py      不到一分钟
 import ast, html, http.server, importlib.util, json, os, pathlib, runpy, shutil, subprocess, sys, tempfile, threading, time
 import urllib.error, urllib.parse, urllib.request
 from collections import Counter
@@ -176,6 +175,11 @@ GATES = {
         "Roboter in der Pflege: Was heute schon möglich ist",
         "OpenAI cuts its valuation target as it nears a $30bn round", "Anthropic previews an AI agent that works in the background",
         "Europe’s data centre boom strains the grid", "Salesforce rolls out Agentforce for retail", "Mistral opens an office in Munich",
+        "Elon Musk: xAI sammelt 20 Milliarden Dollar ein", "Übersetzungsdienst: DeepL bereitet Börsengang in New York vor",
+        "Apple verschiebt die neue Siri erneut", "Warum LLMs halluzinieren und was dagegen hilft", "Wenn zwei KIs miteinander verhandeln",
+        "Deepfakes: Justizministerin will Strafen verschärfen", "Los centros de datos disparan el consumo de agua en Aragón",
+        "Künst\u00adliche Intel\u00adligenz im Kreißsaal",
+        "Der lange Weg zu einem neuen Tarifvertrag im öffentlichen Dienst: Was die Einigung bedeutet und was KI damit zu tun hat",
         "OpenAI 在慕尼黑开设德国办公室", "DeepSeek 发布新一代推理模型", "ChatGPT 开始在德国显示广告", "Nvidia 对华出口再生变数", "Anthropic 与德国电信合作",
         "La inteligencia artificial llega a los bancos",
     ], [
@@ -183,8 +187,10 @@ GATES = {
         "Bahn streicht Verbindungen zwischen Köln und Frankfurt", "Klinikum Kaiserslautern bekommt neuen Chef",
         "Central bank leaves interest rates unchanged", "Airline cancels hundreds of flights after storm", "British retailer plans 40 new stores",
         "Streaming service raises prices again", "Carmaker recalls 100,000 vehicles over brake fault",
+        "Spionage: Mutmaßliche russische Agenten in Leipzig festgenommen", "Mähroboter: Städte verbieten nächtliches Mähen zum Schutz der Igel",
+        "Jean-Claude Juncker: „Europa muss sich selbst verteidigen können“", "Ban Ki Moon warnt vor Scheitern des Klimaabkommens",
+        "Ai Weiwei verkauft sein Berliner Atelier",
         "德国联邦议院通过养老金改革", "欧洲央行维持利率不变", "大众汽车宣布裁员计划", "柏林地铁周末停运", "圣诞市场今年涨价",
-        "Der lange Weg zu einem neuen Tarifvertrag im öffentlichen Dienst: Was die Einigung bedeutet und was KI damit zu tun hat",
     ]),
     "IT之家": ([
         "苹果发布 AI 新功能，中文用户明年可用", "英伟达下一代显卡曝光", "国产大模型集体降价", "阶跃星辰开源语音智能体", "DeepSeek 更新推理模型",
@@ -197,21 +203,28 @@ GATES = {
         "Apple eröffnet neuen Store in Berlin", "Neue Armbänder für die Apple Watch", "Fünf neue Spiele zum Fest", "Sony senkt den Preis der Konsole", "Opel stellt neuen Kleinwagen vor",
         "某" * 45 + "AI",
     ]),
+    "heise": (["Grok nicht gehypet: Musk lässt Klage gegen Apple fallen", "Kaliforniens Gouverneur lässt Kill Switch für KIs prüfen"],
+              ["Balkonkraftwerk: Das ändert sich 2027", "Linux 7.1 ist da", "Saugroboter im Test: Dieses Modell reinigt am besten"]),
+    "36氪快讯": (["百度智能云上线新一代大模型", "具身智能公司完成新一轮融资"], ["央行开展 3000 亿元逆回购操作", "国际油价小幅下跌"]),
     RETAIL: ([
         "Lidl setzt KI-Agenten im Kundenservice ein - Handelsblatt", "KI im E-Commerce: Otto öffnet sein Sortiment für ChatGPT - e-commerce magazin",
         "Schwarz Gruppe baut Rechenzentrum für KI in Lübbenau - heise online", "Zalando rolls out AI stylist across Europe - Reuters",
         "Kaufland tests AI cameras at self-checkout - Retail Gazette", "Zalando 用 AI 生成商品图 - 36氪",
+        "MediaMarktSaturn führt KI-Berater in allen Filialen ein - Location Insider",
     ], [
         "Nvidia will Europa zum KI-Schwergewicht machen - techbook", "Hochtief plant Bewerbung für KI-Gigafactory-Förderung - IT Journal",
         "Zalando Aktie: KI-Fantasie treibt den Kurs - Börse Express", "Otto Group meldet Umsatzplus im Weihnachtsgeschäft - Spiegel",
         "UK supermarkets turn to AI pricing - BBC", "亚马逊用 AI 重做推荐 - 新浪",
+        "Aldi verkauft Balkonkraftwerk für 199 Euro - CHIP", "Lidl setzt KI gegen Lebensmittelverschwendung ein - Vietnam.vn", "Otto setzt auf KI-Beratung - openPR.de",
     ]),
     INDUSTRY: ([
         "Bosch und Microsoft: KI-Agent spart Schichtführern acht Stunden pro Woche - AD HOC NEWS", "BMW lässt humanoide Roboter in Leipzig arbeiten - MDR",
         "Siemens baut Künstliche Intelligenz für Fabriken aus - VDI nachrichten", "Airbus uses AI to cut inspection time - Flight Global",
         "Mercedes-Benz brings ChatGPT into more cars - The Verge", "BASF 用 AI 找新材料 - 财联社",
+        "Conti streicht 3000 Stellen in der Entwicklung und setzt auf KI - NDR", "Sie\u00admens setzt auf künst\u00adli\u00adche In\u00adtel\u00adli\u00adgenz - Die Rheinpfalz",
     ], [
         "Siemens Energy Aktie: Zweifel an KI-Preismacht belasten Kurs - Börse Global", "BMW ruft 100.000 Autos zurück - ADAC",
+        "Siemens eröffnet neues Umspannwerk in Hessen - DataCenter-Insider",
         "Mittelstand hinkt bei KI hinterher - WirtschaftsWoche", "Ford tests AI on the assembly line - Reuters",
         "Carmakers race to add AI assistants - CNBC", "特斯拉用 AI 质检 - 新浪",
     ]),
@@ -219,10 +232,11 @@ GATES = {
         "SAP stellt KI-Agenten für die Buchhaltung vor - Computerwoche", "Deutsche Telekom und Nvidia eröffnen KI-Fabrik in München - heise online",
         "Deutsche-Bank-Chef warnt vor KI-Blase - Bloomberg.com", "Allianz replaces call centre staff with AI agents - Financial Times",
         "Spotify tests AI DJ in Germany - The Verge", "ASML 预计 AI 需求继续拉动订单 - 财联社",
+        "T-Systems baut KI-Cloud mit Nvidia-Chips - CRN",
     ], [
         "SAP Aktie: KI-Rollenspiele für Zertifizierungen angekündigt - Börse Express", "Allianz erhöht die Dividende - Handelsblatt",
         "Commerzbank baut mit KI Stellen ab - FAZ", "Revolut launches AI assistant - TechCrunch", "Banks spend billions on AI - The Economist",
-        "招商银行上线 AI 客服 - 新浪",
+        "招商银行上线 AI 客服 - 新浪", "SAP-Aktie bricht ein: Angst vor KI - finanzen.net", "Ericsson verkauft Sparte an Finanzinvestor - Unite.AI",
     ]),
     PANEU: ([
         "How patients feel about AI in healthcare - Philips", "Unilever rolls out agentic AI across marketing - Reuters",
@@ -237,6 +251,7 @@ GATES = {
         "OTC-Marketing mit KI-Agenten: Erst prüfen, dann drucken - Business Punk", "„@Otto“: Der Versandhändler zieht bei ChatGPT ein - etailment",
         "KI-Agenten übernehmen den Kundenservice - t3n", "AI agents now buy ads on their own - Adweek",
         "Agentic checkout: every shop needs an AI plan - Retail Week", "Salesforce 把 AI agent 放进 CRM - 36氪",
+        "Agentic Commerce: Visa öffnet sein Zahlungsnetz für KI-Agenten - Payment & Banking", "Google bringt Shopping-Agenten nach Deutschland - Location Insider",
     ], [
         "Zoom öffnet seine Plattform für KI-Agenten - Telecom Handel", "Zoom öffnet seine Plattform für KI-Agenten - OnlineMarketing.de",
         "Warum Unternehmen ihre Wettbewerber mit KI beobachten - iBusiness.de", "Oracle Aktie: KI-Agenten für den Vertrieb - Börse Express",
@@ -246,20 +261,25 @@ GATES = {
         "Otto öffnet seinen Onlineshop für ChatGPT und testet KI-Werbung - iBusiness.de", "Zalando testet KI-Agenten im Kundenservice - Handelsblatt",
         "KI-Kampagne der Bahn sorgt für Spott - Horizont", "Einzelhandel setzt bei Preisen auf KI - Lebensmittel Zeitung",
         "How AI is changing retail media - Digiday", "Meta 用 AI 自动生成 Ads 素材 - 36氪",
+        "Anthropic verspricht: Claude bleibt werbefrei - heise online", "OpenAI geht in ChatGPT gegen Werbeblocker vor - Golem.de",
+        "KI im Handel: Edeka testet dynamische Preise - Lebensmittel Zeitung", "ChatGPT zeigt künftig Anzeigen: Was Nutzer wissen müssen - Spiegel",
     ], [
         "KI prüft jetzt jede Bewerbung in Sekunden - Spiegel", "KI-Marketing-Werkstatt im Landratsamt: Unternehmen lernen ChatGPT - Schwäbische",
         "KI im Marketing: Der Online-Kurs für Einsteiger – dasauge", "Nutzer befreit Smart-TV mit KI von Werbung im Menü - Golem",
         "Online-Handel wächst im Dezember kräftig - tagesschau.de", "AI model predicts storms days ahead - BBC", "AI 模型预测台风路径 - 新华网",
+        "Abwerbung: Meta lockt Apples KI-Chef mit 200 Millionen - Gründerszene", "KI-Tools sollen Smart-TVs von Werbung und Tracking befreien - CHIP",
+        "Online Marketing Manager (m/w/d) mit KI-Erfahrung - StepStone", "Google öffnet Gmail für personalisierte KI-Werbung - joinmares.com",
     ]),
     GEO: ([
         "Warum Unternehmen ihre Wettbewerber jetzt auch in KI-Antworten beobachten müssen - iBusiness.de",
         "Google AI Mode: Was Händler jetzt für ihre Sichtbarkeit tun müssen - OnlineMarketing.de", "SEO im Wandel: Wie ChatGPT Quellen auswählt - t3n",
         "AI Overviews cut clicks by a third - Search Engine Land", "Generative Engine Optimization: what ChatGPT cites - Semrush",
         "GEO 和 SEO 的区别：AI 搜索怎么挑来源 - 36氪",
+        "Google startet KI-Modus in Deutschland - tagesschau.de", "KI-Übersichten: Verlage verlieren ein Drittel der Klicks - Meedia",
     ], [
         "SEO-Webinar: So wird Ihre Marke in ChatGPT sichtbar - t3n", "KI-Gigafactory: Brüssel nennt fünf Standorte - Euractiv",
         "GEO zeigt die schönsten Fotos des Jahres - Stern", "Semrush Aktie: KI-Suche drückt auf den Kurs - Börse Express",
-        "OpenAI hires a new finance chief - Reuters", "OpenAI 任命新财务主管 - 路透中文网",
+        "OpenAI hires a new finance chief - Reuters", "OpenAI 任命新财务主管 - 路透中文网", "Geo-Engineering: KI soll Folgen für das Klima berechnen - Spektrum",
     ]),
 }
 
@@ -268,16 +288,16 @@ def test_lists(R):
     section("来源清单")
     names = [n for n, _, _ in R.RSS_FEEDS]
     check(f"{len(names)} 路订阅源，名字不重，网址都是 https", len(names) == len(set(names)) and all(u.startswith("https://") for _, u, _ in R.RSS_FEEDS))
-    for label, some in (("停用名单", R.DISABLED_SOURCES), ("综合大报名单", R.GENERAL_NEWS_SOURCES), ("宽域源名单", R.WIDE_SOURCES), ("桥闸", R.GNEWS_TITLE_GATES), ("桥噪声", R.GNEWS_NOISE)):
+    for label, some in (("停用名单", R.DISABLED_SOURCES), ("综合大报名单", R.GENERAL_NEWS_SOURCES), ("科技媒体名单", R.TECH_NEWS_SOURCES),
+                        ("宽域源名单", R.WIDE_SOURCES), ("只看前几条的", R.FIRST_ONLY), ("桥闸", R.GNEWS_TITLE_GATES), ("桥噪声", R.GNEWS_NOISE)):
         check(f"{label}里的名字都在清单里", not set(some) - set(names), set(some) - set(names))
     check("每座德国、欧洲检索桥都配了标题闸", {n for n in R.GENERAL_NEWS_SOURCES if "gnews" in n} == set(R.GNEWS_TITLE_GATES))
     check("X 轮播名单不重，核心账号不在里面", len(R.X_ROTATION) == len(set(R.X_ROTATION)) and not set(R.X_ROTATION) & set(R.X_CORE))
-    tree = ast.parse((HERE / "抢跑雷达.py").read_text(encoding="utf-8"))
-    plain = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("RSS_FEEDS", "HTML_CHANNELS", "X_CORE", "X_ROTATION"):
+    lists, plain = ("RSS_FEEDS", "DISABLED_SOURCES", "HTML_CHANNELS", "X_CORE", "X_ROTATION"), {}
+    for node in ast.parse((HERE / "抢跑雷达.py").read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in lists:
             plain[node.targets[0].id] = ast.literal_eval(node.value)
-    check("清单是纯字面量（信源对账按这个读）", plain == {k: getattr(R, k) for k in ("RSS_FEEDS", "HTML_CHANNELS", "X_CORE", "X_ROTATION")})
+    check("清单是纯字面量（信源对账、网站生成器按这个读）", plain == {k: getattr(R, k) for k in lists})
 
 
 def test_gates(R):
@@ -287,25 +307,32 @@ def test_gates(R):
         check(f"{name}：该丢的 {len(drop)} 条都丢", not any(R.rss_title_ok(name, t) for t in drop), [t for t in drop if R.rss_title_ok(name, t)])
     check("别的来源不设闸", R.rss_title_ok("OpenAI", "Neujahrsgruß") and R.rss_title_ok("MIT News AI", "Lab notes"))
     check("先还原 HTML 实体再判", R.rss_title_ok("SZ-Digital", "K&#73;-Gesetz: Was sich ändert") and not R.rss_title_ok("SZ-Digital", None))
+    lead = "Der Konzern setzt bei der Planung auf Künstliche Intelligenz."
+    check("标题没写 AI，导语写了也收", R.rss_title_ok("tagesschau", "Bahn baut ihren Fahrplan um", lead) and R.rss_title_ok("Golem", "Bahn baut ihren Fahrplan um", lead)
+          and R.rss_title_ok("36氪快讯", "美的集团公布新业务", "公司称将发布家用机器人") and not R.rss_title_ok("36氪快讯", "台积电公布月度营收", "Taiwan Semiconductor"))
 
 
 def test_parse(R):
     section("认订阅源")
     u = "https://example.org/a"
     got = R.parse_feed("OpenAI", rss([("Hello & <b>welcome</b>", u, 3)]))
-    check("RSS：标题、网址、时间", got == [("Hello &amp; &lt;b&gt;welcome&lt;/b&gt;", u, NOW - timedelta(hours=3))], got)
+    check("RSS：标题、网址、时间", got == [("Hello &amp; &lt;b&gt;welcome&lt;/b&gt;", u, NOW - timedelta(hours=3), "")], got)
     got = R.parse_feed("SakanaAI", atom([("Größe zählt", u, 5, "x")], ' xmlns="http://www.w3.org/2005/Atom" xml:lang="de"'))
-    check("Atom：<entry> 带属性也认", got == [("Größe zählt", u, NOW - timedelta(hours=5))], got)
+    check("Atom：<entry> 带属性也认", got == [("Größe zählt", u, NOW - timedelta(hours=5), "x")], got)
+    got = R.parse_feed("x", rss([("T", u, 1, "<p>Der <b>Vorspann</b>\n &amp; mehr</p> " + "Text " * 200, "Der ganze Artikel")] * 120))
+    check("导语去掉标签、只留开头；最多看 100 条", got[0][3].startswith("Der Vorspann & mehr Text") and len(got[0][3]) <= 300 and len(got) == 100, (got[0][3][:40], len(got)))
     got = R.parse_feed("x", rss([("T", u, 2)], date="dc:date").replace("<item>", '<item rdf:about="1">'))
-    check("RSS：没有 pubDate 就看 dc:date，<item> 带属性也认", got == [("T", u, NOW - timedelta(hours=2))], got)
+    check("RSS：没有 pubDate 就看 dc:date，<item> 带属性也认", got == [("T", u, NOW - timedelta(hours=2), "")], got)
     check("没写时间的，时间是空的", R.parse_feed("x", rss([("T", u, None)]))[0][2] is None)
     whole = rss([("Erstens", u, 1), ("Zweitens", u + "2", 1)])
-    check("断在半路的 XML：完整的那条照收", [t for t, _, _ in R.parse_feed("x", whole[:whole.index("Zweitens") + 4])] == ["Erstens"])
+    check("断在半路的 XML：完整的那条照收", [e[0] for e in R.parse_feed("x", whole[:whole.index("Zweitens") + 4])] == ["Erstens"])
     check("空白、网页、乱码：一条都没有，也不报错", [R.parse_feed("x", t) for t in ("", "<html><body><h1>Zugriff verweigert</h1></body></html>", "\x00<item><entry>")] == [[], [], []])
     raw = rss([("Prüfung für Künstliche Intelligenz – „groß“", u)], '<?xml version="1.0" encoding="ISO-8859-1"?>').encode("cp1252")
     check("ISO-8859-1：ä ö ü ß 和德文引号都在", R.parse_feed("x", R.decode_feed(raw))[0][0] == "Prüfung für Künstliche Intelligenz – „groß“")
     s = format_datetime(NOW).replace("+0000", "GMT")
     check("InfoQ 把北京时间标成 GMT：减 8 小时", R.feed_date("InfoQ中国", s) == NOW - timedelta(hours=8) and R.feed_date("OpenAI", s) == NOW)
+    check("0001 年这种占位的时间：当没写", R.feed_date("InfoQ中国", "0001-01-01T00:00:00Z") is None)
+    check("半个表情换成问号，写得进文件", R.decode_feed(b'<?xml version="1.0" encoding="raw_unicode_escape"?>\\ud83d \xff').endswith("?>? \xff") and R.clean("Agent \ud83d") == "Agent ?")
     check("InfoQ 哪天改标 +0800：不减", R.feed_date("InfoQ中国", format_datetime(NOW.astimezone(timezone(timedelta(hours=8))))) == NOW)
 
 
@@ -350,6 +377,21 @@ def test_fetch(R, site):
     check("卡住的不拖累别人，ETag 也记下来", got["good"].text == "gut" and got["good"].etag == '"v2"')
 
     site.reset()
+    R._told_off.clear()
+    ask = [f"https://{h}.busy.net/{i}" for i, h in enumerate(("a", "b", "a"))] + ["https://later.net/1", "https://later.net/2", "https://fine.net/"]
+    site.pages = {**{u: (429, {}, "") for u in ask[:3]}, **{u: (503, {"Retry-After": "3600"}, "") for u in ask[3:5]}, ask[5]: "ok"}
+    got = R.fetch_all(ask, 20)
+    check("对方说太勤了（429、503 带 Retry-After）：这家只敲一次，剩下的不抓了", Counter(R.site_of(u) for _, u, _ in site.hits) == {"busy.net": 1, "later.net": 1, "fine.net": 1}
+          and "不再找它" in str(got[1]) and got[5].text == "ok", site.hits)
+    try:
+        R.http(ask[1])
+        again = True
+    except ConnectionError:
+        again = len(site.hits) > 3
+    R._told_off.clear()
+    check("别的路也不去找它", not again)
+
+    site.reset()
     dead, live = [f"https://dead{i}.net/" for i in range(R.WORKERS + 4)], [f"https://live{i}.net/" for i in range(4)]
     site.pages = {**{u: silent for u in dead}, **{u: "ok" for u in live}}
     start = time.monotonic()
@@ -374,13 +416,17 @@ def test_rss(R, site):
     R.SITE_GAP, R.RETRY_GAP = 0.01, 0.01
     by = {n: u for n, u, _ in R.RSS_FEEDS}
     site.pages = {
-        by["OpenAI"]: rss([(f"Update {i}", f"https://openai.com/{i}") for i in range(20)]),
+        by["OpenAI"]: rss([(f"Update {i}", f"https://openai.com/{i}") for i in range(20)]
+                          + [("GPT ganz unten", "https://openai.com/gpt"), ("Alte Meldung zu GPT", "https://openai.com/alt", 90)]),
         by["Golem"]: rss([("Prüfung für KI", "https://golem.de/1")], '<?xml version="1.0" encoding="ISO-8859-1"?>').encode("cp1252"),
         by["tagesschau"]: rss([(f"Wetter am {i}. Tag", f"https://tagesschau.de/w{i}") for i in range(39)]
                               + [("KI-Verordnung: Was ab Januar gilt", "https://tagesschau.de/ki", 5, "Der Text gehört der Redaktion.", "Und das hier erst recht.")]
                               + [("Noch eine Meldung zu ChatGPT", "https://tagesschau.de/alt", 90)]
-                              + [("KI ganz unten im Feed", f"https://tagesschau.de/u{i}") for i in range(20)]),
-        by[RETAIL]: rss([(t, f"https://news.google.com/rss/articles/{i}") for i, t in enumerate(GATES[RETAIL][0] + GATES[RETAIL][1])]),
+                              + [("KI ganz unten im Feed", f"https://tagesschau.de/u{i}") for i in range(20)]
+                              + [("Noch eine KI-Meldung", f"https://tagesschau.de/z{i}") for i in range(60)]),
+        by[RETAIL]: rss([(t, f"https://news.google.com/rss/articles/{i}") for i, t in enumerate(GATES[RETAIL][1] * 5 + GATES[RETAIL][0])]),
+        by["机器之心(gnews桥)"]: rss([(f"大模型 {i} - 机器之心", f"https://news.google.com/rss/articles/j{i}") for i in range(20)]),
+        by["InfoQ中国"]: rss([("大模型推理提速", "https://infoq.cn/1", 0)]).replace(format_datetime(NOW), "0001-01-01T00:00:00Z"),
         by["Tech.eu"]: (403, {}, ""), by["Sifted"]: "", by["MarkTechPost"]: "<html>Bitte warten</html>",
         by["METR"]: rss([("Relative link", "/blog/x"), ("Fine", "https://metr.org/blog/y")]),
         by["Bosch新闻室"]: rss([("Sollte niemand holen", "https://bosch-presse.de/1")]),
@@ -390,15 +436,30 @@ def test_rss(R, site):
     got = R.from_rss()
     del R.print
     of = lambda n: [s for s in got if s["title"].startswith(f"[{n}] ")]
-    check("一般来源看前 15 条", len(of("OpenAI")) == 15)
-    check("综合大报看前 50 条，只留有 AI 字眼的", [s["title"] for s in of("tagesschau")[:2]] == ["[tagesschau] KI-Verordnung: Was ab Januar gilt", "[tagesschau] Noch eine Meldung zu ChatGPT"] and len(of("tagesschau")) == 11, len(of("tagesschau")))
-    check("检索桥只留点到公司的", len(of(RETAIL)) == len(GATES[RETAIL][0]), len(of(RETAIL)))
+    check("前 15 条都收；再往后的，只收两天内、和 AI 有关的", [s["title"][9:] for s in of("OpenAI")] == [f"Update {i}" for i in range(15)] + ["GPT ganz unten"], [s["title"] for s in of("OpenAI")[14:]])
+    check("综合大报只留有 AI 字眼的，看到第 100 条", of("tagesschau")[0]["title"] == "[tagesschau] KI-Verordnung: Was ab Januar gilt" and len(of("tagesschau")) == 60, len(of("tagesschau")))
+    check("检索桥只留点到公司的，排在后面的也看得到", len(GATES[RETAIL][1]) * 5 >= 40 and [s["title"][len(RETAIL) + 3:] for s in of(RETAIL)] == GATES[RETAIL][0], len(of(RETAIL)))
+    check("按媒体名搜的桥只看前 15 条", len(of("机器之心(gnews桥)")) == 15)
+    check("时间是占位的那条照收，时间留空", [s["pub"] for s in of("InfoQ中国")] == [None])
     check("德文字母没丢", of("Golem")[0]["title"] == "[Golem] Prüfung für KI")
     check("综合大报和检索桥不写「官方」，一般来源照写", {s["note"] for s in of("tagesschau") + of(RETAIL)} == {""} and of("OpenAI")[0]["note"] == "OpenAI官方")
     check("网址不是 http 开头的不要", [s["url"] for s in of("METR")] == ["https://metr.org/blog/y"])
     check("停用的一个都不去抓", not any(u == by[n] for n in R.DISABLED_SOURCES for _, u, _ in site.hits))
     check("在用的每路都去过", {by[n] for n in by if n not in R.DISABLED_SOURCES} <= {u for _, u, _ in site.hits})
     check("抓不到的、打开了没有条目的，日志里都有名字", all(any(n in x and why in x for x in log) for n, why in (("Tech.eu", "403"), ("Sifted", "没有条目"), ("MarkTechPost", "没有条目"))), log[:3])
+    said, R.print = [], lambda *a, **k: said.append(" ".join(map(str, a)))
+    good = R.feed_report()
+    del R.print
+    check("汇总那句话数得对，没拿到的带着原因", good == 7 and said[0].startswith(f"订阅源 {len(R.feed_state)} 路，7 路有条目；{len(R.feed_state) - 7} 路没拿到：") and all(x in said[0] for x in ("Tech.eu（403）", "Sifted（没有条目）")), said)
+    parse, R.parse_feed = R.parse_feed, lambda name, xml: 1 / 0 if name == "Golem" else parse(name, xml)
+    R.print = lambda *a, **k: None
+    rest = R.from_rss()
+    del R.print
+    R.parse_feed = parse
+    check("一家的内容让程序出错：只丢这一家", {s["url"] for s in got} - {s["url"] for s in rest} == {"https://golem.de/1"} and R.feed_state["Golem"] == "解析出错")
+    key = lambda t, gnews=True: R.story_key(t, "https://news.google.com/rss/articles/x" if gnews else "https://example.org/x")
+    check("同一篇稿子认得出来：来源名、媒体名、标点都不算", key(f"[{RETAIL}] Lidl setzt KI-Agenten ein - Handelsblatt") == key(f"[{MARKETING}] Lidl setzt KI‑Agenten ein! - WiWo") == key("[Handelsblatt] Lidl setzt KI-Agenten ein", False)
+          and key("Lidl setzt KI-Agenten ein - Handelsblatt", False) != key("Lidl setzt KI-Agenten ein", False) and key("KI hilft - NZZ") == "")
 
     section("台账")
     ledger = {"seen": {}, "items": {}}
@@ -414,21 +475,24 @@ def test_rss(R, site):
 
 
 # ---------- 照云端的跑法，整份脚本从头跑到尾 ----------
-def fake_world(R):
-    """给清单里每一路都配上应答：好的、坏的、卡住的都有。清单以外的网址一律 404。"""
+TWICE = "Künstliche Intelligenz: SAP baut neues Rechenzentrum in Walldorf"      # 大报自己发了一篇，检索桥又给了一条跳转链接
+
+
+def fake_world(R, nr=1):
+    """给清单里每一路都配上应答：好的、坏的、卡住的都有。清单以外的网址一律 404。nr：第几轮，Google 每轮给的网址都不一样。"""
     by = {n: u for n, u, _ in R.RSS_FEEDS}
     pages = {}
     for n, u in by.items():
         if n in R.GNEWS_TITLE_GATES:
-            rows = [(t, f"https://news.google.com/rss/articles/{R.ledger_key(n + t)}?oc=5", 6,
-                     '<a href="https://news.google.com/x">' + t + '</a>&nbsp;&nbsp;<font color="#6f6f6f">Verlag</font>') for t in GATES[n][0] + GATES[n][1]]
+            rows = [(t, f"https://news.google.com/rss/articles/{R.ledger_key(n + t + str(nr))}?oc=5", 6,
+                     '<a href="https://news.google.com/x">' + t + '</a>&nbsp;&nbsp;<font color="#6f6f6f">Verlag</font>') for t in [TWICE + " - Handelsblatt"] + GATES[n][0] + GATES[n][1]]
         elif n in R.GENERAL_NEWS_SOURCES:
             rows = [(t, f"https://{R.site_of(u)}/{R.ledger_key(n + t)}.html", 4 + 30 * i, "Der Vorspann der Redaktion zu dieser Meldung. " * 9, "Der ganze Artikel. " * 200)
                     for i, t in enumerate(GATES["tagesschau"][0][:5] + GATES["tagesschau"][1][:5])]
         elif n in R.WIDE_SOURCES:
             rows = [(t, f"https://{R.site_of(u)}/{R.ledger_key(n + t)}", 3) for t in GATES["IT之家"][0][:5] + GATES["IT之家"][1][:5]]
         else:
-            rows = [(f"{n} model update {i}", f"https://{R.site_of(u)}/{R.ledger_key(n)}/{i}", 2 + 40 * i, "A short teaser written by the authors of this blog. " * 40) for i in range(4)]
+            rows = [(f"{n} LLM update {i}", f"https://{R.site_of(u)}/{R.ledger_key(n)}/{i}", 2 + 40 * i, "A short teaser written by the authors of this blog. " * 40) for i in range(4)]
         pages[u] = rss(rows)
     pages[by["heise"]] = atom([("Größter KI-Rechner Europas läuft", "https://heise.de/1", 2, "Der Vorspann der Redaktion zu dieser Meldung ist lang genug.")], ' xml:lang="de"')
     pages[by["Golem"]] = rss([("Prüfung für KI-Modelle beginnt", "https://golem.de/1", 2, "Behörden dürfen künftig genauer hinsehen, was die Modelle können.")], '<?xml version="1.0" encoding="ISO-8859-1"?>').encode("cp1252")
@@ -453,12 +517,13 @@ def fake_world(R):
         if "api.github.com/search" in url:
             return json.dumps({"items": [{"name": "agent-kit", "full_name": "someone/agent-kit", "html_url": "https://github.com/someone/agent-kit", "stargazers_count": 120, "description": "LLM agent toolkit"}]})
         if "hn.algolia.com" in url:
-            return json.dumps({"hits": [{"title": "Show HN: an LLM agent", "url": "https://example.org/hn", "points": 90, "num_comments": 5}]})
+            return json.dumps({"hits": [{"title": "Show HN: an LLM agent \ud83d", "url": "https://example.org/hn", "points": 90, "num_comments": 5}]})
     return pages, other
 
 
 def test_after(R):
     section("后面几步认得这些来源")
+    sys.path.insert(0, str(REPO / "引擎"))
     B = load(REPO / "generator" / "build.py", "build")
     tiers = json.loads((REPO / "引擎" / "scoring.zh.json").read_text(encoding="utf-8"))["source_tiers"]
     item = lambda n, title: {"source_name": n, "title_src": f"[{n}] {title}", "url": "https://www.example.org/1", "source_tier": tiers.get(n, "T2")}
@@ -468,97 +533,163 @@ def test_after(R):
     check("营销来源进营销栏，标题里没有营销词也进", all("marketing" in got for got in shops.values()), shops)
     check("综合大报不会因为名字进营销栏", not any("marketing" in B.rubriken_of(item(n, "KI-Gesetz tritt in Kraft")) for n in R.GENERAL_NEWS_SOURCES if n not in (AGENTS, MARKETING, GEO)))
 
+    import 去重器 as D
+    G = "https://news.google.com/rss/articles/"
+    story = lambda title, url, hours=1: {"title": title, "url": url, "src": "官方RSS", "tier": "T1.5", "pub_utc": NOW - timedelta(hours=hours)}
+    both = [story(f"[{RETAIL}] KI-Agent berät jetzt Kunden bei Lidl - Handelsblatt", G + "1", 0), story(f"[{MARKETING}] KI-Agent berät jetzt Kunden bei Lidl - WirtschaftsWoche", G + "2", 0),
+            story("[Handelsblatt-Unternehmen] KI-Agent berät jetzt Kunden bei Lidl", "https://www.handelsblatt.com/1", 5), story(f"[{RETAIL}] Zalando testet KI-Beratung in Berlin - Handelsblatt", G + "3")]
+    got = [(c["members"], c["rep"]) for c in D.cluster(both)]
+    check("检索桥之间、和大报之间，同一篇并成一条，留直达原文的", got == [([0, 1, 2], 2), ([3], 3)], got)
+    check("只有两条 Google 链接，同一篇也并", len(D.cluster(both[:2])) == 1 and len(D.cluster(both[1::2])) == 2)
+    check("两家的同一个版本号不是一件事", len(D.cluster([story("[Kappa Release] v2.1", "https://a.example/1"), story("[Omega Updates] v2.1", "https://b.example/1")])) == 2)
+
+    raw = {"id": "g1", "url": G + "1", "title_src": f"[{MARKETING}] KI-Agent berät jetzt Kunden - werbewoche", "source_name": "官方RSS", "source_tier": "T2", "selected": True,
+           "published_utc": NOW.isoformat(), "clusters": [{"source_name": "官方RSS", "url": "https://www.spiegel.de/1"}, {"source_name": "官方RSS", "url": G + "2"}]}
+    out = B.public_item(raw)
+    check("接口里写真的来源：媒体名、域名、账号，不露内部名", (out["source"], out["title"]["src"], [c["name"] for c in out["also_reported_by"]]) == (
+          {"name": "werbewoche", "tier": "T2"}, "[werbewoche] KI-Agent berät jetzt Kunden - werbewoche", ["spiegel.de", "Google News"])
+          and B.public_item({"url": "https://x.com/OpenAI/status/1", "source_name": "X官方哨"})["source"]["name"] == "@OpenAI", out)
+    old = dict(out, source={"name": "官方RSS", "tier": "T2"}, title=dict(out["title"], src=raw["title_src"]), rubriken=["marketing"])
+    seed = {"generated_at_utc": NOW.isoformat()}
+    once = B.build_archive_json(seed, [], {"days": [{"date": "2026-01-02", "items": [old]}]})
+    check("往期旧条目一起改过来，再过一遍不变", once["days"][0]["items"][0] == dict(out, rubriken=["marketing"]) and B.build_archive_json(seed, [], once) == once, once["days"])
+    feed = B.build_feed_xml(seed, [raw])
+    check("RSS 同样", "<title>KI-Agent berät jetzt Kunden - werbewoche</title>" in feed and "来源：werbewoche" in feed and "gnews" not in feed and "官方RSS" not in feed, feed[-900:])
+    check("往期页的卡片写着哪家、经谁找到的", '<span class="src">werbewoche · via Google News</span>' in B._archive_card(old))
+    check("名字以 X 开头的媒体不会当成 X 账号", B.kind_of({"url": "https://www.example.org/1", "source_name": "Xpert.Digital", "source_tier": "T2"})["k"] == "medien" and B.kind_of({"url": "https://x.com/a/status/1"}) == {"k": "x", "h": "a"})
+    book = B.build_sources_json({"sources": [{"name": "a"}], "counts": {"total": 1}, "our_inventory": {"rss": ["OpenAI", "MarTech", RETAIL], "other": []}})
+    check("信源登记：检索桥写清楚是什么，停用的标出来，再过一遍不变", book["our_inventory"] == {"rss": ["OpenAI", "MarTech", "欧洲巨头-零售（Google News 检索）"], "other": [], "rss_disabled": ["MarTech"]}
+          and B.build_sources_json(book) == book, book["our_inventory"])
+
+    F = load(REPO / "引擎" / "发布链.py", "发布链")
+    lookalike, real = "Open secret" + ": AI-generated ads are everywhere", "sk-" + "Ab3dEf6hIj9kLm2nOp5q"      # 假的，拼出来的
+    with tempfile.TemporaryDirectory() as tmp:
+        F.PUB, was = tmp, F.PUB
+        led, summ = pathlib.Path(tmp, "data/雷达/抢跑台账.json"), pathlib.Path(tmp, "data/引擎产物/摘要缓存.json")
+        led.parent.mkdir(parents=True), summ.parent.mkdir(parents=True)
+        rows = {k: {"url": f"https://example.org/{k}", "title": t} for k, t in (("gut", "KI im Handel"), ("scheint", lookalike), ("echt", real))}
+        led.write_text(json.dumps({"seen": rows, "items": rows}, indent=1), encoding="utf-8")
+        summ.write_text(json.dumps({"generated_at": "x", "urls": {"https://example.org/1": lookalike, "https://example.org/2": "Vorspann"}}), encoding="utf-8")
+        before = bool(F.scan_state_secrets())
+        F.print, log = lambda *a: log.append(" ".join(a)), []
+        n = F.drop_lookalikes()
+        after = [set(json.loads(led.read_text(encoding="utf-8"))["items"]), set(json.loads(led.read_text(encoding="utf-8"))["seen"]), set(json.loads(summ.read_text(encoding="utf-8"))["urls"])]
+        check("长得像钥匙的只扔那一条，别的照旧，扔完闸就过了", before and n == 3 and after == [{"gut"}, {"gut"}, {"https://example.org/2"}] and not F.scan_state_secrets(), (n, after))
+        check("日志说得出是哪家的，不抄那串字", len(log) == 3 and all("example.org" in x and "secret" not in x and real not in x for x in log), log)
+        led.write_text(json.dumps({"seen": {}, "items": {}, "note": real}), encoding="utf-8")
+        check("钥匙不在条目里：照样拦", F.drop_lookalikes() == 0 and F.scan_state_secrets())
+        F.PUB = was
+
+
+def git(where, *args):
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", **{f"GIT_{who}_{k}": v for who in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "t"), ("EMAIL", "t@localhost"))}}
+    return subprocess.run(["git", "-C", str(where), *args], check=True, capture_output=True, text=True, encoding="utf-8", env=env).stdout
+
 
 def test_cloud(R, site):
     section("照云端的跑法，从头跑到尾")
     site.reset()
     site.pages, site.default = fake_world(R)
     with tempfile.TemporaryDirectory() as tmp:
-        root = pathlib.Path(tmp)
+        root, far, hand, note = pathlib.Path(tmp, "仓"), pathlib.Path(tmp, "远端.git"), pathlib.Path(tmp, "仓/data/雷达") / R.HANDOVER, pathlib.Path(tmp, "运行页")
         for f in ("雷达/抢跑雷达.py", "引擎/摘要抓取器.py", "引擎/共用.py"):
-            (root / f).parent.mkdir(exist_ok=True)
+            (root / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REPO / f, root / f)
         (root / "雷达" / "面板生成器.py").write_text("open(__file__ + '.跑过', 'w')", encoding="utf-8")       # 云端不许跑它
         used = [f"https://alt.example/{i}" for i in range(300)]                       # 页面上还在用的
-        old = {R.ledger_key(u): {"url": u, "title": "[OpenAI] alt", "src": "官方RSS", "sector": "AI", "pub": None, "note": "", "fresh": False, "when": "2026-01-01T00:00:00"}
-               for u in used + [f"https://weg.example/{i}" for i in range(R.LEDGER_MAX)]}
-        for f, d in (("data/精选库.json", {"items": [{"url": u, "clusters": []} for u in used[:150]] + [{"url": "https://x.example/", "clusters": [{"url": used[150]}]}]}),
-                     ("api/v1/archive.json", {"days": [{"items": [{"url": u} for u in used[151:]]}]}),
-                     ("data/雷达/抢跑台账.json", {"seen": old, "items": old}),
-                     ("data/引擎产物/摘要缓存.json", {"generated_at": None, "feeds": {}, "failures": [], "urls": {"https://alt.example/1": "alt"}, "url_times": {"https://alt.example/1": "2026-01-01T00:00:00"}})):
-            (root / f).parent.mkdir(parents=True, exist_ok=True)
-            (root / f).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("AI_NEWS", "AI_RADAR")) and k != "DEEPSEEK_API_KEY"}
+        row = lambda url, title="[OpenAI] alt", when="2026-01-01T00:00:00": {"url": url, "title": title, "src": "官方RSS", "sector": "AI", "pub": None, "note": "", "fresh": False, "when": when}
+        old = {R.ledger_key(u): row(u) for u in used + [f"https://weg.example/{i}" for i in range(R.LEDGER_MAX)]}
+
+        def write(at, files):
+            for f, d in files.items():
+                (at / f).parent.mkdir(parents=True, exist_ok=True)
+                (at / f).write_text(d if isinstance(d, str) else json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        LED, SUM = "data/雷达/抢跑台账.json", "data/引擎产物/摘要缓存.json"
+        write(root, {"data/精选库.json": {"items": [{"url": u, "clusters": []} for u in used[:150]] + [{"url": "https://x.example/", "clusters": [{"url": used[150]}]}]},
+                     "api/v1/archive.json": {"days": [{"items": [{"url": u} for u in used[151:]]}]},
+                     LED: {"seen": old, "items": old}, SUM: {"generated_at": None, "feeds": {}, "failures": [], "urls": {}, "url_times": {}}})
+        git(tmp, "init", "-q", "--bare", str(far)), git(root, "init", "-q", "-b", "main"), git(root, "remote", "add", "origin", str(far))
+        git(root, "add", "-A"), git(root, "commit", "-qm", "起头"), git(root, "push", "-q", "origin", "main")
+
+        def shadow(name, files):                                       # 推一条影子分支上去，像上一轮留下的
+            other = pathlib.Path(tmp, name.replace("/", "-"))
+            git(tmp, "clone", "-q", str(far), str(other))
+            write(other, files)
+            git(other, "add", "-A"), git(other, "commit", "-qm", name), git(other, "push", "-q", "origin", f"HEAD:refs/heads/{name}")
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("AI_NEWS", "AI_RADAR", "GIT_")) and k != "DEEPSEEK_API_KEY"}
         env.update(AI_NEWS_CI="1", AI_NEWS_DATA=str(root / "data/引擎产物/契约"), AI_NEWS_WORK=str(root / "data/引擎产物"), AI_NEWS_RADAR_DATA=str(root / "data/雷达"),
-                   TZ="UTC", PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+                   GITHUB_STEP_SUMMARY=str(note), TZ="UTC", PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
 
         def run(script, **more):
             start = time.monotonic()
             r = subprocess.run([sys.executable, "-B", __file__, "--假网站", str(site.port), str(root / script)], env={**env, **more}, capture_output=True, text=True, encoding="utf-8", timeout=120)
             return r, time.monotonic() - start
+        read = lambda f: json.loads((root / f).read_text(encoding="utf-8"))
         cloud = dict(AI_RADAR_CI="1", AI_RADAR_DATA=env["AI_NEWS_RADAR_DATA"])
+        shadow("ci/shadow-20260101-000000", {"雷达/抢跑雷达.py": "# 旧的", LED: {"seen": {}, "items": {"x": row("https://falsch.example/")}}})
         first, took = run("雷达/抢跑雷达.py", **cloud)
         check("雷达正常收工", first.returncode == 0, first.stderr[-600:])
-        ledger = json.loads((root / "data/雷达/抢跑台账.json").read_text(encoding="utf-8"))
+        ledger = read(LED)
         items = ledger["items"]
         titles = [v["title"] for v in items.values()]
         count = Counter(t[1:].split("] ")[0] for t in titles if t.startswith("["))
-        check("新旧来源都有条目", all(count[n] for n in ("OpenAI", "Handelsblatt-Schlagzeilen", "Spiegel-Netzwelt", "NZZ-Wirtschaft", "SakanaAI", "Claude.dev", RETAIL, GEO)), count.most_common(5))
+        check("新旧来源都有条目", all(count[n] for n in ("OpenAI", "Handelsblatt-Schlagzeilen", "Spiegel-Netzwelt", "NZZ-Wirtschaft", "SakanaAI", "Claude.dev", "heise", RETAIL, GEO)), count.most_common(5))
         check("别的几路也都有", {"官方博客", "中国实验室", "arXiv论文", "GitHub代码", "HFPapers", "HN热议", "HuggingFace模型"} <= {v["src"] for v in items.values()})
         check("403、502、空的、网页、卡住的、半截的：只丢自己那一路", not any(count[n] for n in ("Tech.eu", "Sifted", "MarkTechPost", "TechCrunch-AI", "LatentSpace", "404Media", "Newcomer")) and count["The Decoder"] == 3, count["The Decoder"])
         check("日志里说得出哪几路没抓到、哪几路是空的", all(f"  {n}RSS 失手:" in first.stdout for n in ("Tech.eu", "TechCrunch-AI", "LatentSpace", "Newcomer"))
               and all(f"  {n}RSS 打开了，没有条目" in first.stdout for n in ("Sifted", "MarkTechPost", "404Media")), first.stdout[:500])
+        check("那句汇总也写到了运行页上", "路有条目" in note.read_text(encoding="utf-8") and "Tech.eu（403）" in note.read_text(encoding="utf-8"))
+        check("标题里有半个表情：照样收工，换成问号", "Show HN: an LLM agent ?" in titles)
+        check("大报自己发了的，检索桥的跳转链接不再记一条", any(t.endswith("] " + TWICE) for t in titles) and not any(TWICE + " - " in t for t in titles))
+        check("修好以前的影子不接", "ci/shadow-20260101-000000 是修好时间和编码之前抓的，不接" in first.stdout and "x" not in items, first.stdout[-400:])
         check(f"台账封在 {R.LEDGER_MAX} 条，页面上还在用的一条没丢", len(items) == len(ledger["seen"]) == R.LEDGER_MAX and all(R.ledger_key(u) in items for u in used), (len(items), len(ledger["seen"])))
         check("先写临时文件再换名，没留下半截的", not list(root.rglob("*.tmp")))
-        check("输出落在数据目录，Mac 那两步没跑", (root / "data/雷达/雷达输出").is_dir() and not list((root / "雷达").glob("*.跑过")) and "CI 模式" in first.stdout)
-        second, _ = run("雷达/抢跑雷达.py", **cloud)
-        again = json.loads((root / "data/雷达/抢跑台账.json").read_text(encoding="utf-8"))["items"]
-        check("马上再跑一遍：没有新条目，也没有重复", "去重后新信号 0 条" in second.stdout and list(again) == list(items), second.stdout[-300:])
+        check("输出落在数据目录，没有刷新本机面板", (root / "data/雷达/雷达输出").is_dir() and not list((root / "雷达").glob("*.跑过")) and "CI 模式" in first.stdout)
 
+        now, before = datetime.now().isoformat(timespec="seconds"), "https://gestern.example/1"
+        more = {R.ledger_key(before): row(before, "[Databricks] KI von gestern", now), R.ledger_key(used[0]): row(used[0], "aus dem Schatten", now)}
+        shadow("ci/shadow-20260102-000000", {"雷达/抢跑雷达.py": "BEIJING_AS_GMT = ()", LED: {"seen": more, "items": more}, SUM: {
+            "generated_at": now, "feeds": {}, "failures": [], "urls": {before: "Vorspann von gestern", used[1]: "alt"}, "url_times": {before: now, used[1]: "2026-01-01T00:00:00"}}})
+        site.pages, site.default = fake_world(R, 2)
+        second, _ = run("雷达/抢跑雷达.py", **cloud)
+        again = read(LED)["items"]
+        check("接上一轮：它多出来的条目接过来，两边都有的以手上这份为准", "接上一轮 ci/shadow-20260102-000000" in second.stdout and set(again) - set(items) == {R.ledger_key(before)}
+              and again[R.ledger_key(used[0])]["title"] == "[OpenAI] alt" and len(again) == R.LEDGER_MAX, [again[k] for k in set(again) - set(items)])
+        check("马上再跑一遍：没有新条目；Google 换了网址也认得出", "去重后新信号 0 条；另有" in second.stdout, second.stdout[-300:])
+
+        site.hits.clear()
         r, took2 = run("引擎/摘要抓取器.py")
         check("摘要正常收工", r.returncode == 0, r.stderr[-600:])
-        cache = json.loads((root / "data/引擎产物/摘要缓存.json").read_text(encoding="utf-8"))
-        text = lambda n: [cache["urls"].get(v["url"]) for v in items.values() if v["title"].startswith(f"[{n}] ")]
+        check("雷达刚抓过的不再下载第二遍，交接的文件用完就删", not site.hits and not hand.exists(), site.hits[:3])
+        cache = read(SUM)
+        text = lambda n: [cache["urls"].get(v["url"]) for v in items.values() if v["title"].startswith(f"[{n}] ") and not v["title"].endswith(" alt")]
         check("综合大报：只留三天内的导语，每条最多 200 个字符，不带全文",
               [bool(t) for t in text("Handelsblatt-Schlagzeilen")] == [True, True, True, False, False] and all(len(t) <= 200 and t.startswith("Der Vorspann") for t in text("Handelsblatt-Schlagzeilen") if t), text("Handelsblatt-Schlagzeilen"))
-        check("新接的博客同样 200 封顶，原来那些还是 1500", {len(t) <= 200 for t in text("Databricks") if t} == {True} and max(len(t or "") for t in text("OpenAI")) == 1500)
-        check("没过标题闸的、检索桥的，都不留摘要", "Vorspann" not in json.dumps([v for k, v in cache["urls"].items() if k not in {i["url"] for i in items.values()}]) and not any(text(RETAIL)))
+        check("新接的博客同样 200 封顶，原来那些还是 1500，都只留三天内的", {len(t) <= 200 for t in text("Databricks") if t} == {True} and [len(t or "") for t in text("OpenAI")] == [1500, 1500, 0, 0], [len(t or "") for t in text("OpenAI")])
+        check("没过标题闸的、检索桥的，都不留摘要", set(cache["urls"]) <= {i["url"] for i in again.values()} and not any(text(RETAIL)))
         check("停用的来源不去抓", not any(n in r.stdout for n in ("通义Qwen博客", "OpenAI Skills动态", "Bosch新闻室")))
-        check("过期的旧摘要清掉了，没抓到的记在 failures 里", "https://alt.example/1" not in cache["urls"] and any("Tech.eu" in x for x in cache["failures"]), cache["failures"])
+        check("上一轮的导语接过来，过期的清掉，没抓到的记在 failures 里", cache["urls"].get(before) == "Vorspann von gestern" and used[1] not in cache["urls"] and any("Tech.eu" in x for x in cache["failures"]), cache["failures"])
         print(f"  （雷达 {took:.0f} 秒，摘要 {took2:.0f} 秒）")
         r, _ = run("引擎/摘要抓取器.py")
-        check("再跑一遍：没变的那路沿用旧摘要，条数不变", "OpenAI: 304" in r.stdout and json.loads((root / "data/引擎产物/摘要缓存.json").read_text(encoding="utf-8"))["urls"] == cache["urls"], r.stdout[:200])
+        check("单独再跑一遍：自己去抓，没变的那路沿用旧摘要，条数不变", site.hits and "OpenAI: 304" in r.stdout and read(SUM)["urls"] == cache["urls"], r.stdout[:200])
 
-        site.pages, site.default = {}, lambda url: None
-        before = (root / "data/雷达/抢跑台账.json").read_bytes()
+        few = [u for n, u, _ in R.RSS_FEEDS if n not in R.DISABLED_SOURCES and n not in ("Tech.eu", "Sifted", "MarkTechPost", "TechCrunch-AI", "LatentSpace", "404Media", "Newcomer")][:30]
+        site.pages = {u: site.pages[u] for u in few}
+        before = (root / LED).read_bytes()
         r, _ = run("雷达/抢跑雷达.py", **cloud)
-        check("一条都没抓到：报错收场，台账不动", r.returncode == 1 and "一条都没抓到" in r.stderr and (root / "data/雷达/抢跑台账.json").read_bytes() == before, (r.returncode, r.stderr[-200:]))
+        check("订阅源大半没抓到：报错收场，台账不动，也不留交接文件", r.returncode == 1 and "只有 30 路有条目，不到三分之一" in r.stderr and (root / LED).read_bytes() == before and not hand.exists(), (r.returncode, r.stderr[-200:]))
+
         site.pages, site.default = fake_world(R)
-
         (root / "data/精选库.json").write_text("坏的", encoding="utf-8")
-        (root / "data/雷达/抢跑台账.json").write_text(json.dumps({"seen": old, "items": old}), encoding="utf-8")
+        write(root, {LED: {"seen": old, "items": old}})
+        git(root, "remote", "set-url", "origin", str(far) + "-没有")
         third, _ = run("雷达/抢跑雷达.py", **cloud)
-        ledger = json.loads((root / "data/雷达/抢跑台账.json").read_text(encoding="utf-8"))
-        check("页面数据读不出来：照常收工，这一轮一条不删", third.returncode == 0 and "这一轮台账不删旧的" in third.stdout and set(old) < set(ledger["items"]) and set(old) < set(ledger["seen"]), third.stdout[-300:])
-        (root / "data/雷达/抢跑台账.json").write_text("坏的", encoding="utf-8")
+        ledger = read(LED)
+        check("上一轮取不下来：照常从手上这份起头", third.returncode == 0 and "上一轮接不上，从 main 的台账起头" in third.stdout, third.stdout[-300:] + third.stderr[-300:])
+        check("页面数据读不出来：照常收工，这一轮一条不删", "这一轮台账不删旧的" in third.stdout and set(old) < set(ledger["items"]) and set(old) < set(ledger["seen"]), third.stdout[-300:])
+        (root / LED).write_text("坏的", encoding="utf-8")
         r, _ = run("引擎/摘要抓取器.py")
-        check("台账读不出来：摘要那一步照常收工，只是不留新导语", r.returncode == 0 and "这一轮不留导语" in r.stdout, r.stdout[-300:] + r.stderr[-300:])
-
-
-def compare(R, path):
-    section(f"和 {path} 对照")
-    other = load(path, "另一份雷达")
-    for k in ("RSS_FEEDS", "HTML_CHANNELS", "GENERAL_NEWS_SOURCES", "WIDE_SOURCES", "CN_HF_AUTHORS", "GH_ORGS"):
-        check(f"{k} 一样", getattr(R, k) == getattr(other, k))
-    check("停用名单一样", set(R.DISABLED_SOURCES) == set(other.DISABLED_SOURCES), set(R.DISABLED_SOURCES) ^ set(other.DISABLED_SOURCES))
-    same = lambda a, b: (a.pattern, a.flags) == (b.pattern, b.flags)
-    for k in ("HOT_WORDS", "BIG_RE", "GENERAL_AI_WORDS", "_MKT_NOISE", "GNEWS_TICKER", "_GNEWS_PUBLISHER_TAIL", "_WIDE_STRONG"):
-        check(f"{k} 一样", same(getattr(R, k), getattr(other, k)))
-    a, b = R.GNEWS_TITLE_GATES, other.GNEWS_TITLE_GATES
-    check("每座桥的标题闸一样", set(a) == set(b) and all(same(a[n][0], b[n][0]) and a[n][1] == b[n][1] for n in a) and set(R.GNEWS_NOISE) == set(other.GNEWS_NOISE))
-    titles = [t for keep, drop in GATES.values() for t in keep + drop]
-    diff = [(n, t) for n, _, _ in R.RSS_FEEDS for t in titles if R.rss_title_ok(n, t) != other.rss_title_ok(n, t)]
-    check(f"{len(R.RSS_FEEDS)} 路 × {len(titles)} 条标题，两份判得一样", not diff, diff[:3])
+        check("台账读不出来：摘要那一步照常收工，只是不留新导语", r.returncode == 0 and "这一轮不留导语" in r.stdout and any(len(t) == 1500 for t in read(SUM)["urls"].values()), r.stdout[-300:] + r.stderr[-300:])
 
 
 def main():
@@ -573,8 +704,6 @@ def main():
     R, site = load(HERE / "抢跑雷达.py", "抢跑雷达"), Site()
     use_fake(site.port)
     test_lists(R), test_gates(R), test_parse(R), test_fetch(R, site), test_rss(R, site), test_after(R), test_cloud(R, site)
-    if sys.argv[1:2] == ["--对照"]:
-        compare(R, sys.argv[2])
     print(f"\n{'全过' if not bad else f'{len(bad)} 条没过：' + '；'.join(bad)}")
     return 1 if bad else 0
 

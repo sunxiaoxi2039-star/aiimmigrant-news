@@ -330,6 +330,33 @@ def scan_secrets(paths):
     return hits
 
 
+def drop_lookalikes():
+    """台账和摘要缓存里存的是别家的标题和导语，偶尔会写出长得像钥匙的话：「secret」加冒号，后面跟着一个长词。
+    撞上的只扔那一条、记一行日志，不让一条新闻标题拦住整轮。真钥匙一样会被扔掉，不会跟着上去。
+    扔完照旧整份再扫一遍（scan_state_secrets）。返回扔了几条。"""
+    dropped = set()
+    for rel, books, indent in (("data/雷达/抢跑台账.json", ("seen", "items"), 1), ("data/引擎产物/摘要缓存.json", ("urls",), None)):
+        p = os.path.join(PUB, rel)
+        try:
+            with open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            hit = [(b, k, v) for b in books for k, v in d.get(b, {}).items()
+                   if any(pat.search(json.dumps({k: v}, ensure_ascii=False)) for pat in _SECRET_PATTERNS[:2])]
+        except (OSError, ValueError, AttributeError):
+            continue                               # 没有这份文件，或者读不出来：交给后面的闸
+        for b, k, v in hit:
+            d[b].pop(k)
+            url = v.get("url") or "" if isinstance(v, dict) else k
+            dropped.add((k, os.path.basename(rel), re.split(r"[/?#]", url.split("://")[-1])[0]))
+        if hit:
+            with open(p + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False, indent=indent)
+            os.replace(p + ".tmp", p)
+    for _, name, host in sorted(dropped):          # 日志谁都能看，只写是哪家的，不把撞上的那串字抄出来
+        print(f"[发布链] {name} 里有一条长得像钥匙，扔掉这一条（来自 {host}）")
+    return len(dropped)
+
+
 def scan_state_secrets():
     """S2（Fable 指名）：CI 状态文件只扫密钥两条模式，不扫路径三条——摘要缓存里的普通 URL
     路径会命中 /home/、/Users/ 造成假 GateFail；runner 自身 /home/runner 已被 sanitize
@@ -490,6 +517,10 @@ def run(job, contract_path=None, dry_run=False):
         os.replace(os.path.join(staging, "data", "精选库.json"), os.path.join(PUB_DATA, "精选库.json"))
         os.replace(os.path.join(staging, "data", "引擎心跳.json"), os.path.join(PUB_DATA, "引擎心跳.json"))
         shutil.rmtree(staging, ignore_errors=True)
+        if CI_ACTIVE:
+            n_drop = drop_lookalikes()
+            if n_drop:
+                gate_rows.append(f"长得像钥匙的条目=扔掉 {n_drop} 条")
         # 9. 提交（署名纪律分流：Mac=agent-git wrapper ZCode 双验；CI=github-actions[bot]
         #    Actions 自身主体——Fable §7-1 GO；两者互斥，由 CI_ACTIVE 环境事实决定，不靠自觉）
         stage_paths = ci_stage_paths()

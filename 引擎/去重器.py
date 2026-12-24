@@ -13,15 +13,28 @@ def _lang_of(title):
     cjk = sum(1 for c in title or "" if "\u4e00" <= c <= "\u9fff")
     return "zh" if cjk >= max(2, len(title or "") * 0.15) else "en"
 
+AGGREGATORS = ("news.google.com",)      # 聚合站：给的是跳转链接，各家媒体的稿子都挂在它一个域名下
+_TAIL = re.compile(r"\s+[-–—|]\s+(?:(?!\s[-–—|]\s).){1,80}$")
+_PREFIX = re.compile(r"^(?:\[[^\]]{1,60}\]\s*)+")
+
+def _bare(it):
+    """比标题用的那一段：去掉前面的「[来源名]」；聚合站的再去掉末尾的媒体名。
+    只剩版本号的（v2.1.354）留着来源名，免得把两家的同一个版本号当成一件事。"""
+    whole = flat(it.get("title", ""))
+    t = _PREFIX.sub("", whole)
+    if not re.search(r"[^\W\d_]{2}", t):
+        return whole
+    return _TAIL.sub("", t) if host_of(it.get("url", "")) in AGGREGATORS else t
+
 def _tok(title):
     return tokens_zh(title) if _lang_of(title) == "zh" else tokens_en(title)
 
 def cluster(items, jaccard_threshold=0.6, window_hours=48):
     """items: [{title,url,src,tier,pub_utc(datetime),...}] → list of clusters
-    cluster = {rep(代表条目), members[...]}，代表=T1 最优先 → pub 最新。
+    cluster = {rep(代表条目), members[...]}，代表=直达原文的优先 → T1 最优先 → pub 最新。
     合并条件（两条之间，满足其一）：
       A. norm_url 相同（同链）
-      B. 标题 Jaccard ≥ 阈值 且 |pub 差| ≤ 窗口 且 不同 host（同 host 不同 URL 视为不同文章，防误杀）
+      B. 标题 Jaccard ≥ 阈值 且 |pub 差| ≤ 窗口 且 不同 host（同 host 不同 URL 视为不同文章，防误杀；聚合站除外）
     pub 缺失时只走 A（保守）。"""
     n = len(items)
     parent = list(range(n))
@@ -51,14 +64,14 @@ def cluster(items, jaccard_threshold=0.6, window_hours=48):
     for i in range(n):
         reps.setdefault(find(i), []).append(i)
     rep_list = sorted(reps.keys())
-    toks = {r: _tok(flat(items[r].get("title", ""))) for r in rep_list}
+    toks = {r: _tok(_bare(items[r])) for r in rep_list}
     pubs = {r: items[r].get("pub_utc") for r in rep_list}
     for a_pos in range(len(rep_list)):
         ra = rep_list[a_pos]
         for b_pos in range(a_pos + 1, len(rep_list)):
             rb = rep_list[b_pos]
             ha, hb = host_of(items[ra].get("url", "")), host_of(items[rb].get("url", ""))
-            if not ha or not hb or ha == hb:
+            if not ha or not hb or (ha == hb and ha not in AGGREGATORS):
                 continue  # 同 host 不做标题合并（防误杀）；无 host 的条目跳过 B 层
             pa, pb = pubs[ra], pubs[rb]
             if pa is not None and pb is not None and abs((pa - pb).total_seconds()) > window_hours * 3600:
@@ -69,7 +82,7 @@ def cluster(items, jaccard_threshold=0.6, window_hours=48):
                 continue
             # 中英跨语标题 token 几乎不重叠，额外用数字指纹比对（版本号/关键数字相同才近似）
             ja = jaccard(toks[ra], toks[rb])
-            if ja >= jaccard_threshold or _num_fingerprint_match(items[ra], items[rb]):
+            if ja >= jaccard_threshold or (ha != hb and _num_fingerprint_match(items[ra], items[rb])):
                 union(ra, rb)
 
     groups = {}
@@ -77,10 +90,11 @@ def cluster(items, jaccard_threshold=0.6, window_hours=48):
         groups.setdefault(find(i), []).append(i)
     clusters = []
     for members in groups.values():
-        # 代表：tier 最小值优先，同 tier 取 pub 最新
+        # 代表：直达原文的优先，再看 tier 最小值，同 tier 取 pub 最新
         def rank(i):
             it = items[i]
-            return (TIER_ORDER.get(it.get("tier", "T2"), 2),
+            return (host_of(it.get("url", "")) in AGGREGATORS,
+                    TIER_ORDER.get(it.get("tier", "T2"), 2),
                     -(it.get("pub_utc") or datetime.min.replace(tzinfo=timezone.utc)).timestamp())
         rep = min(members, key=rank)
         clusters.append({"rep": rep, "members": sorted(members)})

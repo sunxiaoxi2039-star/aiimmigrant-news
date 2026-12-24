@@ -538,15 +538,19 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
   }
   function nSrc(it) { return parseInt(it.n_sources, 10) || ((it.clusters || []).length + 1); }
 
-  // —— 信源只按 URL 域名显示（X 显示 @账号），不显示数据里的 source_name ——
+  // —— 信源只按 URL 域名显示（X 显示 @账号），不显示数据里的 source_name；
+  //    Google News 的跳转链接看不出是哪家，显示原题 orig 末尾的媒体名（与 build.py 的 _host_label 同口径） ——
   function inDom(h, d) { return h === d || (h.length > d.length && h.slice(-d.length - 1) === "." + d); }
-  function srcInfo(u) {
-    var h = "", path = "", ok = false;
+  function srcInfo(u, orig) {
+    var h = "", path = "", ok = false, m;
     try { var x = new URL(u); h = x.hostname.toLowerCase().replace(/^www\./, ""); path = x.pathname; ok = /^https?:$/.test(x.protocol); } catch (e) {}
     var isX = inDom(h, "x.com") || inDom(h, "twitter.com"), name = h;
     if (isX) {
-      var m = /^\/([A-Za-z0-9_]{1,30})(?:\/|$)/.exec(path);
+      m = /^\/([A-Za-z0-9_]{1,30})(?:\/|$)/.exec(path);
       name = m && !/^(i|home|search|intent|share)$/i.test(m[1]) ? "@" + m[1] : "x.com";
+    } else if (h === "news.google.com") {
+      m = /\s[-–—|]\s+((?:(?!\s[-–—|]\s).){1,80})$/.exec(String(orig || "").trim());
+      name = (m ? m[1] + " · via " : "") + "Google News";
     }
     return { name: name, x: isX, ok: ok };
   }
@@ -645,7 +649,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
   // 全站唯一一种卡片：栏目 · 信源 → 标题 → 一句话 → 为什么重要 → 时间/多源 → 原文引句 → 原文 / 报错
   function renderCard(x, o) {
     o = o || {};
-    var it = x.it, k = kindOf(it), info = srcInfo(it.url);
+    var it = x.it, k = kindOf(it), info = srcInfo(it.url, it.title_src);
     var card = el("article", "card" + (o.lead ? " card-lead" : "") + (isRead(x.id) ? " is-read" : ""));
     card.setAttribute("data-id", x.id);
     card.setAttribute("data-hay", x.hay);
@@ -674,7 +678,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
     if (urls.length > 1) {
       var dt = el("details", "srcs"), ul = el("ul");
       dt.appendChild(el("summary", null, T.nSrc(urls.length)));
-      urls.forEach(function (u) { var li = el("li"), s = link(srcInfo(u).name || u, u); s.setAttribute("data-open", "1"); li.appendChild(s); ul.appendChild(li); });
+      urls.forEach(function (u) { var li = el("li"), s = link(srcInfo(u, u === it.url ? it.title_src : "").name || u, u); s.setAttribute("data-open", "1"); li.appendChild(s); ul.appendChild(li); });
       dt.appendChild(ul); tm.appendChild(dt); any = true;
     }
     if (any) card.appendChild(tm);
@@ -1626,9 +1630,25 @@ def rfc822(dt):
         _DAYS[d.weekday()], d.day, _MONTHS[d.month - 1], d.year, d.hour, d.minute, d.second)
 
 
+def outward(e):
+    """对外条目里的来源名：source.name 和 also_reported_by[].name 按网址写（见 _host_label），
+    原题前面「[检索桥的内部名]」换成媒体名。往期旧条目每次构建也过一遍，过几遍结果都一样。"""
+    import re
+    title = e.get("title") if isinstance(e.get("title"), dict) else {}
+    src = e.get("source") if isinstance(e.get("source"), dict) else {}
+    orig = str(title.get("src") or "")
+    name = _host_label(e.get("url"), orig, "") or src.get("name")
+    out = dict(e, source=dict(src, name=name), also_reported_by=[
+        dict(c, name=_host_label(c.get("url"), "", "") or c.get("name"))
+        for c in e.get("also_reported_by") or [] if isinstance(c, dict)])
+    if "gnews" in orig:
+        out["title"] = dict(title, src=re.sub(r"\[[^\]]*gnews[^\]]*\]", "[%s]" % name, orig))
+    return out
+
+
 def public_item(it):
     """契约条目 → 对外稳定子集。字段名即公开契约，只增不改。"""
-    return {
+    return outward({
         "id": it.get("id"),
         "url": it.get("url"),
         "title": {"zh": it.get("title_zh"), "en": it.get("title_en"),
@@ -1648,7 +1668,7 @@ def public_item(it):
         "also_reported_by": [{"name": c.get("source_name"), "url": c.get("url")}
                              for c in (it.get("clusters") or []) if isinstance(c, dict)],
         "quote_en": it.get("quote_en"),
-    }
+    })
 
 
 def split_items(items, now=None):
@@ -1686,8 +1706,22 @@ def build_latest_json(seed, items):
     }
 
 
+def disabled_sources():
+    """雷达里停用的订阅源名字（DISABLED_SOURCES）。只读那份文件的文字，不执行它；读不到就当没有。"""
+    import ast
+    try:
+        radar = pathlib.Path(__file__).resolve().parent.parent / "雷达" / "抢跑雷达.py"
+        for node in ast.parse(radar.read_text(encoding="utf-8")).body:
+            if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "DISABLED_SOURCES":
+                return set(ast.literal_eval(node.value))
+    except (OSError, SyntaxError, ValueError):
+        pass
+    return set()
+
+
 def build_sources_json(registry):
-    """信源登记表 → /api/v1/sources.json。registry 缺失时给出诚实的占位，不编数。"""
+    """信源登记表 → /api/v1/sources.json。registry 缺失时给出诚实的占位，不编数。
+    登记表可能就是上次发布的这份接口，所以改写要能重复做。"""
     if not isinstance(registry, dict) or not registry.get("sources"):
         return {"api_version": API_VERSION, "status": "pending",
                 "note": "信源登记表尚未生成（引擎侧 引擎/信源对账.py 每日产出）",
@@ -1696,6 +1730,11 @@ def build_sources_json(registry):
     out["api_version"] = API_VERSION
     out["license"] = LICENSE_NOTE
     out["note"] = "信源登记表：status=connected 已接 / pending 待接 / blocked 不可接 / retired 已停用。"
+    inv = out.get("our_inventory")
+    if isinstance(inv, dict) and isinstance(inv.get("rss"), list):
+        rss = [n.replace("(gnews桥)", "（Google News 检索）") if isinstance(n, str) else n for n in inv["rss"]]
+        off = disabled_sources()
+        out["our_inventory"] = dict(inv, rss=rss, rss_disabled=[n for n in rss if isinstance(n, str) and n in off])
     return out
 
 
@@ -1719,7 +1758,7 @@ def build_feed_xml(seed, items):
     site = "https://" + CONFIG["DOMAIN"]
     rows = []
     for it, lane in picked:
-        title = (it.get("title_zh") or it.get("title_src") or "").strip()
+        title = _named_title(it.get("title_zh") or it.get("title_src"), it.get("title_src"))
         url = (it.get("url") or "").strip()
         if not (title and url):
             continue
@@ -1733,7 +1772,7 @@ def build_feed_xml(seed, items):
             if one or why:
                 parts.append("<p><strong>%s</strong>：%s%s</p>" % (
                     hesc(label), hesc(one), ("<br>" + hesc(why)) if why else ""))
-        src = it.get("source_name") or ""
+        src = _host_label(url, it.get("title_src"), "") or it.get("source_name") or ""
         parts.append('<p>来源：%s　等级 %s　<a href="%s">原文</a></p>' % (
             hesc(src), hesc(it.get("source_tier") or "-"), hesc(url)))
         body = "".join(parts).replace("]]>", "]]&gt;")
@@ -1783,7 +1822,8 @@ def build_llms_txt(seed, items, sources):
 
 - [%(site)s/api/%(v)s/latest.json](%(site)s/api/%(v)s/latest.json)：精选 %(nsel)d 条 + 24h 全量 %(nfresh)d 条。
   每条含 id、url、三语标题 title.{zh,en,de}、三语一句话 one_liner.{zh,en,de}、
-  三语「为什么重要」why_it_matters.{zh,en,de}、category、source.{name,tier}、
+  三语「为什么重要」why_it_matters.{zh,en,de}、category、
+  source.{name,tier}（name 是原文的域名；X 上的是 @账号；经 Google News 找到的是媒体名）、
   published_utc、first_seen_utc、scoop_hours（抢跑时长）、score/heat、
   n_sources 与 also_reported_by（多源报道簇）、quote_en（原文引句，信源是什么语言就是什么语言）。
 - [%(site)s/api/%(v)s/sources.json](%(site)s/api/%(v)s/sources.json)：信源登记表 —— %(src)s。
@@ -1885,6 +1925,7 @@ curl -s https://{{DOMAIN}}/feed.xml | head -40</pre>
     <tr><td><code>scoop_hours</code></td><td>我们比同题报道早多少小时发现；负数表示落后。</td></tr>
     <tr><td><code>n_sources</code> / <code>also_reported_by</code></td><td>同一事件有几家在报、分别是谁。</td></tr>
     <tr><td><code>published_utc</code> / <code>first_seen_utc</code></td><td>原文发布时间 / 我们首次捕获时间，均为 UTC。</td></tr>
+    <tr><td><code>source.name</code></td><td>原文的域名；X 上的写 @账号；经 Google News 找到的写媒体名。</td></tr>
     <tr><td><code>source.tier</code></td><td>信源等级：T1 一手官方 / T2 专业媒体 / T3 聚合。</td></tr>
     <tr><td><code>rubriken</code>（archive.json）</td><td>栏目键：marketing / unternehmen / china / modelle / robotik / forschung，一条可属多个。</td></tr>
   </table>
@@ -1984,13 +2025,12 @@ def kind_of(item):
     import re
     from urllib.parse import urlparse
     url = item.get("url") or ""
-    name = item.get("source_name") or ""
     host = ""
     try:
         host = (urlparse(url).hostname or "").lower()
     except ValueError:
         pass
-    if host.endswith("x.com") or host.endswith("twitter.com") or name.startswith("X"):
+    if re.search(r"(?:^|\.)(?:x|twitter)\.com$", host):
         m = re.match(r"\s*@([A-Za-z0-9_]{1,30})\s*:", item.get("title_src") or "") or \
             re.search(r"(?:x|twitter)\.com/([A-Za-z0-9_]{1,30})", url)
         return {"k": "x", "h": m.group(1) if m else ""}
@@ -2009,7 +2049,8 @@ def kind_of(item):
 #   · selected 有粘性：进过精选的恒为 true；营销栏目里没进精选的为 false（回填只补精选）
 #   · 日期「最早已知、之后不变」：往期精选里已有的沿用；回填用 archive_day；契约新进的精选按
 #     published_utc → first_seen_utc → 契约 generated_at_utc 换算成柏林日
-#   · 内容 契约 > 往期精选 > 回填；契约与回填条目过 public_item() 并附 rubriken，往期精选条目原样沿用
+#   · 内容 契约 > 往期精选 > 回填；契约与回填条目过 public_item() 并附 rubriken，
+#     往期精选条目沿用原来的内容，只把来源名写成对外的叫法（outward）
 #   · 只收 http:// 或 https:// 开头的 url
 # ---------------------------------------------------------------------------
 ARCHIVE_PREV = "往期精选.json"
@@ -2086,7 +2127,7 @@ def merge_archive(seed, items, prev=None, backfill=None):
     def key_of(x):
         return x.get("id") or x.get("url")
 
-    # ① 往期精选：日期与内容原样沿用（它本身就是上次发布的结果）
+    # ① 往期精选：日期与内容沿用（它本身就是上次发布的结果），只过一遍来源名
     for d in (prev or {}).get("days") or []:
         if not isinstance(d, dict):
             continue
@@ -2096,7 +2137,7 @@ def merge_archive(seed, items, prev=None, backfill=None):
                 continue
             k = key_of(e)
             if k and k not in book:
-                book[k] = [day or _day_of(e, gen), e]
+                book[k] = [day or _day_of(e, gen), outward(e)]
     # ② 回填：只补往期里还没有的；日期用 archive_day，缺了或坏了再按条目时间推
     bf_gen = parse_iso((backfill or {}).get("generated_at_utc") or "") or gen
     for it in (backfill or {}).get("items") or []:
@@ -2182,8 +2223,9 @@ def _de_when(v):
     return "%02d.%02d.%04d %02d:%02d" % (dt.day, dt.month, dt.year, dt.hour, dt.minute)
 
 
-def _host_label(url):
-    """信源只按域名显示（去 www.）；X 链接显示 @账号。"""
+def _host_label(url, orig="", via=" · via Google News"):
+    """信源只按域名显示（去 www.）；X 链接显示 @账号。Google News 的跳转链接看不出是哪家，
+    用原题 orig 末尾的媒体名（「标题 - 媒体名」），后面接 via。"""
     import re
     from urllib.parse import urlparse
     try:
@@ -2197,6 +2239,9 @@ def _host_label(url):
         m = re.match(r"/([A-Za-z0-9_]{1,30})(?:/|$)", u.path or "")
         ok = m and not re.match(r"(i|home|search|intent|share)$", m.group(1), re.I)
         return "@" + m.group(1) if ok else "x.com"
+    if host == "news.google.com":
+        m = re.search(r"\s[-–—|]\s+((?:(?!\s[-–—|]\s).){1,80})$", str(orig or "").strip())
+        return m.group(1) + via if m else "Google News"
     return host
 
 
@@ -2213,9 +2258,8 @@ def _archive_card(e):
             shown, orig = tt[k], k == "src"
             break
     rubs = [r for r in (e.get("rubriken") or []) if r in _RUB_DE] or ["forschung"]
-    kind = kind_of({"url": url, "source_name": src.get("name") or "", "title_src": t.get("src") or "",
-                    "source_tier": src.get("tier")})
-    host = "@" + kind["h"] if kind.get("k") == "x" and kind.get("h") else _host_label(url)
+    kind = kind_of({"url": url, "title_src": t.get("src") or "", "source_tier": src.get("tier")})
+    host = "@" + kind["h"] if kind.get("k") == "x" and kind.get("h") else _host_label(url, t.get("src"))
     tags = ""
     if kind.get("k") == "x" or host.startswith("@") or host == "x.com":
         tags += '<span class="tag">X</span>'
