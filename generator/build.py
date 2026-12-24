@@ -1909,7 +1909,7 @@ curl -s https://{{DOMAIN}}/feed.xml | head -40</pre>
 # 2026-09-22 演示换皮：六个 Rubriken，规则打标，零模型；一条可多标
 # ---------------------------------------------------------------------------
 RUBRIKEN = [
-    ("marketing", ["marketing", "seo", " sea ", " geo ", " aeo ", "google ads", "display advertising", " ads ", "adtech",
+    ("marketing", ["marketing", "seo", " sea ", " geo ", " aeo ", "google ads", "display advertising", " ads ", "adtech", "adexchanger",
                    "generative engine optimization", "answer engine optimization", "suchmaschinenwerbung",
                    "onlinemarketing", "performance marketing",
                    "programmatic advertising", "programmatic ad", "programmatische werbung", "shopify", "stripe", "checkout", "agentic commerce", "e-commerce", "ecommerce",
