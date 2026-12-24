@@ -30,7 +30,7 @@ HTML_LANG = {"de": "de", "en": "en", "zh": "zh-CN"}
 # 新文章加在最前面；首页和列表页都按这个顺序
 ARTICLES = [
     {
-        "slug": "70-ai-tips", "date": "2026-12-24", "minutes": 7,
+        "slug": "70-ai-tips", "date": "2026-12-24", "minutes": 10,
         "takes": (("prompt", 2), ("skill", 1), ("workflow", 1)),
         "figure": {"de": ("14", "0"), "en": ("10", "0"), "zh": ("14", "0")},
         "files": ("meeting-{lang}.html", "og-{lang}.png", "delegate-to-ai-{lang}.zip"),
@@ -42,7 +42,7 @@ ARTICLES = [
         },
         "one": {
             "de": "Ein Satz brachte 14 Lücken, vier Zeilen brachten eine fertige E-Mail. Was in die vier Zeilen gehört, haben wir aus 70 Tipps von Google zusammengefasst und ausprobiert.",
-            "en": "One sentence left 10 blanks, four lines brought back a finished email. We boiled those lines down from 70 tips by Google and put them to the test.",
+            "en": "One sentence to the AI left 10 blanks; four lines brought back a finished email. We boiled Google’s 70 tips down to those four lines and tried them out.",
             "zh": "只说一句，它留 14 个空；说四行，一个空都没有。这四行是我们从 Google 的 70 条技巧里归纳出来的，也真试过了。",
         },
     },
@@ -63,7 +63,7 @@ UI = {
     "en": {"news": "News", "archive": "Archive", "sources": "Sources", "imprint": "Imprint", "privacy": "Privacy",
            "mark": "AI News", "theme": "Dark mode", "locale": "en_GB",
            "tag": "Good articles, taken apart and tested for you.",
-           "lead": "We pick articles worth reading, try out what you can make of them and show you the results. One click copies any ready-made text for your AI: prompts, skills and workflows.",
+           "lead": "We pick articles worth reading, try out what you can do with them and show you the results. One click copies any ready-made text for your AI: prompts, skills and workflows.",
            "min": "{n} min read", "read": "Read the review", "all": "All reviews", "every": "What’s in every review",
            "four": ("One picture that makes the point at a glance", "Prompts, skills and workflows with a copy button",
                     "Real results, not a word changed", "A link to the original, and what we didn’t check"),
@@ -190,7 +190,7 @@ def steps_html(text, lang):
         k = next((i for i, s in enumerate(STEPS[lang]) if re.match(r"%s[：:]" % s, ln)), None)
         rows.append(escape(ln, quote=False) if k is None else '<span class="ln s%d">%s</span>' % (
             k + 1, re.sub(r"^([^：:]+[：:])", r"<b>\1</b>", escape(ln, quote=False))))
-    return "\n".join(rows)
+    return "\n".join(rows).replace("E-Mail", '<span class="nb">E-Mail</span>')
 
 
 def render_body(src, art_dir, lang):
@@ -214,7 +214,8 @@ def render_body(src, art_dir, lang):
     def do_copy(m):
         name, opt = args(m.group(1))
         read = lambda f: (art_dir / "copy" / f).read_text(encoding="utf-8").rstrip("\n")
-        paint = (lambda x: steps_html(x, lang)) if opt.get("steps") else (lambda x: escape(x, quote=False))
+        head = lambda x: re.sub(r"\A---\n.*?\n---\n", lambda m: '<span class="fm">%s</span>' % m.group(0), escape(x, quote=False), flags=re.S)      # Skill 开头几行是给 AI 看的，印小一点
+        paint = (lambda x: steps_html(x, lang)) if opt.get("steps") else head
         cid, tail = "t-" + name.split(".")[0], ""
         out = '<pre id="%s" class="cp-txt%s" tabindex="0">%s</pre>' % (cid, " clip" if opt.get("clip") else "", paint(read(name)))
         acts = btn("btn-copy", cid, "ok", opt.get("label") or t["copy"])

@@ -35,10 +35,18 @@ python3 generator/review.py /tmp/rv --og       # 试看；--og 另外写出三�
 
 1. 建 `generator/review/<slug>/`，放三份正文 `zh.html`、`de.html`、`en.html`，照第一篇的样子写。
 2. 给读者复制的东西放 `copy/`，一样一个文件。拿这份原样去跑，输出原样放 `runs/`。正文用 `<!--copy …-->`、`<!--run …-->` 取，写法见 `review.py` 里的说明。
-3. 在 `review.py` 的 `ARTICLES` 最前面加一条：标题、一句话、阅读分钟、能复制几样。有 Skill 就写上名字，命令会把 `copy/skill.<语言>.md` 打成能直接上传的 ZIP。
+3. 在 `review.py` 的 `ARTICLES` 最前面加一条，照第一篇把字段写全：标题、一句话、日期、阅读分钟、能复制几样、随页文件（`files`）、小图上的两个数（`figure`，少了它命令会停，首页也不出 Review 块）。有 Skill 就写上名字，命令会把 `copy/skill.<语言>.md` 打成能直接上传的 ZIP。
 4. 分享图截好放 `review/<slug>/og-<语言>.png`。
 5. `.gitignore` 和 `.github/workflows/pages-deploy.yml` 的 LIST 各放行一次。漏了，第 1 条命令会报出来。
-6. 首页的块要换成新的一篇，再跑一次 `build.py`，或等第二天的发布。
+6. 首页的块会在下一次日常发布时自动换成新的一篇。等不及就在仓根跑下面这段。别直接跑 `build.py`：它找不到往期和信源两份旁文件，往期会少掉一半，`api/v1/sources.json` 会变成空的。
+
+```bash
+T=$(mktemp -d) && mkdir "$T/data"
+cp data/精选库.json data/引擎心跳.json "$T/data/"
+cp api/v1/archive.json "$T/data/往期精选.json"
+cp api/v1/sources.json "$T/data/信源登记.json"
+python3 generator/build.py "$T/data/精选库.json" "$T" && cp "$T/index.html" "$T/llms.txt" .
+```
 
 **每篇都要有：** 第一屏一个钩子；一张不解释也看得懂的图；提示词、Skill、工作流各带一键复制和真跑结果；原文讲的是素材，有案例就补上；文末写清来源和没核实的地方。只短引原句，不转载、不整篇转述。
 

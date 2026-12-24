@@ -7,7 +7,7 @@
     <div><span class="say">Vier Zeilen</span><b>0</b><span class="u">Lücken, fertig zum Abschicken</span></div>
   </div>
   <div class="letters">
-    <figure class="ltr ltr-a"><figcaption>Du schreibst: <q>Schreib mir eine Zahlungserinnerung per E-Mail.</q> Die KI antwortet:</figcaption>
+    <figure class="ltr ltr-a"><figcaption>Du schreibst: <q>Schreib mir eine Zahlungserinnerung per <span class="nb">E-Mail</span>.</q> Die KI antwortet:</figcaption>
 <div class="paper">
 <!--run mail-short.de.1.txt | to: --- | gaps | count | fold: r1-->
 </div></figure>
@@ -15,7 +15,7 @@
 <div class="paper">
 <!--run mail.de.1.txt | zero-->
 </div></figure>
-    <p class="ran">Echte Antworten der KI, kein Wort geändert. Die roten Markierungen sind von uns. Beide Fassungen gingen je dreimal an Claude, einen KI-Assistenten wie ChatGPT: Mit einem Satz blieben jedes Mal 14 Lücken, mit vier Zeilen keine einzige. „Was ich entschieden habe“ ist eine Notiz der KI an dich und gehört nicht in die E-Mail. Personen und Rechnung sind erfunden. Eine IBAN fehlt, weil sie nicht in unseren Notizen stand und die KI nichts erfinden durfte. Die Hinweise unter dem Lückentext haben wir weggelassen.</p>
+    <p class="ran">Echte Antworten der KI, kein Wort geändert. Die roten Markierungen sind von uns. Beide Fassungen gingen je dreimal an Claude, einen KI-Assistenten wie ChatGPT: Mit einem Satz blieben jedes Mal 14 Lücken, mit vier Zeilen keine einzige. „Was ich entschieden habe“ ist eine Notiz der KI an dich und gehört nicht in die <span class="nb">E-Mail</span>. Personen und Rechnung sind erfunden. Eine IBAN fehlt, weil sie nicht in unseren Notizen stand und die KI nichts erfinden durfte. Die Hinweise unter dem Lückentext haben wir weggelassen.</p>
   </div>
 </section>
 
@@ -28,7 +28,7 @@
         <p class="cp-k">Prompt</p>
         <h3>Zahlungserinnerung ohne Lücken</h3>
 <!--copy mail.de.txt | steps | label: Prompt kopieren | blank: blank.de.txt | bl: Leere Fassung kopieren-->
-        <p class="tip"><b>So geht’s</b>Öffne einen KI-Chat, zum Beispiel ChatGPT, Gemini oder Claude, füge den Text ein und schick ihn einmal so ab, wie er ist. Für deine eigene E-Mail ersetzt du hinter „Geben“ unsere Notizen durch deine und hinter „Begrenzen“ das Datum. Für andere Aufgaben nimmst du die leere Fassung. Echte Namen und Kontonummern ersetzt du durch erfundene; die richtigen trägst du erst in die fertige <span class="nb">E-Mail</span> ein.</p>
+        <p class="tip"><b>So geht’s</b>Öffne einen KI-Chat, zum Beispiel ChatGPT, Gemini oder Claude, füge den Text ein und schick ihn einmal so ab, wie er ist. Für deine eigene <span class="nb">E-Mail</span> ersetzt du hinter „Geben“ unsere Notizen durch deine und hinter „Begrenzen“ das Datum. Für andere Aufgaben nimmst du die leere Fassung. Echte Namen und Kontonummern ersetzt du durch erfundene; die richtigen trägst du erst in die fertige <span class="nb">E-Mail</span> ein.</p>
       </div>
       <dl class="why">
         <dt class="st s1">Geben</dt><dd>Alles, was du schon hast: wirre Notizen, ein Chatverlauf, eine abgetippte Sprachnachricht. Aufräumen musst du vorher nichts.</dd>
@@ -43,13 +43,13 @@
 <section class="rv-s">
   <h2>Ein Absatz rein, ein Werkzeug raus</h2>
   <div class="rv-c">
-    <p>Das klappt nicht nur bei E-Mails. Aus dem Text hier hat die KI einen Kostenzähler für Meetings gebaut. Wir zeigen ihn genau so, wie er zurückkam. Drück im dunklen Kasten auf „Start“ und schau zu, wie das Geld zerrinnt.</p>
+    <p>Das klappt nicht nur bei <span class="nb">E-Mails</span>. Aus diesem Prompt hat die KI einen Kostenzähler für Meetings gebaut. Wir zeigen ihn genau so, wie er zurückkam. Drück im dunklen Kasten auf „Start“ und schau zu, wie das Geld zerrinnt.</p>
     <div class="pair tool">
       <div class="cp" id="c2">
         <p class="cp-k">Prompt</p>
         <h3>Was kostet dieses Meeting?</h3>
 <!--copy tool.de.txt | steps | label: Prompt kopieren-->
-        <p class="tip"><b>So geht’s</b>In einen KI-Chat einfügen und abschicken. Was „HTML“ oder „Bibliotheken“ sind, musst du dafür nicht wissen. Viele Apps zeigen dir das fertige Werkzeug gleich an. Kommt nur Code zurück, schreib der KI: „Erklär mir Schritt für Schritt, wie ich das auf meinem Computer als meeting.html speichere und öffne.“</p>
+        <p class="tip"><b>So geht’s</b>In einen KI-Chat einfügen und abschicken. Was „HTML“ oder „Bibliotheken“ sind, musst du dafür nicht wissen. Manche Apps zeigen dir das fertige Werkzeug gleich an. Kommt nur Code zurück, schreib der KI: „Erklär mir Schritt für Schritt, wie ich das auf meinem Computer als meeting.html speichere und öffne.“</p>
       </div>
       <figure class="live">
         <iframe src="/review/70-ai-tips/meeting-de.html" title="Kostenzähler für Meetings, von der KI gebaut, direkt benutzbar" loading="lazy" sandbox="allow-scripts"></iframe>
@@ -62,20 +62,20 @@
 <section class="rv-s">
   <h2>70 Tipps, aber nur 5 Handgriffe</h2>
   <div class="rv-c">
-    <p>Googles 70 Tipps, veröffentlicht zum Jahresende, reichen vom Lebenslauf über Reisen und Fotos bis zum Programmieren. Der Beitrag, mit dem Google sie auf X vorgestellt hat, wurde über 100.000-mal gespeichert.</p>
-    <p>Bei jedem Tipp haben wir uns gefragt: Kann man mit der Idee dahinter auch ohne dieses Google-Produkt etwas anfangen? Bei 58 meinen wir: ja. Diese Tipps haben wir den vier Zeilen von oben zugeordnet, dazu kommt ein fünfter Handgriff: Speichern. Die Einteilung stammt von uns, nicht von Google.</p>
+    <p>Googles 70 Tipps, veröffentlicht zum Jahresende, reichen vom Lebenslauf über Reisen und Fotos bis zum Programmieren. Der Beitrag, mit dem Google sie auf X vorgestellt hat, wurde über <span class="nb">100.000-mal</span> gespeichert.</p>
+    <p>Bei jedem Tipp haben wir uns gefragt: Kann man mit der Idee dahinter auch ohne das jeweilige Google-Produkt etwas anfangen? Bei 58 meinen wir: ja. Diese Tipps haben wir den vier Zeilen von oben zugeordnet, dazu kommt ein fünfter Handgriff: Speichern. Die Einteilung stammt von uns, nicht von Google.</p>
     <table class="ut">
       <caption>Ein Kästchen ist ein Tipp. Die längste Reihe ist „Geben“: Am häufigsten geht es darum, der KI zu geben, was du schon hast.</caption>
       <tbody>
         <tr><th scope="row"><span class="st s1">Geben</span></th><td class="uc"><!--units 22 s1--></td><td>Zum Beispiel: Kamera auf eine unverständliche Anleitung halten und sich Schritt für Schritt helfen lassen <span class="nb">(Tipp 12)</span></td></tr>
         <tr><th scope="row"><span class="st s2">Begrenzen</span></th><td class="uc"><!--units 6 s2--></td><td>Zum Beispiel: bei der Geschenksuche sagen, für wen, welche Hobbys und wie viel höchstens <span class="nb">(Tipp 38)</span></td></tr>
         <tr><th scope="row"><span class="st s3">Bestellen</span></th><td class="uc"><!--units 13 s3--></td><td>Zum Beispiel: aus einer Skizze auf Papier gleich eine App machen lassen, die läuft <span class="nb">(Tipp 28)</span></td></tr>
-        <tr><th scope="row"><span class="st s4">Freigeben</span></th><td class="uc"><!--units 15 s4--></td><td>Zum Beispiel: Preise und Vorverkauf beobachten lassen und Bescheid bekommen, wenn sich etwas tut <span class="nb">(Tipp 19)</span>. 7 dieser Tipps drehen sich ums Prüfen und Absichern, etwa wie man betrügerische Anzeigen erkennt <span class="nb">(Tipp 66)</span></td></tr>
+        <tr><th scope="row"><span class="st s4">Freigeben</span></th><td class="uc"><!--units 15 s4--></td><td>Zum Beispiel: Preise und Vorverkauf beobachten lassen und Bescheid bekommen, wenn sich etwas tut <span class="nb">(Tipp 19).</span> Sieben dieser Tipps drehen sich ums Prüfen und Absichern, etwa darum, wie man betrügerische Werbung erkennt <span class="nb">(Tipp 66)</span></td></tr>
         <tr><th scope="row"><span class="st s5">Speichern</span></th><td class="uc"><!--units 2 s5--></td><td>Zum Beispiel: einen guten Prompt ablegen und mit einem Klick wieder starten <span class="nb">(Tipp 6)</span></td></tr>
         <tr><th scope="row"><span class="st s0">Nur Funktion</span></th><td class="uc"><!--units 12 s0--></td><td>Hängt an einem bestimmten Produkt, zum Beispiel der Jahresrückblick in Google Fotos <span class="nb">(Tipp 59)</span></td></tr>
       </tbody>
     </table>
-    <p class="tip"><b>Das Original lesen?</b>Wenn du viel mit Google-Produkten arbeitest, lohnt sich das Durchblättern. Wenn du nur lernen willst, wie man mit KI redet, reicht diese Seite.</p>
+    <p class="tip"><b>Das Original lesen?</b>Wenn du viel mit Google-Produkten arbeitest, lohnt es sich, <a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" rel="noopener">das englische Original</a> durchzublättern. Wenn du nur lernen willst, wie man mit KI redet, reicht diese Seite.</p>
   </div>
 </section>
 
@@ -83,13 +83,15 @@
   <h2>Vier Zeilen sind dir zu viel? Mach einen Skill daraus</h2>
   <div class="rv-c">
     <p>Ein Skill ist eine gespeicherte Anleitung. Ist er eingerichtet, sagst du nur noch, was du willst. Die KI holt die Anleitung selbst hervor und hält sich daran. Das ist der fünfte Handgriff: Speichern.</p>
+    <p class="tip"><b>Dir reichen die vier Zeilen?</b><a href="#now">Dann spring gleich zu deiner eigenen Aufgabe</a></p>
     <div class="pair">
       <div class="cp" id="c3">
         <p class="cp-k">Skill</p>
         <h3>Aufträge in fünf Schritten</h3>
+        <p class="tip">Der Anfang sieht nach Programmcode aus. Er ist nur für die KI: Lass ihn stehen, verstehen musst du ihn nicht.</p>
 <!--copy skill.de.md | clip | label: Skill kopieren | zip: delegate-to-ai | dl: Skill als ZIP laden-->
-        <p class="tip"><b>So geht’s</b>Am schnellsten: „Skill kopieren“, in einen neuen Chat einfügen und darunterschreiben, was du willst. Die Zeilen zwischen den Strichen am Anfang sind für die KI, lass sie stehen.</p>
-        <p class="tip"><b>Fest in Claude</b>Einmal eingerichtet, musst du nichts mehr einfügen. Das geht auch kostenlos: am Computer das ZIP laden und nach der <a href="https://support.claude.com/de/articles/12512180-nutzen-sie-skills-in-claude" rel="noopener">offiziellen Anleitung</a> hochladen. Vorher unter „Einstellungen &gt; Funktionen“ die „Code-Ausführung und Dateierstellung“ einschalten.</p>
+        <p class="tip"><b>So geht’s</b>Am schnellsten: „Skill kopieren“, in einen neuen Chat einfügen und darunterschreiben, was du willst.</p>
+        <p class="tip"><b>Fest in Claude</b>Ist der Skill einmal eingerichtet, musst du nichts mehr einfügen. So geht es am Computer, auch kostenlos: Zuerst unter „Einstellungen &gt; Funktionen“ nachsehen, ob die „Code-Ausführung und Dateierstellung“ eingeschaltet ist; in der neuen Ansicht heißt der Schalter „Dateien erstellen und bearbeiten“. Dann die ZIP-Datei herunterladen und nach der <a href="https://support.claude.com/de/articles/12512180-nutzen-sie-skills-in-claude" rel="noopener">offiziellen Anleitung</a> bei Claude hochladen.</p>
       </div>
       <figure class="res">
         <figcaption>Du schreibst: <q>Ich will unser altes Sofa loswerden. Dreisitzer, grauer Stoff, vier Jahre alt, Kratzspuren von der Katze an einer Armlehne, steht in Stuttgart, nur Abholung.</q> Die KI holt den Skill selbst hervor und antwortet:</figcaption>
@@ -108,7 +110,7 @@
     <p>Ein Workflow ist ein fester Ablauf aus mehreren Schritten. Dieser hier hält nach jedem Schritt an: Die KI liefert, wartet auf dein Okay und macht erst dann weiter. Wir haben ihr den langen Google-Artikel gegeben. Das kam dabei heraus:</p>
     <ol class="flow">
       <li><b>Zerlegen</b><span>den Artikel in einzelne Tipps</span><em>70 Tipps gezählt</em></li>
-      <li><b>Stapeln</b><span>nach dem, was du tun willst</span><em>4 brauchbare Stapel, 16 Tipps aussortiert</em></li>
+      <li><b>Stapeln</b><span>nach dem, was du tun willst</span><em>4 brauchbare Stapel, 16&nbsp;Tipps aussortiert</em></li>
       <li><b>Ausprobieren</b><span>an etwas, das gerade ansteht</span><em>1 fertiges Protokoll</em></li>
       <li><b>Speichern</b><span>als kleine Karte</span><em>1 Satz fürs nächste Mal</em></li>
     </ol>
@@ -117,38 +119,42 @@
         <p class="cp-k">Workflow</p>
         <h3>Vom langen Artikel zur erledigten Sache</h3>
 <!--copy workflow.de.txt | clip | label: Workflow kopieren-->
-        <p class="tip"><b>So geht’s</b>In einen neuen Chat einfügen und ganz unten den vollständigen Artikeltext anhängen. Ein Link reicht nur, wenn deine KI Webseiten öffnen kann. Nach jedem Schritt wartet die KI auf dich. Passt alles, schreib „Weiter“.</p>
+        <p class="tip"><b>So geht’s</b>Den Workflow in einen neuen Chat einfügen, direkt darunter den vollständigen Artikeltext. Ein Link reicht nur, wenn deine KI Webseiten öffnen kann. Nach jedem Schritt wartet die KI auf dich. Passt alles, schreib „Weiter“. Nur nach Schritt 2 will sie zwei Antworten: welchen Stapel zuerst und welche echte Aufgabe.</p>
       </div>
       <figure class="res">
-        <figcaption>In Schritt 3 haben wir den Stapel „Erstellen“ gewählt und dazu geschrieben: <q>Am Mittwoch habe ich mich mit unserem Designer getroffen, das Team braucht ein kurzes Protokoll. Meine Notizen: neue Speisekarte, dunkelgrüner Hintergrund, Preise rechtsbündig, fertig bis 15. Januar, alle Fotos neu, Jana ruft den Fotografen an, Budget 600 Euro, Allergene klar kennzeichnen, nächstes Treffen 8. Januar, 10 Uhr.</q> Zurück kam:</figcaption>
+        <figcaption>Nach Schritt 2 haben wir uns von den vier Stapeln „Erstellen“ ausgesucht und dazugeschrieben: <q>Am Mittwoch habe ich mich mit unserem Designer getroffen, das Team braucht ein kurzes Protokoll. Meine Notizen: neue Speisekarte, dunkelgrüner Hintergrund, Preise rechtsbündig, fertig bis 15. Januar, alle Fotos neu, Jana ruft den Fotografen an, Budget 600 Euro, Allergene klar kennzeichnen, nächstes Treffen 8. Januar, 10 Uhr.</q> Zurück kam:</figcaption>
 <div class="paper">
-<!--run wf.de.3.txt | from: **Protokoll: | to: **Von mir ergänzt:**-->
+<!--run wf.de.3.txt | to: --- | from: **Protokoll:-->
 </div>
       </figure>
       <figure class="res wide">
-        <figcaption>Schritt 4, die Karte zum Aufheben:</figcaption>
+        <details>
+          <summary>Schritt 4 ansehen: die Karte zum Aufheben</summary>
 <div class="paper">
 <!--run wf.de.4.txt | from: > **Karte: | to: Damit sind alle-->
 </div>
-        <p class="ran">Echte Ergebnisse, zwei Auszüge. Das Treffen ist erfunden. Welche Tipps sie benutzt hat, schreibt die KI selbst dazu; „von mir ergänzt“ heißt, dass etwas nicht im Artikel stand. Wofür die 600 Euro gelten, ging aus den Notizen nicht hervor. Die KI hat nicht geraten, sondern es unter „Ungeprüft“ notiert. Das Datum hat sie aus „Mittwoch“ geschlossen und uns danach gefragt, ob es stimmt.</p>
+        </details>
+        <p class="ran">Echte Ergebnisse, zwei Auszüge. Das Treffen ist erfunden. Benutzt hat die KI nach eigener Angabe die Tipps 1 und 20: rohe Notizen in eine klare Form bringen und Texte überarbeiten. Das Datum hat sie aus „Mittwoch“ geschlossen und nachgefragt, ob es stimmt. Wofür die 600 Euro gelten, stand nicht in den Notizen. Sie hat nicht geraten, sondern es auf der Karte unter „Ungeprüft“ notiert. „Von mir ergänzt“ heißt dort: Das stand nicht im Artikel.</p>
       </figure>
     </div>
   </div>
 </section>
 
-<section class="rv-s rv-now">
+<section class="rv-s rv-now" id="now">
   <h2>Heute nur eine Sache</h2>
   <div class="rv-c">
-    <p>Such dir eine Kleinigkeit aus, um die du diese Woche nicht herumkommst: eine Antwort per E-Mail, eine Kleinanzeige, einen Aushang. Füg die vier Zeilen hier in deinen KI-Chat ein, ersetz alles in ‹ › durch deine Angaben und lösch, was du nicht brauchst. Dann schick es ab und zähl nach, wie viele Lücken übrig sind.</p>
+    <p>Such dir eine Kleinigkeit aus, um die du diese Woche nicht herumkommst: eine Antwort per <span class="nb">E-Mail</span>, eine Kleinanzeige, einen Aushang. Füg die vier Zeilen hier in deinen KI-Chat ein, ersetz alles in ‹ › durch deine Angaben und lösch, was du nicht brauchst. Dann schick es ab und zähl nach, wie viele Lücken übrig sind.</p>
     <div class="pair">
       <div class="cp" id="c5">
         <p class="cp-k">Leere Fassung</p>
         <h3>Vier Zeilen für deine Aufgabe</h3>
 <!--copy blank.de.txt | steps | label: Leere Fassung kopieren-->
-        <p class="tip"><a href="#c1">Noch mal zum ausgefüllten Beispiel</a></p>
+        <p class="tip">Auch hier gilt: Echte Namen und Kontonummern kommen erst in den fertigen Text, nicht in den Chat. <a href="#c1">Noch mal zum ausgefüllten Beispiel</a></p>
       </div>
       <figure class="res">
-        <figcaption>Wir haben damit einen Aushang bestellt. Hinter „Geben“ stand: <q>Friseursalon, vom 24. Dezember mittags bis 4. Januar zu, ab 5. Januar um 9 Uhr wieder offen. Termine weiter online. Wir wünschen allen ein gutes neues Jahr.</q> Die KI antwortet:</figcaption>
+        <figcaption>Wir haben damit einen Aushang bestellt und das hineingeschrieben:
+          <span class="fill"><span class="ln s1"><b>Geben:</b> <q>Friseursalon, vom 24. Dezember mittags bis 4. Januar zu, ab 5. Januar um 9 Uhr wieder offen. Termine weiter online. Wir wünschen allen ein gutes neues Jahr.</q></span><br><span class="ln s2"><b>Begrenzen:</b> <q>höchstens 45 Wörter, herzlich, keine Begründung für die Pause</q></span><br><span class="ln s3"><b>Bestellen:</b> <q>ein Aushang für die Ladentür</q></span></span>
+          Die KI antwortet:</figcaption>
 <div class="paper">
 <!--run blank-notice.de.1.txt | zero-->
 </div>
@@ -163,10 +169,10 @@
   <h2>Quellen und was wir nicht geprüft haben</h2>
   <div class="rv-c">
     <ul>
-      <li>Original: <a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" rel="noopener">70 of our most helpful tips and prompts of 2026</a>, Molly McHugh-Johnson, offizieller Google-Blog, 21. Dezember 2026, auf Englisch. Die Zahl „über 100.000-mal gespeichert“ stammt aus dem <a href="https://x.com/NewsFromGoogle/status/2135763894199050439" rel="noopener">Beitrag von @NewsFromGoogle</a>, Stand 24. Dezember 2026.</li>
+      <li>Original: <a href="https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/" rel="noopener">70 of our most helpful tips and prompts of 2026</a>, Molly McHugh-Johnson, offizieller Google-Blog, 21. Dezember 2026, auf Englisch. Die Zahl „über <span class="nb">100.000-mal</span> gespeichert“ stammt aus dem <a href="https://x.com/NewsFromGoogle/status/2135763894199050439" rel="noopener">Beitrag von @NewsFromGoogle</a>, Stand 24. Dezember 2026.</li>
       <li>Die fünf Handgriffe sind unsere Zusammenfassung. Von Google stammen sie nicht, und mit dieser Seite hat Google nichts zu tun. Wer anders sortiert, kommt auf andere Zahlen: Schon unser Workflow oben hat anders gestapelt.</li>
-      <li>So haben wir getestet: am 24. Dezember 2026 mit Claude am Computer (in der Kommandozeile, nicht in der Handy-App), Prompts unverändert. Beide Fassungen der Zahlungserinnerung liefen je dreimal, dazu je einmal mit zwei kleineren Claude-Modellen: Mit einem Satz blieben dort 16 und 14 Lücken, mit vier Zeilen wieder keine. Alles andere auf dieser Seite lief einmal. Gezeigt wird immer der erste Durchlauf. <a href="https://github.com/sunxiaoxi2039-star/aiimmigrant-news/tree/main/generator/review/70-ai-tips/runs" rel="noopener">Hier stehen alle Antworten in voller Länge</a>. Nur Schritt 1 des Workflows fehlt, weil er alle 70 Tipps nacherzählt. Bei dir wird der Wortlaut anders ausfallen.</li>
-      <li>Nicht gemacht: Keinen der 70 Tipps haben wir in Googles Apps ausprobiert, und auch mit ChatGPT oder Gemini haben wir nichts getestet. Geprüft sind nur unsere eigenen Texte auf dieser Seite, und nur mit Claude. Googles Funktionen hängen von Land und Tarif ab. Schau auf der Hilfeseite der jeweiligen Funktion nach, ob es sie in Deutschland gibt.</li>
+      <li>So haben wir getestet: am 24. Dezember 2026 mit der reinen Textversion von Claude, die Entwickler am Computer benutzen, nicht mit der App oder der Website. Die Prompts waren unverändert. Beide Fassungen der Zahlungserinnerung liefen je dreimal, dazu je einmal mit zwei kleineren Claude-Modellen: Mit einem Satz blieben dort 16 und 14 Lücken, mit vier Zeilen wieder keine. Alles andere auf dieser Seite lief einmal. Gezeigt wird immer der erste Durchlauf. <a href="https://github.com/sunxiaoxi2039-star/aiimmigrant-news/tree/main/generator/review/70-ai-tips/runs" rel="noopener">Hier stehen alle Antworten in voller Länge</a>. Nur Schritt 1 des Workflows fehlt, weil er alle 70 Tipps nacherzählt. Bei dir wird der Wortlaut anders ausfallen.</li>
+      <li>Nicht getestet haben wir die 70 Tipps in Googles Apps und unsere Texte in ChatGPT oder Gemini. Auch das ZIP haben wir nicht selbst bei Claude hochgeladen, sondern nur mit der offiziellen Anleitung abgeglichen. Geprüft sind nur unsere eigenen Texte auf dieser Seite, und zwar nur mit Claude. Googles Funktionen hängen von Land und Tarif ab. Schau auf der Hilfeseite der jeweiligen Funktion nach, ob es sie in Deutschland gibt.</li>
     </ul>
   </div>
 </section>

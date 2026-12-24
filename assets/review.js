@@ -5,9 +5,9 @@
   function sset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function textOf(id) { var n = document.getElementById(id); return n ? n.textContent : ""; }
 
-  // 语言：点了就记住，回首页还是这种语言
-  document.querySelectorAll("[data-setlang]").forEach(function (a) {
-    a.addEventListener("click", function () { sset("lang", a.getAttribute("data-setlang")); });
+  // 语言：点了就记住，回首页还是这种语言；从别人发的链接直接进来的，去首页、往期时也跟着这一页的语言
+  document.querySelectorAll('[data-setlang], a[href="/"], a[href="/archive/"]').forEach(function (a) {
+    a.addEventListener("click", function () { sset("lang", a.getAttribute("data-setlang") || root.lang.slice(0, 2)); });
   });
 
   // 深浅色：和首页同一个开关
@@ -40,7 +40,7 @@
     var label = b.textContent, id = b.getAttribute("data-copy"), timer;
     function done(ok) {
       var msg = b.getAttribute(ok ? "data-ok" : "data-no");
-      b.style.minWidth = b.offsetWidth + "px";             // 提示字比按钮字短时，按钮不缩，也就不会换到上一行去
+      b.style.minWidth = Math.floor(b.getBoundingClientRect().width) + "px";      // 提示字比按钮字短时按钮不缩；往下取整，免得多出零点几像素把旁边的按钮挤到下一行
       b.textContent = msg; b.classList.toggle("ok", ok); b.classList.toggle("bad", !ok);
       if (live) live.textContent = msg;
       document.getElementById(id).hidden = false;          // 空白版平时收着，复制后亮出来，让人看见自己拿到了什么

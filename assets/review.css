@@ -84,13 +84,14 @@
 .cp h3 { font: 700 19px/1.3 var(--serif); }
 .cp-txt { margin: 10px 0 0; font: 15px/1.7 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cp-txt:lang(zh) { line-height: 1.85; }
+.cp-txt .fm { display: block; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .cp-blank { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); }
 .js .clip:not(.open) { max-height: 250px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 .cp-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .btn-copy, .btn-2 { min-height: 44px; padding: 8px 16px; border-radius: 3px; font-size: 15px; font-weight: 700; line-height: 1.25; }
 .btn-copy { flex: 1 1 200px; background: var(--brand); color: var(--bg); border: 2px solid var(--brand); }
 .btn-copy:hover { opacity: .9; }
-.btn-copy.ok, .btn-2.ok { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.btn-copy.ok, .btn-2.ok { padding-top: 2px; padding-bottom: 2px; line-height: 1.2; background: var(--ok); border-color: var(--ok); color: var(--bg); }      /* 提示字折成两行时，按钮也不长高 */
 .btn-copy.bad { background: var(--bg); color: var(--fg); }
 .btn-2 { flex: 0 1 auto; background: none; border: 2px solid var(--line-2); color: var(--brand); }
 a.btn-2 { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -99,6 +100,7 @@ a.btn-2 { display: inline-flex; align-items: center; justify-content: center; te
 .tip { margin-top: 14px; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .rv-c > p.tip { font-size: 14.5px; }
 .tip b { margin-right: .6em; color: var(--fg); }
+.cp h3 + .tip { margin-top: 8px; }
 
 /* 四行各管一件事 */
 .why { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-content: start; margin: 0; }
@@ -119,7 +121,13 @@ a.btn-2 { display: inline-flex; align-items: center; justify-content: center; te
 
 /* 能玩的小工具；真跑结果 */
 .live iframe { display: block; width: 100%; height: 540px; border: 1px solid var(--line-2); background: #111; }
+@media (min-width: 440px) { .live iframe { height: 600px; } }      /* 宽一点时英文、中文的计时器更高，540 会切掉按钮 */
 .live figcaption { margin-top: 8px; font-size: 13.5px; color: var(--faint); }
+@media (max-width: 899px) { .pair.tool .live { order: -1; } }      /* 手机上先玩到成品，再看提示词 */
+.res summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--brand); text-decoration: underline; text-underline-offset: .2em; }
+.res details[open] > summary { margin-bottom: 10px; }
+.fill { display: block; margin: 6px 0; line-height: 1.75; color: var(--fg); }
+.rv .fill q { quotes: none; }
 .paper.ad blockquote { padding: 12px 14px; border: 1px solid var(--line-2); background: var(--bg); }
 
 /* 工作流：一步一停 */
@@ -188,12 +196,13 @@ a.btn-2 { display: inline-flex; align-items: center; justify-content: center; te
 @media (max-width: 759px) {
   .js .fold:not(.open) { max-height: 380px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
 }
+@media (max-width: 383px) { .un i { width: 6px; } }
 @media (max-width: 359px) { .un { gap: 1px; } .un i { width: 5px; } }
 @media (min-width: 900px) {
   .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .pair.tool { grid-template-columns: minmax(0, 1fr) 360px; }
   .res.wide { grid-column: 1 / -1; }
-  .cp { position: sticky; top: 84px; }            /* 往下看结果时，复制按钮一直在旁边 */
+  .pair:not(:has(> .res.wide)) > .cp { position: sticky; top: 84px; }      /* 往下看结果时，复制按钮一直在旁边；下面还有通栏结果的那组不粘，不然会滑过去盖住它 */
   .js .clip:not(.open) { max-height: 390px; }
 }
 @media (min-width: 960px) {
