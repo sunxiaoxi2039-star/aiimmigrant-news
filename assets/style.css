@@ -128,7 +128,7 @@ a.act.go::after { content: "\00a0\2197"; }
 /* ④ b Review 块（内容由 generator/review.py 给；列表页和文章页的其余样式在手写的 assets/review.css）
    三种语言都写在页面里，按 <html lang> 显示一份，不用脚本 */
 :root { --mark: #ffe27a; --gap: #b3261e; --gap-w: #fde7e5; --paper: #fdfcf9; }
-:root[data-theme="dark"] { --mark: #6b5510; --gap: #ff9b91; --gap-w: #4a201d; --paper: #151a21; }
+:root[data-theme="dark"] { --mark: #4f3e0a; --gap: #ff9b91; --gap-w: #4a201d; --paper: #151a21; }
 .rv-tri > [lang] { display: none; }
 html[lang^="de"] .rv-tri > [lang="de"], html[lang^="en"] .rv-tri > [lang="en"], html[lang^="zh"] .rv-tri > [lang="zh-CN"] { display: block; }
 body:has(#q-status:not([hidden])) .rv-home { display: none; }   /* 搜索时让位给结果 */
@@ -137,7 +137,7 @@ body:has(#q-status:not([hidden])) .rv-home { display: none; }   /* 搜索时让�
 .rv-all a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .nb { display: inline-block; }
 .rv-tease { display: grid; gap: 14px 32px; padding: 18px 0 22px; border-bottom: 1px solid var(--line); }
-.rv-tease .title { display: block; font-size: 25px; line-height: 1.2; text-wrap: balance; }
+.rv-tease .title { display: block; font-size: 25px; line-height: 1.2; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
 .rv-tease .oneliner { margin-top: .6em; max-width: 44em; font-size: 16px; line-height: 1.5; }
 .rv-figl { display: block; max-width: 330px; }
 .rv-fig { display: block; width: 100%; height: auto; }
@@ -147,6 +147,7 @@ body:has(#q-status:not([hidden])) .rv-home { display: none; }   /* 搜索时让�
 .rv-fig .ar { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .rv-fig .n { font: 700 34px/1 var(--serif); fill: var(--brand); }
 .rv-fig .bad { fill: var(--gap); }
+.rv-fig .u { font: 600 12px/1 var(--sans); fill: var(--muted); }
 .rv-go { margin-top: 12px; }
 .rv-go a { display: inline-block; padding: 8px 16px; border: 2px solid var(--brand); color: var(--brand); font-size: 14.5px; font-weight: 700; text-decoration: none; }
 .rv-go a:hover { background: var(--hover); }

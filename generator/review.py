@@ -18,6 +18,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import zipfile
 from html import escape
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -29,19 +30,20 @@ HTML_LANG = {"de": "de", "en": "en", "zh": "zh-CN"}
 # 新文章加在最前面；首页和列表页都按这个顺序
 ARTICLES = [
     {
-        "slug": "70-ai-tips", "date": "2026-12-24", "minutes": 5,
+        "slug": "70-ai-tips", "date": "2026-12-24", "minutes": 7,
         "takes": (("prompt", 2), ("skill", 1), ("workflow", 1)),
         "figure": {"de": ("14", "0"), "en": ("10", "0"), "zh": ("14", "0")},
-        "files": ("meeting-{lang}.html", "og-{lang}.png"),
+        "files": ("meeting-{lang}.html", "og-{lang}.png", "delegate-to-ai-{lang}.zip"),
+        "skill": "delegate-to-ai",                  # copy/skill.<语言>.md 打成能直接上传的 ZIP，文件夹名必须和 Skill 同名
         "title": {
             "de": "Dieselbe KI: Warum bekommen andere die fertige E-Mail und du einen Lückentext?",
-            "en": "Same AI: why do others get the finished email while you get fill-in-the-blanks?",
+            "en": "Same AI, so why do others get a finished email while you get blanks to fill in?",
             "zh": "同一个 AI，为什么别人拿到成品，你拿到填空题？",
         },
         "one": {
-            "de": "Ein Satz ergab 14 Lücken, vier Zeilen keine einzige. Was hineingehört, steckt in 70 Tipps von Google. Wir haben alle gelesen und die Methode ausprobiert.",
-            "en": "One sentence left 10 blanks. Four lines left none. What goes into them is buried in 70 tips from Google. We read them all and tried the method.",
-            "zh": "只说一句，它留 14 个空；说四行，一个空都没有。这四行藏在 Google 的 70 条技巧里，我们替你读完，也试过了。",
+            "de": "Ein Satz brachte 14 Lücken, vier Zeilen brachten eine fertige E-Mail. Was in die vier Zeilen gehört, haben wir aus 70 Tipps von Google zusammengefasst und ausprobiert.",
+            "en": "One sentence left 10 blanks, four lines brought back a finished email. We boiled those lines down from 70 tips by Google and put them to the test.",
+            "zh": "只说一句，它留 14 个空；说四行，一个空都没有。这四行是我们从 Google 的 70 条技巧里归纳出来的，也真试过了。",
         },
     },
 ]
@@ -49,33 +51,33 @@ ARTICLES = [
 UI = {
     "de": {"news": "Nachrichten", "archive": "Archiv", "sources": "Quellen", "imprint": "Impressum", "privacy": "Datenschutz",
            "mark": "KI-Nachrichten", "theme": "Dunkler Modus", "locale": "de_DE",
-           "tag": "Gute Artikel, gelesen, ausprobiert und zerlegt.",
-           "lead": "Wir nehmen uns lesenswerte Artikel vor, probieren sie aus und zeigen dir, was davon funktioniert. Prompts, Skills und Workflows kannst du mit einem Klick kopieren.",
+           "tag": "Gute Artikel, eingedampft auf das, was du gebrauchen kannst.",
+           "lead": "Wir nehmen uns lesenswerte Artikel vor, probieren aus, was sich daraus machen lässt, und zeigen dir das Ergebnis. Fertige Texte für deine KI (Prompts, Skills und Workflows) kopierst du mit einem Klick.",
            "min": "{n} Min. Lesezeit", "read": "Lesen und kopieren", "all": "Alle Reviews", "every": "Das steckt in jedem Review",
            "four": ("Ein Bild, das man auf einen Blick versteht", "Prompts, Skills und Workflows zum Kopieren",
-                    "Echte Ergebnisse, unverändert gezeigt", "Der Link zum Original und das, was wir nicht geprüft haben"),
-           "ask": "Welchen Artikel sollen wir als Nächstes zerlegen?", "askl": "Schreib uns",
-           "copy": "Kopieren", "ok": "Kopiert. Jetzt in deine KI einfügen", "ok2": "Kopiert", "no": "Text ist markiert, bitte selbst kopieren",
+                    "Echte Ergebnisse, kein Wort geändert", "Der Link zum Original und das, was wir nicht geprüft haben"),
+           "ask": "Welchen Artikel sollen wir uns als Nächstes vornehmen?", "askl": "Schreib uns",
+           "copy": "Kopieren", "ok": "Kopiert. Jetzt in den KI-Chat einfügen", "ok2": "Kopiert", "no": "Text ist markiert. Drück Strg+C oder tippe auf Kopieren",
            "more": "Alles zeigen", "less": "Weniger zeigen", "back": "Alle Reviews",
            "lang": "Sprache", "note": "Mit KI-Unterstützung geschrieben. Quellen und Ungeprüftes stehen am Ende jedes Reviews."},
     "en": {"news": "News", "archive": "Archive", "sources": "Sources", "imprint": "Imprint", "privacy": "Privacy",
            "mark": "AI News", "theme": "Dark mode", "locale": "en_GB",
-           "tag": "Good articles, read, tested and taken apart.",
-           "lead": "We pick articles worth reading, try them out and show you what works. Prompts, skills and workflows copy with one click.",
-           "min": "{n} min read", "read": "Read and copy", "all": "All reviews", "every": "What every review contains",
-           "four": ("One picture you understand at a glance", "Prompts, skills and workflows with a copy button",
-                    "Results that really came out that way", "A link to the original, and what we did not check"),
+           "tag": "Good articles, taken apart and tested for you.",
+           "lead": "We pick articles worth reading, try out what you can make of them and show you the results. One click copies any ready-made text for your AI: prompts, skills and workflows.",
+           "min": "{n} min read", "read": "Read the review", "all": "All reviews", "every": "What’s in every review",
+           "four": ("One picture that makes the point at a glance", "Prompts, skills and workflows with a copy button",
+                    "Real results, not a word changed", "A link to the original, and what we didn’t check"),
            "ask": "Which article should we take apart next?", "askl": "Write to us",
-           "copy": "Copy", "ok": "Copied. Now paste it into your AI", "ok2": "Copied", "no": "Text selected, please copy it yourself",
+           "copy": "Copy", "ok": "Copied. Now paste it into an AI chat", "ok2": "Copied", "no": "Text selected. Press Ctrl+C or tap Copy",
            "more": "Show all", "less": "Show less", "back": "All reviews",
            "lang": "Language", "note": "Written with AI assistance. Sources and unchecked points are listed at the end of each review."},
     "zh": {"news": "时间线", "archive": "往期", "sources": "信源", "imprint": "Impressum", "privacy": "隐私",
            "mark": "AI 资讯时间线", "theme": "深色模式", "locale": "zh_CN",
            "tag": "好文章，先读、先试，再拆给你。",
-           "lead": "我们挑值得读的文章，自己先试一遍，再告诉你哪些真的好用。提示词、Skill、工作流都能一键复制。",
-           "min": "读 {n} 分钟", "read": "去看，去复制", "all": "全部 Review", "every": "每篇都有这四样",
+           "lead": "我们挑值得读的文章，把能用的做法真试一遍，再把结果摆给你看。能直接发给 AI 的话（提示词、Skill、工作流），点一下就复制走。",
+           "min": "读 {n} 分钟", "read": "看全文，顺手复制", "all": "全部 Review", "every": "每篇都有这四样",
            "four": ("一张一眼看懂的图", "提示词、Skill、工作流，都带复制按钮",
-                    "真跑出来的结果", "原文链接，和我们没核实的地方"),
+                    "AI 的原话，一字不改", "原文链接，和我们没核实的地方"),
            "ask": "想让我们拆哪一篇？", "askl": "写信给我们",
            "copy": "复制", "ok": "已复制，去粘贴给你的 AI", "ok2": "已复制", "no": "已帮你选中，请手动复制",
            "more": "展开全部", "less": "收起", "back": "全部 Review",
@@ -89,6 +91,7 @@ KIND = {
 STEPS = {"de": ("Geben", "Begrenzen", "Bestellen", "Freigeben", "Speichern"),
          "en": ("Give", "Limit", "Order", "Release", "Save"),
          "zh": ("给", "划", "要", "放", "存")}
+UNIT = {"de": "Lücken", "en": "blanks", "zh": "个空"}
 GAP = re.compile(r"【[^】]+】|\[[^\]]+\]|_{3,}")   # AI 留给读者自己填的空
 
 
@@ -124,7 +127,10 @@ def md(text, gaps=False):
     item = re.compile(r"^(?:[-*]|\d+\.)\s+")
     while i < len(lines):
         ln = lines[i]
-        if not ln.strip() or re.fullmatch(r"\s*-{3,}\s*", ln):
+        if not ln.strip():
+            i += 1
+        elif re.fullmatch(r"\s*-{3,}\s*", ln):          # AI 自己画的分隔线：信到这里为止，下面是它写给你的话
+            out.append("<hr>")
             i += 1
         elif ln.startswith(">"):
             j = i
@@ -173,8 +179,8 @@ def cut(text, start, end, where):
 
 # ---------------------------------------------------------------------------
 # 正文指令
-#   <!--copy 文件 | steps | clip | label: 按钮字 | blank: 空白版文件 | bl: 按钮字 | file: 下载名 | dl: 按钮字-->
-#   <!--run 文件 | from: 起点 | to: 终点（不含） | gaps 标出空格 | count 数出来给 {{gaps}} | fold: 手机上先收着，给个 id-->
+#   <!--copy 文件 | steps | clip | label: 按钮字 | blank: 空白版文件 | bl: 按钮字 | zip: Skill 名 | dl: 按钮字-->
+#   <!--run 文件 | from: 起点 | to: 终点（不含） | gaps 标出空格 | count 数出来给 {{gaps}} | zero 必须一个空都没有 | fold: 手机上先收着，给个 id-->
 #   <!--units 条数 类名-->
 # ---------------------------------------------------------------------------
 def steps_html(text, lang):
@@ -209,23 +215,25 @@ def render_body(src, art_dir, lang):
         name, opt = args(m.group(1))
         read = lambda f: (art_dir / "copy" / f).read_text(encoding="utf-8").rstrip("\n")
         paint = (lambda x: steps_html(x, lang)) if opt.get("steps") else (lambda x: escape(x, quote=False))
-        cid = "t-" + name.split(".")[0]
+        cid, tail = "t-" + name.split(".")[0], ""
         out = '<pre id="%s" class="cp-txt%s" tabindex="0">%s</pre>' % (cid, " clip" if opt.get("clip") else "", paint(read(name)))
         acts = btn("btn-copy", cid, "ok", opt.get("label") or t["copy"])
         if opt.get("clip"):
             out += more(cid, "")
         if opt.get("blank"):
-            out += '<pre id="%s-b" class="cp-txt cp-blank" tabindex="0" hidden>%s</pre>' % (cid, paint(read(opt["blank"])))
+            tail = '<pre id="%s-b" class="cp-txt cp-blank" tabindex="0" hidden>%s</pre>' % (cid, paint(read(opt["blank"])))      # 放在按钮后面：亮出来时按钮不会从手指底下跑掉
             acts += btn("btn-2", cid + "-b", "ok2", opt["bl"])
-        if opt.get("file"):
-            acts += '<button type="button" class="btn-2 js-only" data-dl="%s" data-name="%s">%s</button>' % (cid, opt["file"], escape(opt["dl"]))
-        return '%s<div class="cp-act">%s</div>' % (out, acts)
+        if opt.get("zip"):
+            acts += '<a class="btn-2" href="/review/%s/%s-%s.zip" download="%s.zip">%s</a>' % (art_dir.name, opt["zip"], lang, opt["zip"], escape(opt["dl"]))
+        return '%s<div class="cp-act">%s</div>%s' % (out, acts, tail)
 
     def do_run(m):
         name, opt = args(m.group(1))
         text = cut((art_dir / "runs" / name).read_text(encoding="utf-8"), opt.get("from"), opt.get("to"), "%s（%s）" % (name, lang))
         if opt.get("count"):
             found["gaps"] = len(GAP.findall(text))
+        if opt.get("zero") and GAP.search(text):
+            raise SystemExit("[review] %s（%s）：页面说 0 个空，输出里却有「%s」" % (name, lang, GAP.search(text).group(0)))
         body = md(text, bool(opt.get("gaps")))
         return body if not opt.get("fold") else '<div class="fold" id="%s">%s</div>%s' % (opt["fold"], body, more(opt["fold"], " fold-b"))
 
@@ -296,7 +304,7 @@ def shell(lang, slug, title, desc, main, art=None):
 </footer>
 </div></div>
 <p class="sr" id="rv-live" role="status" aria-live="polite"></p>
-<script src="/assets/review.js" defer></script>
+<script src="/assets/review.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
 """ % {"hl": HTML_LANG[lang], "boot": THEME_BOOT, "full": escape(full), "desc": escape(desc), "site": SITE, "url": url(slug, lang),
@@ -323,9 +331,9 @@ def fig(art, lang):
             out.append('<rect class="%s" x="%d" y="%d" width="%d" height="%d"/>' % ("g" if gap else "l", x, 58 + 11 * y + (0 if gap else 2), w, 7 if gap else 3))
             x += w + 5
     out += ['<rect class="l" x="159" y="%d" width="%d" height="3"/>' % (60 + 11 * y, w) for y, w in enumerate((78, 84, 70, 82, 60, 0, 44, 34)) if w]
-    return ('<svg class="rv-fig" viewBox="0 0 260 160" role="img" aria-label="%s → %s"><rect class="p" x="8.5" y="8.5" width="105" height="144"/>'
-            '<rect class="p" x="148.5" y="8.5" width="105" height="144"/>%s<text class="n bad" x="19" y="45">%s</text>'
-            '<text class="n" x="159" y="45">%s</text><path class="ar" d="M122 81h17m-6-6 6 6-6 6"/></svg>') % (a, b, "".join(out), a, b)
+    return ('<svg class="rv-fig" viewBox="0 0 260 160" role="img" aria-label="%s %s → %s %s"><rect class="p" x="8.5" y="8.5" width="105" height="144"/>'
+            '<rect class="p" x="148.5" y="8.5" width="105" height="144"/>%s<text class="n bad" x="19" y="45">%s</text><text class="u" x="60" y="45">%s</text>'
+            '<text class="n" x="159" y="45">%s</text><text class="u" x="182" y="45">%s</text><path class="ar" d="M122 81h17m-6-6 6 6-6 6"/></svg>') % (a, UNIT[lang], b, UNIT[lang], "".join(out), a, UNIT[lang], b, UNIT[lang])
 
 
 def teaser(art, lang, level=2):
@@ -352,6 +360,18 @@ def home_block():
   <div class="rv-tri">%s</div>
 </section>
 """ % (tri(lambda x: '<a href="%s">%s</a>' % (url("", x), UI[x]["all"])), tri(lambda x: teaser(ARTICLES[0], x, 3)))
+
+
+def llms_block():
+    """llms.txt 里的 Review 一节：人能看到、能复制的，机器也能直接拿到原文件。由 build.py 的 build_llms_txt 调用。"""
+    raw = "https://github.com/sunxiaoxi2039-star/aiimmigrant-news/tree/main/generator/review/"
+    out = ["## Review（好文章，读过、试过，处理成能复制的东西）", "",
+           "- 列表：" + "　|　".join("%s [%s%s](%s%s)" % (x, SITE, url("", x), SITE, url("", x)) for x in ("zh", "de", "en")) + "。页面是静态 HTML，不靠脚本也能读到全文。"]
+    for a in ARTICLES:
+        out += ["- %s《%s》：%s。" % (a["date"], a["title"]["zh"], takes(a, "zh")),
+                "  " + "　|　".join("%s [%s%s](%s%s)" % (x, SITE, url(a["slug"], x), SITE, url(a["slug"], x)) for x in ("zh", "de", "en")) + "；",
+                "  可复制的原文 [copy/](%s%s/copy)，AI 的原始输出和试法 [runs/](%s%s/runs)。" % (raw, a["slug"], raw, a["slug"])]
+    return "\n".join(out) + "\n\n"
 
 
 def list_page(lang):
@@ -438,6 +458,12 @@ def main(argv):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
         print("[review] 写出 %s（%d B）" % (name, len(text.encode("utf-8"))))
+    for a in ARTICLES:
+        for x in LANGS if a.get("skill") else ():
+            info = zipfile.ZipInfo(a["skill"] + "/SKILL.md", (2026, 12, 24, 0, 0, 0))      # 时间写死：同样的内容打出来的 ZIP 一个字节都不变
+            info.external_attr = 0o644 << 16
+            with zipfile.ZipFile(out / "review" / a["slug"] / ("%s-%s.zip" % (a["skill"], x)), "w") as z:
+                z.writestr(info, (HERE / "review" / a["slug"] / "copy" / ("skill.%s.md" % x)).read_bytes())
     if out == REPO:
         bad = check(sorted(pages) + static)
         if bad:

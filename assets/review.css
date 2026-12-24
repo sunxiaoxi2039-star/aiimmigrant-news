@@ -38,15 +38,12 @@
 
 /* 两封信 */
 .duel { margin-top: 28px; padding-top: 16px; border-top: 2px solid var(--brand); }
-.duel > input { position: absolute; opacity: 0; pointer-events: none; }
 .score, .letters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
-.score label { display: grid; align-content: start; padding: 8px 12px 10px; border: 1px solid var(--line); border-bottom: 3px solid var(--line); cursor: pointer; }
+.score > div { display: grid; align-content: start; padding: 8px 12px 10px; border: 1px solid var(--line); border-bottom: 3px solid var(--line-2); }
 .score .say { font-size: 13.5px; font-weight: 600; color: var(--muted); }
 .score b { font: 700 56px/1 var(--serif); color: var(--brand); }
 .score b.bad { color: var(--gap); }
 .score .u { font-size: 14px; line-height: 1.35; }
-#d-a:checked ~ .score label[for="d-a"], #d-b:checked ~ .score label[for="d-b"] { border-color: var(--line-2); border-bottom-color: var(--brand); background: var(--hover); }
-#d-a:focus-visible ~ .score label[for="d-a"], #d-b:focus-visible ~ .score label[for="d-b"] { outline: 2px solid var(--focus); outline-offset: 2px; }
 .letters { margin-top: 14px; }
 .ltr, .live, .res { margin: 0; min-width: 0; }
 .ltr figcaption, .res figcaption { margin-bottom: 8px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
@@ -57,6 +54,7 @@
 .paper ul { list-style: disc; padding-left: 1.25em; }
 .paper ol { list-style: decimal; padding-left: 1.4em; }
 .paper li + li { margin-top: .15em; }
+.paper hr { margin: 14px 0; border: 0; border-top: 1px dashed var(--line-2); }
 .gap { padding: 1px 3px; background: var(--gap-w); color: var(--gap); border-bottom: 2px dashed var(--gap); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .ran { margin-top: 12px; max-width: 62em; font-size: 13.5px; line-height: 1.55; color: var(--faint); }
 
@@ -86,7 +84,7 @@
 .cp h3 { font: 700 19px/1.3 var(--serif); }
 .cp-txt { margin: 10px 0 0; font: 15px/1.7 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cp-txt:lang(zh) { line-height: 1.85; }
-.cp-blank { padding-top: 10px; border-top: 1px solid var(--line-2); }
+.cp-blank { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); }
 .js .clip:not(.open) { max-height: 250px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 .cp-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .btn-copy, .btn-2 { min-height: 44px; padding: 8px 16px; border-radius: 3px; font-size: 15px; font-weight: 700; line-height: 1.25; }
@@ -95,7 +93,8 @@
 .btn-copy.ok, .btn-2.ok { background: var(--ok); border-color: var(--ok); color: var(--bg); }
 .btn-copy.bad { background: var(--bg); color: var(--fg); }
 .btn-2 { flex: 0 1 auto; background: none; border: 2px solid var(--line-2); color: var(--brand); }
-.btn-2:hover { background: var(--hover); }
+a.btn-2 { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.btn-2:not(.ok):hover { background: var(--hover); }
 .btn-more { margin-top: 6px; padding: 6px 0; background: none; border: 0; color: var(--brand); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .tip { margin-top: 14px; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .rv-c > p.tip { font-size: 14.5px; }
@@ -121,7 +120,6 @@
 /* 能玩的小工具；真跑结果 */
 .live iframe { display: block; width: 100%; height: 540px; border: 1px solid var(--line-2); background: #111; }
 .live figcaption { margin-top: 8px; font-size: 13.5px; color: var(--faint); }
-.res .paper + figcaption { margin-top: 18px; }
 .paper.ad blockquote { padding: 12px 14px; border: 1px solid var(--line-2); background: var(--bg); }
 
 /* 工作流：一步一停 */
@@ -135,7 +133,7 @@
 .flow em { font-style: normal; font-weight: 700; font-size: 15.5px; line-height: 1.35; }
 
 /* 收尾 */
-.rv-now .rv-c > p { font-size: 18px; }
+.rv-now .rv-c > p:not(.tip) { font-size: 18px; }
 .rv-src ul { list-style: disc; padding-left: 1.2em; max-width: 60em; font-size: 14.5px; line-height: 1.65; color: var(--muted); }
 .rv-src li + li { margin-top: .5em; }
 .rv-back { margin-top: 40px; font-size: 15px; }
@@ -149,10 +147,13 @@
 .rv-every ol { margin: 10px 0 14px; list-style: decimal; padding-left: 1.3em; font-size: 16px; line-height: 1.75; }
 
 @media (max-width: 759px) {
-  #d-a:checked ~ .letters .ltr-b, #d-b:checked ~ .letters .ltr-a { display: none; }
-  .letters { grid-template-columns: minmax(0, 1fr); }
+  .rv-head { padding-top: 20px; }                  /* 第一屏要看得到「14 对 0」，题头收紧一点 */
+  .rv-takes { gap: 6px; } .rv .rv-takes a { padding: 6px 8px; }
+  .duel { margin-top: 22px; }
+  .letters { grid-template-columns: minmax(0, 1fr); gap: 22px 0; }
+  .letters .ran { margin-top: -10px; }
   .ut, .ut tbody, .ut caption { display: block; }
-  .ut tr { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .ut tr { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
   .ut:lang(zh) tr { grid-template-columns: 82px minmax(0, 1fr); }
   .ut th, .ut td { width: auto; padding: 0; border: 0; }
   .ut td:last-child { grid-column: 1 / -1; margin-top: 6px; }
@@ -168,13 +169,13 @@
   .rv .rv-nav { gap: 0 18px; }
 }
 @media (min-width: 760px) {
-  .duel > input { display: none; }
-  .score label { cursor: default; background: none !important; border-width: 0 0 3px !important; border-bottom-color: var(--line-2) !important; padding: 0 0 12px; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: end; }
+  .score > div { border-width: 0 0 3px; padding: 0 0 12px; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: end; }
   .score .say { grid-column: 1 / -1; font-size: 15px; }
   .score .u { padding-bottom: 9px; font-size: 17px; }
   .score, .letters { gap: 0 28px; }
   .letters { grid-template-rows: auto 1fr; }
   .ltr-a { grid-row: 1 / 3; }
+  .ltr figcaption { min-height: 3em; }             /* 说明一行两行不等时，两封信照样齐头 */
   .letters .ran { grid-column: 2; align-self: start; }
   .paper { padding: 22px 24px 24px; }
   .ut td:last-child { padding-left: 24px; width: 46%; }
@@ -187,9 +188,11 @@
 @media (max-width: 759px) {
   .js .fold:not(.open) { max-height: 380px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
 }
+@media (max-width: 359px) { .un { gap: 1px; } .un i { width: 5px; } }
 @media (min-width: 900px) {
   .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .pair.tool { grid-template-columns: minmax(0, 1fr) 360px; }
+  .res.wide { grid-column: 1 / -1; }
   .cp { position: sticky; top: 84px; }            /* 往下看结果时，复制按钮一直在旁边 */
   .js .clip:not(.open) { max-height: 390px; }
 }
@@ -202,4 +205,4 @@
 }
 @media (prefers-reduced-motion: no-preference) { .btn-copy, .btn-2, .cp { transition: background-color .15s, border-color .15s; } }
 @media (forced-colors: active) { .un i { forced-color-adjust: none; } .gap { border: 1px solid; } }
-@media print { .rv .topbar, .cp-act, .btn-more, .live iframe { display: none; } .js .clip, .js .fold { max-height: none !important; -webkit-mask-image: none !important; mask-image: none !important; } }
+@media print { .un i { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .rv .topbar, .cp-act, .btn-more, .live iframe { display: none; } .js .clip, .js .fold { max-height: none !important; -webkit-mask-image: none !important; mask-image: none !important; } }

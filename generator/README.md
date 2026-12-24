@@ -24,7 +24,7 @@
 
 ## Review 版块（review.py）
 
-把读过的好文章处理成「看得懂、能复制、有结果」的页面。首页只放最新一篇，`build.py` 每次构建都会带上；列表页和文章页由下面这条命令生成，日常新闻发布不碰它们。
+把读过的好文章处理成「看得懂、能复制、有结果」的页面。首页只放最新一篇，`llms.txt` 里列出全部，这两处 `build.py` 每次构建都会带上；列表页和文章页由下面这条命令生成，日常新闻发布不碰它们。
 
 ```bash
 python3 generator/review.py                    # 生成 review/ 下的页面，并核对两处白名单
@@ -35,7 +35,7 @@ python3 generator/review.py /tmp/rv --og       # 试看；--og 另外写出三�
 
 1. 建 `generator/review/<slug>/`，放三份正文 `zh.html`、`de.html`、`en.html`，照第一篇的样子写。
 2. 给读者复制的东西放 `copy/`，一样一个文件。拿这份原样去跑，输出原样放 `runs/`。正文用 `<!--copy …-->`、`<!--run …-->` 取，写法见 `review.py` 里的说明。
-3. 在 `review.py` 的 `ARTICLES` 最前面加一条：标题、一句话、阅读分钟、能复制几样。
+3. 在 `review.py` 的 `ARTICLES` 最前面加一条：标题、一句话、阅读分钟、能复制几样。有 Skill 就写上名字，命令会把 `copy/skill.<语言>.md` 打成能直接上传的 ZIP。
 4. 分享图截好放 `review/<slug>/og-<语言>.png`。
 5. `.gitignore` 和 `.github/workflows/pages-deploy.yml` 的 LIST 各放行一次。漏了，第 1 条命令会报出来。
 6. 首页的块要换成新的一篇，再跑一次 `build.py`，或等第二天的发布。

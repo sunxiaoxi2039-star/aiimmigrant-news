@@ -1,4 +1,4 @@
-/* Review 版块的脚本（手写，不由生成器产出）：复制、下载、展开、深浅色、记住语言。不联网，不统计。 */
+/* Review 版块的脚本（手写，不由生成器产出）：复制、展开、深浅色、记住语言。不联网，不统计。 */
 (function () {
   "use strict";
   var root = document.documentElement, live = document.getElementById("rv-live");
@@ -24,11 +24,12 @@
 
   // 复制：先用新接口；微信这类内置浏览器常常不给用，退回老办法；都不行就替读者选中文字
   function oldCopy(s) {
-    var t = document.createElement("textarea"), ok = false;
+    var t = document.createElement("textarea"), ok = false, f = document.activeElement;
     t.value = s; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
     document.body.appendChild(t); t.select(); t.setSelectionRange(0, s.length);
     try { ok = document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(t);
+    if (f && f.focus) f.focus({ preventScroll: true });
     return ok;
   }
   function select(id) {
@@ -39,12 +40,13 @@
     var label = b.textContent, id = b.getAttribute("data-copy"), timer;
     function done(ok) {
       var msg = b.getAttribute(ok ? "data-ok" : "data-no");
+      b.style.minWidth = b.offsetWidth + "px";             // 提示字比按钮字短时，按钮不缩，也就不会换到上一行去
       b.textContent = msg; b.classList.toggle("ok", ok); b.classList.toggle("bad", !ok);
       if (live) live.textContent = msg;
       document.getElementById(id).hidden = false;          // 空白版平时收着，复制后亮出来，让人看见自己拿到了什么
       if (!ok) { expand(id, true); select(id); }
       clearTimeout(timer);
-      timer = setTimeout(function () { b.textContent = label; b.classList.remove("ok", "bad"); if (live) live.textContent = ""; }, 3200);
+      timer = setTimeout(function () { b.textContent = label; b.style.minWidth = ""; b.classList.remove("ok", "bad"); if (live) live.textContent = ""; }, 3200);
     }
     b.addEventListener("click", function () {
       var s = textOf(id);
@@ -53,16 +55,7 @@
     });
   });
 
-  // 下载成文件：内容就是页面上那段字，不向服务器要
-  document.querySelectorAll("[data-dl]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var a = document.createElement("a"), u = URL.createObjectURL(new Blob([textOf(b.getAttribute("data-dl")) + "\n"], { type: "text/markdown;charset=utf-8" }));
-      a.href = u; a.download = b.getAttribute("data-name"); document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
-    });
-  });
-
-  // 长文本：默认收着，点了展开
+  // 长文本：默认收着，点了展开；收起来时如果按钮跑到屏幕外，就回到这段的开头
   function expand(id, open) {
     var p = document.getElementById(id), b = document.querySelector('[data-more="' + id + '"]');
     if (!p || !b) return;
@@ -71,6 +64,10 @@
     b.textContent = b.getAttribute(open ? "data-less-t" : "data-more-t");
   }
   document.querySelectorAll("[data-more]").forEach(function (b) {
-    b.addEventListener("click", function () { expand(b.getAttribute("data-more"), b.getAttribute("aria-expanded") !== "true"); });
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-more"), open = b.getAttribute("aria-expanded") !== "true";
+      expand(id, open);
+      if (!open && b.getBoundingClientRect().top < 100) document.getElementById(id).scrollIntoView();
+    });
   });
 })();

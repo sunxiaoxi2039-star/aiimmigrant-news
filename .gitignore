@@ -64,6 +64,10 @@
 !/review/en/
 !/review/zh/
 !/review/70-ai-tips/
+# 上面放行的是整个目录：Finder 留下的 .DS_Store、._* 和分享图底稿再挡一次，不然每日发布会停在「发布仓工作树脏」
+/review/**/.*
+/generator/review/**/.*
+/review/**/og-*.html
 # Actions workflow 与模式开关（M5：默认 shadow；切 live=改一行一个 commit）
 !/.github/
 /.github/*

@@ -173,7 +173,7 @@ a.act.go::after { content: "\00a0\2197"; }
 /* ④ b Review 块（内容由 generator/review.py 给；列表页和文章页的其余样式在手写的 assets/review.css）
    三种语言都写在页面里，按 <html lang> 显示一份，不用脚本 */
 :root { --mark: #ffe27a; --gap: #b3261e; --gap-w: #fde7e5; --paper: #fdfcf9; }
-:root[data-theme="dark"] { --mark: #6b5510; --gap: #ff9b91; --gap-w: #4a201d; --paper: #151a21; }
+:root[data-theme="dark"] { --mark: #4f3e0a; --gap: #ff9b91; --gap-w: #4a201d; --paper: #151a21; }
 .rv-tri > [lang] { display: none; }
 html[lang^="de"] .rv-tri > [lang="de"], html[lang^="en"] .rv-tri > [lang="en"], html[lang^="zh"] .rv-tri > [lang="zh-CN"] { display: block; }
 body:has(#q-status:not([hidden])) .rv-home { display: none; }   /* 搜索时让位给结果 */
@@ -182,7 +182,7 @@ body:has(#q-status:not([hidden])) .rv-home { display: none; }   /* 搜索时让�
 .rv-all a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .nb { display: inline-block; }
 .rv-tease { display: grid; gap: 14px 32px; padding: 18px 0 22px; border-bottom: 1px solid var(--line); }
-.rv-tease .title { display: block; font-size: 25px; line-height: 1.2; text-wrap: balance; }
+.rv-tease .title { display: block; font-size: 25px; line-height: 1.2; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
 .rv-tease .oneliner { margin-top: .6em; max-width: 44em; font-size: 16px; line-height: 1.5; }
 .rv-figl { display: block; max-width: 330px; }
 .rv-fig { display: block; width: 100%; height: auto; }
@@ -192,6 +192,7 @@ body:has(#q-status:not([hidden])) .rv-home { display: none; }   /* 搜索时让�
 .rv-fig .ar { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .rv-fig .n { font: 700 34px/1 var(--serif); fill: var(--brand); }
 .rv-fig .bad { fill: var(--gap); }
+.rv-fig .u { font: 600 12px/1 var(--sans); fill: var(--muted); }
 .rv-go { margin-top: 12px; }
 .rv-go a { display: inline-block; padding: 8px 16px; border: 2px solid var(--brand); color: var(--brand); font-size: 14.5px; font-weight: 700; text-decoration: none; }
 .rv-go a:hover { background: var(--hover); }
@@ -1316,6 +1317,17 @@ ARCHIVE_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 # ---------------------------------------------------------------------------
 # 构建逻辑
 # ---------------------------------------------------------------------------
+def review_part(name):
+    """首页的 Review 块（home_block）和 llms.txt 的 Review 一节（llms_block）。
+    review.py 缺了或坏了就少这一块，不拖累当天的新闻发布；它用 SystemExit 报错，所以也要接住。"""
+    try:
+        import review
+        return getattr(review, name)()
+    except (Exception, SystemExit) as e:
+        sys.stderr.write("[build] 警告：Review 的 %s 没生成（%s），先不放\n" % (name, e))
+        return ""
+
+
 def tmpl(text, mapping):
     out = text
     for k, v in mapping.items():
@@ -1828,7 +1840,7 @@ def build_llms_txt(seed, items, sources):
 - [%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json](%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json)：
   完整精选库原始契约（字段最全，含评分闸门细节）。
 
-## 怎么读
+%(review)s## 怎么读
 
 - 时间一律 UTC（字段后缀 `_utc`），页面展示按柏林时间（Europe/Berlin，Intl 自动跟夏令时）。
 - `selected=true` 是当轮人工口径的精选；`fresh_24h` 是 24 小时内所有捕获。
@@ -1844,7 +1856,7 @@ def build_llms_txt(seed, items, sources):
 [%(site)s/agents/](%(site)s/agents/)　|　往期 [%(site)s/archive/](%(site)s/archive/)　|　站点首页 [%(site)s/](%(site)s/)
 """ % {"name": CONFIG["SITE_NAME"], "desc": CONFIG["SITE_DESCRIPTION"], "site": site,
        "v": API_VERSION, "nsel": len(selected), "nfresh": len(fresh),
-       "lic": LICENSE_NOTE, "update": UPDATE_NOTE, "src": src_line}
+       "lic": LICENSE_NOTE, "update": UPDATE_NOTE, "src": src_line, "review": review_part("llms_block")}
 
 
 AGENTS_TMPL = """<!doctype html>
@@ -2322,16 +2334,6 @@ def build_archive_html(archive, m):
     return tmpl(ARCHIVE_TMPL, mm)
 
 
-def review_home():
-    """首页的 Review 块。review.py 缺了或坏了就少这一块，不拖累当天的新闻发布。"""
-    try:
-        import review
-        return review.home_block()
-    except Exception as e:
-        sys.stderr.write("[build] 警告：Review 块没生成（%s），首页先不放\n" % e)
-        return ""
-
-
 def main(argv):
     here = pathlib.Path(__file__).resolve().parent        # .../发布/generator
     repo = here.parent                                     # .../发布
@@ -2351,7 +2353,7 @@ def main(argv):
         sys.stderr.write("[build] 今日热点 %d 事件已渲染\n" % n_hot)
 
     m = {
-        "REVIEW_HTML": review_home(),
+        "REVIEW_HTML": review_part("home_block"),
         "SITE_NAME": hesc(CONFIG["SITE_NAME"]),
         "SITE_TAGLINE": hesc(CONFIG["SITE_TAGLINE"]),
         "SITE_DESCRIPTION": hesc(CONFIG["SITE_DESCRIPTION"]),
