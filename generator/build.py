@@ -14,6 +14,7 @@
     feed.xml / llms.txt / agents/index.html                      （2026-09-22 P1：agent 可接入）
     api/v1/latest.json / api/v1/sources.json / api/v1/heartbeat.json
     archive/index.html / api/v1/archive.json                     （2026-10-21：往期，只增不减）
+    blog/index.html                                              （2026-12-24：博客列表；文章正文是手写静态页，不由这里生成）
 
 数据契约见项目根《建站规格书》。时间在数据里一律 UTC，页面渲染统一 Europe/Berlin（由 app.js 用 Intl 完成，自动跟随夏令时）。
 """
@@ -258,6 +259,16 @@ footer:not(.foot) .links a { color: var(--ink); margin-right: 14px; display: inl
 .center-404 { text-align: center; padding: 60px 16px; line-height: 1.5; }
 .center-404 .code { font: 700 64px var(--serif); color: var(--brand); }
 .center-404 a { color: var(--brand); text-decoration: underline; }
+
+/* ⑫ 博客（blog/）：首页一块 + 列表页 + 文章页。三语文字按 <html lang> 只显示一种 */
+.bl-card { padding: 13.5px 0; border-bottom: 1px solid var(--line); }
+.bl-card .title { font-size: 22px; line-height: 1.25; }
+.bl-tri > [lang] { display: none; }
+html[lang^="de"] .bl-tri > [lang="de"], html[lang^="en"] .bl-tri > [lang="en"], html[lang^="zh"] .bl-tri > [lang="zh"] { display: inline; }
+.bl-top a { color: var(--brand); text-decoration: none; }
+.bl-top nav { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; }
+.bl-top nav a[aria-current] { font-weight: 700; }
+.bl-name { font: 700 20px/1.2 var(--serif); }
 
 /* ⑪ 断点 */
 @media (max-width: 639px) {
@@ -1096,6 +1107,7 @@ INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
   </div>
 </section>
 
+{{BLOG_BLOCK}}
 <section class="sec" id="timeline">
   <div class="sec-head">
     <h2 class="blk-h" id="tl-title" data-i="timeline">Chronik</h2>
@@ -1123,7 +1135,7 @@ INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 </main>
 
 <footer class="foot" id="foot">
-  <nav class="foot-links" aria-label="Footer"><a href="agents/" data-f="sources">Quellen</a><a href="archive/" data-f="archive">Archiv</a><a href="about.html#impressum" data-f="impressum">Impressum</a><a href="about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="api/v1/latest.json" data-f="api">API</a><a href="feed.xml" data-f="rss">RSS</a></nav>
+  <nav class="foot-links" aria-label="Footer"><a href="agents/" data-f="sources">Quellen</a><a href="archive/" data-f="archive">Archiv</a><a href="blog/">Blog</a><a href="about.html#impressum" data-f="impressum">Impressum</a><a href="about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="api/v1/latest.json" data-f="api">API</a><a href="feed.xml" data-f="rss">RSS</a></nav>
   <div class="foot-cols">
     <div>
       <p><span data-f="note">Auswahl, Zusammenfassung und Übersetzung KI-gestützt; Links führen zur Originalquelle.</span></p>
@@ -2291,6 +2303,75 @@ def build_archive_html(archive, m):
     return tmpl(ARCHIVE_TMPL, mm)
 
 
+# ---------------------------------------------------------------------------
+# 2026-12-24 博客（blog/）：文章是手写的静态页 blog/<slug>/index.html，生成器不碰正文；
+# 这里只登记标题和一句话，用来渲染首页「Blog」块（取第一篇）和列表页 blog/index.html。新文章加在最前面。
+# 加文章还要同时改两处白名单，否则上线即 404：.gitignore 和 .github/workflows/pages-deploy.yml。
+# blog/ 不进发布链 LIVE_FILES：每日备稿不会改它，也不会覆盖它。
+BLOG_POSTS = [
+    {"slug": "marketing-engineer", "date": "2026-12-24",
+     "title": {"zh": "营销工程师：16 万美元的岗位，一年只查到 173 人入职",
+               "de": "Marketing Engineer: 160.000 Dollar Gehalt, aber nur 173 Neueinstiege in einem Jahr",
+               "en": "Marketing engineer: a $160,000 job that only 173 people started in a year"},
+     "one": {"zh": "薪资数字怎么读，五个做法怎么落地，你的生意该先动哪一环。附一个能直接填的回本计算器。",
+             "de": "Wie die Gehaltszahlen zu lesen sind, wie fünf Methoden praktisch funktionieren und womit ein kleiner Betrieb anfängt. Mit Amortisationsrechner. Beitrag auf Chinesisch.",
+             "en": "How to read the salary figures, how five methods work in practice, and where a small business should start. With a payback calculator. Article in Chinese."}},
+]
+
+
+def _blog_tri(d):
+    return '<span class="bl-tri">' + "".join('<span lang="%s">%s</span>' % (k, hesc(d[k])) for k in ("de", "en", "zh")) + "</span>"
+
+
+def build_blog_block():
+    """首页「Blog」块：最新一篇。没有文章就不出这一块。"""
+    if not BLOG_POSTS:
+        return ""
+    p = BLOG_POSTS[0]
+    return """<section class="sec" id="blog">
+  <div class="sec-head"><h2 class="blk-h">Blog</h2></div>
+  <article class="bl-card">
+    <h3 class="title"><a href="blog/%s/">%s</a></h3>
+    <p class="oneliner">%s</p>
+  </article>
+  <div class="mk-more"><a href="blog/">%s</a></div>
+</section>
+""" % (p["slug"], _blog_tri(p["title"]), _blog_tri(p["one"]),
+       _blog_tri({"de": "Alle Beiträge", "en": "All posts", "zh": "全部文章"}))
+
+
+BLOG_LIST_TMPL = (HEAD_TMPL
+                  .replace('href="https://{{DOMAIN}}/"', 'href="https://{{DOMAIN}}/blog/"')
+                  .replace('href="assets/style.css"', 'href="/assets/style.css"')
+                  .replace("{{TITLE}}", "博客 · {{SITE_NAME}}")
+                  .replace("{{SITE_DESCRIPTION}}", "把 AI 圈的热门话题拆成能照着做的步骤：数字从哪来，方法怎么用，哪里会出错。")
+                  ) + """
+<header class="site container bl-top">
+  <a class="bl-name" href="/">{{SITE_NAME}}</a>
+  <nav aria-label="站内"><a href="/blog/" aria-current="page">博客</a><a href="/archive/">往期</a><a href="/about.html">关于</a></nav>
+</header>
+<main class="prose" id="main">
+  <h1 class="blk-h" style="font-size:30px;margin-top:14px">博客</h1>
+  <p>把 AI 圈的热门话题拆成能照着做的步骤：数字从哪来，方法怎么用，哪里会出错。</p>
+{{BLOG_ITEMS}}
+</main>
+<footer>
+  <div class="container"><div class="links"><a href="/">时间线</a><a href="/archive/">往期</a><a href="/about.html#impressum">Impressum</a><a href="/about.html#datenschutz">Datenschutz</a></div></div>
+</footer>
+</body>
+</html>
+"""
+
+
+def build_blog_index(m):
+    rows = "\n".join("""  <article class="bl-card">
+    <p class="eyebrow"><time datetime="%s">%s</time></p>
+    <h2 class="title" style="margin:0;padding:0;border:0"><a href="/blog/%s/">%s</a></h2>
+    <p class="oneliner">%s</p>
+  </article>""" % (p["date"], p["date"], p["slug"], hesc(p["title"]["zh"]), hesc(p["one"]["zh"])) for p in BLOG_POSTS)
+    return tmpl(BLOG_LIST_TMPL, dict(m, BLOG_ITEMS=rows))
+
+
 def main(argv):
     here = pathlib.Path(__file__).resolve().parent        # .../发布/generator
     repo = here.parent                                     # .../发布
@@ -2319,6 +2400,7 @@ def main(argv):
         "SEED_JSON": json_island(seed),
         "HOTBOX_HTML": hotbox_html or "",
         "HEATMAP_HTML": heatmap_html or "",
+        "BLOG_BLOCK": build_blog_block(),
         "RUBRIKEN_JSON": json_island({(it.get("id") or it.get("url")): rubriken_of(it) for it in items}),
         "KIND_JSON": json_island({(it.get("id") or it.get("url")): kind_of(it) for it in items}),
         "UPDATE_NOTE": hesc(UPDATE_NOTE),
@@ -2339,11 +2421,13 @@ def main(argv):
         "404.html": tmpl(NOT_FOUND_TMPL, m),
         "agents/index.html": tmpl(AGENTS_TMPL, m),
         "archive/index.html": build_archive_html(archive, m),
+        "blog/index.html": build_blog_index(m),
     }
     (out_dir / "assets").mkdir(parents=True, exist_ok=True)
     (out_dir / "data").mkdir(parents=True, exist_ok=True)
     (out_dir / "agents").mkdir(parents=True, exist_ok=True)
     (out_dir / "archive").mkdir(parents=True, exist_ok=True)
+    (out_dir / "blog").mkdir(parents=True, exist_ok=True)
     (out_dir / "api" / API_VERSION).mkdir(parents=True, exist_ok=True)
 
     written = []

@@ -214,6 +214,16 @@ footer:not(.foot) .links a { color: var(--ink); margin-right: 14px; display: inl
 .center-404 .code { font: 700 64px var(--serif); color: var(--brand); }
 .center-404 a { color: var(--brand); text-decoration: underline; }
 
+/* ⑫ 博客（blog/）：首页一块 + 列表页 + 文章页。三语文字按 <html lang> 只显示一种 */
+.bl-card { padding: 13.5px 0; border-bottom: 1px solid var(--line); }
+.bl-card .title { font-size: 22px; line-height: 1.25; }
+.bl-tri > [lang] { display: none; }
+html[lang^="de"] .bl-tri > [lang="de"], html[lang^="en"] .bl-tri > [lang="en"], html[lang^="zh"] .bl-tri > [lang="zh"] { display: inline; }
+.bl-top a { color: var(--brand); text-decoration: none; }
+.bl-top nav { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; }
+.bl-top nav a[aria-current] { font-weight: 700; }
+.bl-name { font: 700 20px/1.2 var(--serif); }
+
 /* ⑪ 断点 */
 @media (max-width: 639px) {
   .search input { font-size: 16px; }

@@ -18,6 +18,13 @@
 !/archive/
 /archive/*
 !/archive/index.html
+# 2026-12-24 博客（列表页由 build.py 生成，文章是手写静态页）；每加一篇放行一个目录
+!/blog/
+/blog/*
+!/blog/index.html
+!/blog/marketing-engineer/
+/blog/marketing-engineer/*
+!/blog/marketing-engineer/index.html
 !/api/
 /api/*
 !/api/v1/
