@@ -65,6 +65,7 @@ def cluster(items, jaccard_threshold=0.6, window_hours=48):
       A. norm_url 相同（同链）
       B. 标题 Jaccard ≥ 阈值（同一个位置上换了词的更严，见 _need） 且 |pub 差| ≤ 窗口 且 不同 host（聚合站除外）
       C. 同 host、标题一字不差、两条都有发布时间且 |pub 差| ≤ 窗口（见 _twice）；别的同 host 不同 URL 视为不同文章，防误杀
+    几条连着并的时候，几乎一样、只换了名字的两条不进同一堆。
     pub 缺失时只走 A（保守）。"""
     n = len(items)
     parent = list(range(n))
@@ -99,6 +100,7 @@ def cluster(items, jaccard_threshold=0.6, window_hours=48):
     pubs = {r: items[r].get("pub_utc") for r in rep_list}
     hosts = {r: host_of(items[r].get("url", "")) for r in rep_list}
     vers = {r: versions_of(items[r].get("title", "")) for r in rep_list}
+    links, apart = [], set()                                # 够得上同一件事的；几乎一样、只换了名字的（两件事）
     for a_pos in range(len(rep_list)):
         ra = rep_list[a_pos]
         for b_pos in range(a_pos + 1, len(rep_list)):
@@ -115,8 +117,17 @@ def cluster(items, jaccard_threshold=0.6, window_hours=48):
                 continue
             # 中英跨语标题 token 几乎不重叠，额外用数字指纹比对（版本号/关键数字相同才近似）
             ja = jaccard(toks[ra], toks[rb])
-            if ja >= jaccard_threshold and ja >= _need(bare[ra], bare[rb], jaccard_threshold) or ha != hb and _num_fingerprint_match(items[ra], items[rb]):
-                union(ra, rb)
+            need = _need(bare[ra], bare[rb], jaccard_threshold) if ja >= jaccard_threshold else 2
+            if ja >= need or ha != hb and _num_fingerprint_match(items[ra], items[rb]):
+                links.append((-ja, ra, rb))
+            elif need == 2 and ja >= jaccard_threshold:
+                apart.add((ra, rb))
+    team = {r: {r} for r in rep_list}
+    for _, ra, rb in sorted(links):                         # 从最像的并起。两堆里有一对只换了名字的就不并，免得中间一条点了两家的，把两件事牵成一件
+        a, b = find(ra), find(rb)
+        if a != b and not any((min(x, y), max(x, y)) in apart for x in team[a] for y in team[b]):
+            union(a, b)
+            team[a] |= team.pop(b)
 
     groups = {}
     for i in range(n):

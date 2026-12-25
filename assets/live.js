@@ -1,5 +1,6 @@
 // 首页最上面那一小块「最新 · 欧洲」：最多八条，手机上三条。
 // 先放标题真讲欧洲的，不够再拿欧洲媒体的别的消息补；法语、西班牙语的让德语、英语的先上；同一件事只放一条；一家最多两条；选好以后按时间排。
+// 英文页：分量一样的，英语的先上。中文页：手机上那三条，有得挑就不全是同一种外语。
 // 自成一体，不碰别的脚本和样式：index.html 里引它和 live-data.js 的那两行去掉，这一块就没了。
 // 那两行放在 <main> 里最前头、不写 async：部署时写好的底稿 live-data.js 先到，这一块当场画好，再轮到下面的头条排版，
 // 头条一出来就在该在的地方，不会被顶得跳一下。画好以后再读一次 api/v1/live.json，真有不一样的才重画。
@@ -8,9 +9,9 @@
   "use strict";
   var MAX = 8, PHONE = 3, PER_SOURCE = 2, HOURS = 24, AGAIN = 10 * 60000;
   var TEXT = {
-    de: { h: "Neueste Meldungen · Europa", p: ["", "Mehrmals täglich ", "automatisch gesammelt, ungeprüft"], bad: "Fehler melden", now: "gerade eben", min: "vor # Min.", hr: "vor # Std.", more: "#\u00a0Quellen" },
-    en: { h: "Latest · Europe", p: ["Auto-collected", " several times a day", ", unchecked"], bad: "Report an error", now: "just now", min: "# min ago", hr: "# h ago", more: "#\u00a0sources" },
-    zh: { h: "最新 · 欧洲", p: ["", "一天多次", "自动收集，没有人工过目"], bad: "报错", now: "刚刚", min: "# 分钟前", hr: "# 小时前", more: "#\u00a0家在报" }
+    de: { h: "Neueste Meldungen · Europa", p: ["", "Mehrmals täglich ", "automatisch gesammelt, ungeprüft"], bad: "Fehler melden", tab: "öffnet in neuem Tab", now: "gerade eben", min: "vor # Min.", hr: "vor # Std.", more: "#\u00a0Quellen" },
+    en: { h: "Latest · Europe", p: ["Auto-collected", " several times a day", ", unchecked, not translated"], bad: "Report an error", tab: "opens in a new tab", now: "just now", min: "# min ago", hr: "# h ago", more: "#\u00a0sources" },
+    zh: { h: "最新 · 欧洲", p: ["", "一天多次", "自动收集，没有人工过目，标题保留原文"], bad: "报错", tab: "在新标签页打开", now: "刚刚", min: "# 分钟前", hr: "# 小时前", more: "#\u00a0家在报" }
   };
   var CSS = [
     "#live{margin-top:14px;font-size:12.5px;line-height:1.4;color:var(--faint,#69727d)}",
@@ -68,13 +69,19 @@
       if (!e.europa || !e.title || !e.source.name || !/^https?:\/\//.test(e.url) || !(age > -3600000 && age < HOURS * 3600000)) return;
       if (!v) events.push(v = byId[id] = { fit: -1, near: 0 });
       if (e.about_europe) v.near = 1;
-      if (fit >= v.fit) { v.fit = fit; v.e = e; v.known = known ? 1 : 0; }      // 同一件事有几条：先要读者这种语言的，再要德语英语的，再要标题讲欧洲的，再要早的（items 新的在前）
+      if (fit >= v.fit) { v.fit = fit; v.e = e; v.known = known + (k === "en" && e.lang === "en"); }      // 同一件事有几条：先要读者这种语言的，再要德语英语的，再要标题讲欧洲的，再要早的（items 新的在前）
     });
+    // 讲欧洲的在前；再是读者看得懂的（known：德语、英语 1，英文页上的英语 2，别的 0）；再是新的
     events.sort(function (a, b) { return b.near - a.near || b.known - a.known || Date.parse(b.e.published_utc) - Date.parse(a.e.published_utc); });
-    return events.map(function (v) { return v.e; }).filter(function (e) {
-      count[e.source.name] = (count[e.source.name] || 0) + 1;
-      return count[e.source.name] <= PER_SOURCE;
-    }).slice(0, MAX);
+    events = events.filter(function (v) {
+      count[v.e.source.name] = (count[v.e.source.name] || 0) + 1;
+      return count[v.e.source.name] <= PER_SOURCE;
+    });
+    // 中文页：手机上那三条全是同一种外语的，第三条换一条分量一样的，德语换英语、英语换德语；没有就照旧
+    var last = events[PHONE - 1], other = k === "zh" && last && events.slice(0, PHONE).every(function (v) { return v.e.lang === last.e.lang; }) &&
+      events.filter(function (v) { return v.near === last.near && v.known && v.e.lang !== last.e.lang; })[0];
+    if (other) events.splice(PHONE - 1, 0, events.splice(events.indexOf(other), 1)[0]);
+    return events.slice(0, MAX).map(function (v) { return v.e; });
   }
 
   // 现在该画成什么样；和画着的一个样，就不动它
@@ -91,13 +98,13 @@
       if (e.source.country) from.append(" ", el("span", names ? names.of(e.source.country) : e.source.country, { "class": "live-wide" }));
       if (e.n_sources > 1) from.append(" ", el("span", t.more.replace("#", e.n_sources)));
       meta.append(el("time", ago(e.published_utc, t), { datetime: e.published_utc, title: when.toLocaleString(k, { timeZone: "Europe/Berlin", dateStyle: "medium", timeStyle: "short" }) }), " ", from);
-      li.append(el("a", e.title, { href: e.url, lang: e.lang || "", dir: "auto", target: "_blank", rel: "noopener" }), " ", meta);
+      li.append(el("a", e.title, { href: e.url, lang: e.lang || "", dir: "auto", target: "_blank", rel: "noopener", "aria-describedby": "live-tab" }), " ", meta);
       list.append(li);
     });
     note.append(el("span", t.p[1], { "class": "live-wide" }), t.p[2] + " · ", el("a", t.bad, { href: "about.html#live" + (k === "zh" ? "" : "-" + k) }));
     head.append(el("h2", t.h, { id: "live-h" }), note);
     next = el("section", "", { id: "live", "aria-labelledby": "live-h", lang: k });
-    next.append(el("style", CSS), head, list);
+    next.append(el("style", CSS), el("span", t.tab, { id: "live-tab", hidden: "" }), head, list);      // 看不见的那几个字，读屏念完标题接着念
     if (box) box.replaceWith(next); else main.prepend(next);
     box = next;
     drawn = look();

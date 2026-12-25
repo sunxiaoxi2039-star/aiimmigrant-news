@@ -7,7 +7,7 @@
 # 数据和开关都在 live-data 分支，不往 main 提交，所以挡不住每天的正式稿。
 # 开关是那个分支里的 开关.txt，第一行写「开」或「停」。没有这个分支、没有这个文件，都当「停」。
 #
-#   python3 快讯/快讯.py 开 | 停 | 退回 | 撤下 网址 | 清空      在 GitHub 网页上点也一样：Actions → live → Run workflow
+#   python3 快讯/快讯.py 开 | 停 | 退回 | 撤下 '网址' | 清空    网址两边加引号。在 GitHub 网页上点也一样：Actions → live → Run workflow
 #   python3 快讯/快讯.py 看                                     列出现在该在网上的条目，什么都不写
 # 出错宁可少放，不许放错。改完跑一遍：python3 快讯/单元测试.py
 import collections, contextlib, email.utils, hashlib, html, json, os, random, re, signal, subprocess, sys, time
@@ -38,7 +38,9 @@ FAILS_MAX = 3               # 连着几次没更新成就停下来
 QUIET_H = 12                # 开着，却这么多小时没更新过：部署的时候提醒一句
 DEPLOY_EVERY = 3600         # 两次部署至少隔几秒
 SETTLE = 720                # 停、撤下、退回以后，守着网上看它变了没有，最多几秒
-KEEP_DAYS = 14              # 见过的记几天，免得旧文换个时间又冒出来。人撤下的不在此列，一直记着
+KEEP_DAYS = 14              # 刷屏时挡下的，几天内不收
+SEEN_DAYS = 30              # 见过的文章，多少天没再看见就忘。看见的日子一周才记一次，所以会早忘一两周。人撤下的不在此列，一直记着
+REREAD_DAYS = 7             # 来源一直说「没变」的，隔几天也整份读一遍：见过的还在不在，读了才知道
 TITLE = (12, 220)           # 标题太短、太长都不放
 
 
@@ -166,7 +168,7 @@ _ATOM_LINK = re.compile(r"<link\b([^>]*)>")
 _LABEL = r"<(?:category|dc:creator|dc:type|author|name|prefix)\b[^>]*?(?:term=[\"']|>)\s*(?:<!\[CDATA\[)?\s*"
 _FILED_AI = re.compile(_LABEL + r"(?:Artificial[ -]Intelligence|AI|KI|IA|K(?:ü|ue)nstliche[ -]Intelligenz|Intelligence artificielle"      # 这家自己归在 AI 栏
                        r"|Inteligencia artificial|Generative AI|Machine[ -]Learning)\s*(?:\]\]>|[\"'<])", re.I)
-_PAID = re.compile(_LABEL + r"(?:Anzeige|Advertorial|Sponsored|Sponsor(?:ed)? (?:Post|Content)|Partner[- ]?(?:Content|Inhalt)|Promotion|Werbung"      # 这家自己标了是广告
+_PAID = re.compile(_LABEL + r"(?:Anzeige(?=\s*(?:\]\]>|[\"'<:]))|Advertorial|Sponsored|Sponsor(?:ed)? (?:Post|Content)|Partner[- ]?(?:Content|Inhalt)|Promotion|Werbung"      # 这家自己标了是广告
                    r"|Publireportage|Customer Stor(?:y|ies)|MIT Technology Review Insights)\b"
                    r"|custom content arm|This content was (?:produced|provided|paid)|is a sponsored (?:post|article)|Dies ist ein bezahlter"
                    r"|bezahlte Partnerschaft|entgeltliche Einschaltung|contenu (?:sponsorisé|proposé par)", re.I)
@@ -279,6 +281,11 @@ _IN_AI = re.compile(r"\b(?:agents?|Agenten|agentes|bots?|GPUs?|models?|Modelle?|
 # 带着 AI 两个字，说的却不是 AI：头衔（KI-Expertin: Social Media ist …）、套话（for the AI age）、软件名。判之前先抹掉
 _SAYS = re.compile(r"^(?:KI|AI)-(?:Expert(?:e|in|en)|Unternehmer(?:in)?)\b[^:]{0,30}:|\b(?:for|in) the (?:AI|agentic) (?:age|era)\b|\bim (?:KI-Zeitalter|Zeitalter (?:der|von) (?:KI|Künstliche[rn]? Intelligenz))\b"
                    r"|\bà l['’]ère de l['’]IA\b|\ben la era de la IA\b|\bServiceNow AI Platform\b|\b(?:[\w]+-)*(?:AI|KI|Copilot|Siri)-(?:Button|Knopf|Taste)\b", re.I)
+# 归在 AI 栏里的，收购、上亿的融资、换 CEO 也算，标题没写 AI 也放。多大算大：一亿起
+_SUM = r"(?:[$€£] ?(?:\d{3,}(?:[.,]\d+)? ?(?:M|million)\b|\d[\d.,]* ?(?:B|bn|billion|tn|trillion)\b)|\b\d{3,} (?:Millionen|Mio|million)\b|\b\d[\d.,]* (?:Milliarden?|Mrd|billion)\b)"
+_DEAL = re.compile(rf"\bacquir(?:es?|ed|ing)\b|(?<!customer )(?<!user )(?<!data )\bacquisition\b|\b(?:buys|is buying|(?:agrees|plans|wants|set|talks|deal) to buy) (?-i:[A-Z])|\bto buy\b.*{_SUM}|\bkauft (?-i:[A-ZÄÖÜ])|\b(?:übernimmt|übernehmen|Übernahme)\b"
+                   rf"|\b(?:rais(?:es|ed|ing)|rounds?|funding|valu(?:ed|ation)|invests?|Finanzierung\w*|Bewertung|investiert|sammelt)\b.*{_SUM}|{_SUM}.*\b(?:rounds?|funding|valuation|Finanzierung\w*|Bewertung)\b"
+                   r"|\b(?:names|appoints|hires|taps)\b.*\b(?:CEO|chief executive)\b|\b(?:new|interim|neue[rn]?) (?:CEO|chief executive)\b|\b(?:CEO|chief executive)\b.*\b(?:steps? down|resigns?|is out|ousted|departs?|quits|tritt)\b", re.I)
 # 标题没写 AI、说的却是 AI 圈大事的名字。只写在这里，不动两个仓共用的那张词表
 NAMES = re.compile(
     r"\bHugging[ -]?Face\b|\bKimi\b(?! (?:Räikkönen|Raikkonen|Antonelli))|\bNscale\b|\bNebius\b|\bCerebras\b|\bNeura Robotics\b|\bManus\b|\bCharacter\.ai\b|\bModelltraining|\bTrainingsdaten\b|\btraining data\b|\bAscend[ -]?\d|\bHuaweis?\b.*\bAscend\b"
@@ -307,7 +314,7 @@ def named(title):
 
 MARK = r"(?:Anzeige|Werbung|Sponsored|Gesponsert|Sponsor(?:ed)? (?:Post|Content|Feature)|Advertorial|Promotion|Paid (?:Post|Content)|Partner(?:inhalt|beitrag|[- ]?content)" \
        r"|Publir[ée]dactionnel|Contenu (?:sponsoris[ée]|partenaire)|Contenido patrocinado|Publicit[ée]|Patrocinado|Publireporta(?:g|j)e)"
-AD = re.compile(rf"^\W*{MARK}\s*[:|\]\)–—-]|[\[\(](?:{MARK}|Ad)[\]\)]", re.I)
+AD = re.compile(rf"^\W*{MARK}(?:\s*[:|\]\)–—]|\s+-\s)|[\[\(](?:{MARK}|Ad)[\]\)]", re.I)
 _N = r"(?:\d{1,2}|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)"
 RULES = [(why, re.compile(rule, re.I)) for why, rule in (
     ("活动或课程",
@@ -315,6 +322,7 @@ RULES = [(why, re.compile(rule, re.I)) for why, rule in (
      r"|Online-?(?:Konferenz|Kurs|Schulung|Seminar)|Videokurs|Masterclass|Lehrgang|Weiterbildung(?:en)?\b|\bSchulung|Frühbucher|Early[- ]Bird|Call for (?:Papers|Proposals|Speakers|Tenders)"
      r"|^iX\b.*\b(?:Guide|Special)\b|\bbetterCode\(\)|^S2N\b|\bstorage2day\b|\bdata2day\b|\benterJS\b|\bheise devSec\b|\bsecIT\b|\bMastering AI\b|\bMinds Mastering Machines\b|\bhosts?\b.{0,40}\b(?:summit|conference|hackathon)\b"
      r"|\bVortr(?:ag|äge)\b.{0,60}\beinreichen\b|\bDas Programm (?:der|des|für) .{0,60}\b(?:steht|ist online|ist da)\b|^Join (?:us|our|the|Google|OpenAI|Microsoft)\b|\bAcademy\b"
+     r"|\bVortr(?:ag|äge)\b.{0,90}\bgesucht\b|\bheise security Tour\b|^Last Call\b|\bin (?:\d|fünf|drei|vier|sechs) (?:Online-)?Sessions\b|\bFocus Day\b|\bMeet-?up\b|\b(?:bei|by) heise\b|\bDas bietet (?:der|die|das) .{0,40}\b(?:Summit|Konferenz|Kongress|Messe)\b"
      r"|\bTickets?\b|White ?paper|jetzt anmelden|register now|save the date|in eigener Sache|named (?:a|as a) leader|Magic Quadrant|die richtige Wahl (?:ist|sind)\b"
      r"|TechCrunch (?:Disrupt|Founder|All Stage|Sessions)|StrictlyVC|^Roundtables?:|\bAwards? 20\d\d|\b(?:Breakthrough|Excellence|Innovation|Stevie) Awards?\b|\bGewinner\b.{0,40}\bAwards?\b|\bon-?chain\b|\bRealFi\b|\bWeb3\b|exklusive [\w-]+-Insights|YouTube Festival|^404 Media x\b"),
     ("招聘",
@@ -333,19 +341,20 @@ RULES = [(why, re.compile(rule, re.I)) for why, rule in (
      r"|\bpromo codes?\b|\bdiscount (?:codes?|on|for|deal)\b|\b(?:big|huge|steep|massive|at an?) discounts?\b|\blifetime (?:access|subscription|licen[cs]e|deal)\b|\bbons? plans?\b|code promo|en promo(?:tion)?\b|\bsoldes\b|\bofertas?\b|\brebajas\b|\bchollos?\b"
      r"|\bDie (?:\d+ )?besten\b.*\b(?:Laptops?|Notebooks?|Kopfhörer|Smartphones?|Tablets?|Monitore|Drucker|Saugroboter|Geschenke)\b"),
     ("荐股",
-     r"\bAktien?\s*[:–-]|^Aktien\b|Aktien (?:dieser|dieses)|Kursgewinner|S&P 500|Geldanlage|Aktien(?:tipp|markt|kauf|anlage|check|analyse)|Musterdepot|\bDepot\b|Zukunftsdepot|Anlage(?:strategie|tipp|idee)|(?:Wie|So|Was|Warum) Anleger"
+     r"\bAktien?\s*[:–-]|^Aktien\b|^Börsen?\s*[:|]|\b(?:Asiens|Europas|Amerikas) Börsen\b|Aktien (?:dieser|dieses)|Kursgewinner|S&P 500|Geldanlage|Aktien(?:tipp|markt|kauf|anlage|check|analyse)|Musterdepot|\bDepot\b|Zukunftsdepot|Anlage(?:strategie|tipp|idee)|(?:Wie|So|Was|Warum) Anleger"
      r"|Kursziel|Dividende|\bDAX\b(?!-(?:Konzern|Unternehmen|Chef|Vorst|Riese))|\bETFs?\b|Dow Jones|\bNasdaq\b|\b(?:Nikkei|Kospi|Topix|Hang Seng|MDAX|SDAX|TecDAX|Euro ?Stoxx)\b|Marktbericht|Börsen-?Ticker|^Wall Street|\b(?:an|von) der Wall Street|(?:Bitcoin|Krypto)[- ]?Kurs|price target|stocks? to (?:buy|watch)|cours de bourse|cotización"),
     ("攻略或清单，不是新闻",
      r"\b(?:so|wie|was|worauf|warum|wann|welche[ns]?) (?:\w+ ){0,2}(?-i:Sie|Ihnen)\b|\b(?:so|wie|was|worauf) (?:\w+ ){0,2}man\b|\bwissen (?:muss|müssen|sollten?)\b|\b(?:wirklich|jetzt|dagegen|und was) hilft\b"
-     r"|Schritt für Schritt|\bAnleitung|\bLeitfaden|\bCheckliste|\bTipps\b|\b(?:einfach|kurz) erklärt\b|\bzum Selb(?:st|er)\w+|\bTeil \d+\b|\bEaster Eggs?\b|\d+-Punkte-|\bPraxistest\b|\bim Test$|(?-i:\b[A-Z][\w-]* [A-Z\d][\w+-]*(?: [\w+-]+){0,3}) im Test:|\bausprobiert\b|(?:^|[:–-] )Ich (?:habe|hatte|teste|nutze|lasse|ließ)\b|\bwie .{3,60} hilft$|\bFührungsstärke\b|\bsinnvoll oder\b|\blohnt sich\b|\bzum Muss wird\b|\bSo \w+ eine? [\w-]+ (?:sein|ihr)e?n?\b|(?:^|: )Vom [^:]{2,45} zu[mr]? "
+     r"|Schritt für Schritt|\bAnleitung|\bLeitfaden|\bCheckliste|\b(?:einfach|kurz) erklärt\b|\bzum Selb(?:st|er)\w+|\bTeil \d+\b|\bEaster Eggs?\b|\d+-Punkte-|\bPraxistest\b|\bim Test$|(?-i:\b[A-Z][\w-]* [A-Z\d][\w+-]*(?: [\w+-]+){0,3}) im Test:|\bausprobiert\b|(?:^|[:–-] )Ich (?:habe|hatte|teste|nutze|lasse|ließ)\b|\bwie .{3,60} hilft$|\bFührungsstärke\b|\bsinnvoll oder\b|\blohnt sich\b|\bzum Muss wird\b|\bSo (?:gelingt|klappt)\b|\bPrompts (?:für|zum|zur)\b|\bWelche[rs]? [\w-]+ (?:passt|eignet sich)\b|\bSo \w+ eine? [\w-]+ (?:sein|ihr)e?n?\b|(?:^|: )Vom [^:]{2,45} zu[mr]? "
      rf"|(?:^|[:–—-] )(?:Die |Diese |Das sind (?:die )?)?{_N} (?:[\w-]+ ){{0,2}}(?:Dinge|Gründe|Tools|Trends|Lehren|Prognosen|Thesen|Fragen|Schritte|Regeln|Fehler|Ideen|Wege|Strategien|Prompts|Beispiele|Fakten|Mythen|Learnings|Erkenntnisse|Alternativen|Cases)\b"
+     rf"|(?:^|[:|–—-] )(?:(?!geben |gefährlich|tödlich|lebens|falsch|fragwürdig|schlecht|riskant|illegal|fatal)[\w-]+en? ){{0,3}}Tipps\b|\b{_N} (?:[\w-]+ ){{0,2}}Tipps\b|\bTipps (?:und|&) (?:Tricks|Tests|Kniffe|Empfehlungen)\b|\b(?:Prompt|Praxis|Profi|Experten|Spar|Kauf)-?Tipps\b"
      rf"|\b(?:die|diese) {_N} (?:wichtig|best|hilfreich|nützlich|spannend|häufig|beliebt|interessant|cool)sten\b|\bdiese (?:{_N} )?(?:Technologien|Trends|Tools|Apps|Gadgets|Prompts|Stellschrauben)\b"
      r"|\b(?:Prognosen|Vorhersagen|Trends)\b.{0,40}\bfür 20\d\d"
-     r"|(?:^|[:–—-] )How to\b|^(?:The )?(?:\d+ )?best\b|\b\d+ ways to\b|^\d{1,2} (?:[\w-]+ ){0,4}(?:ways|things|tips|reasons|startups|tools|prompts|lessons|takeaways|trends|charts|questions|books|predictions)\b|\bto watch\b|\bstartups? mapped\b"
+     r"|(?:^|[:–—-] )How to\b|^(?:The|An?|Your|Our) (?:[\w'’-]+ ){0,4}guide (?:to|for)\b|^(?:The )?(?:\d+ )?best\b|\b\d+ ways to\b|^\d{1,2} (?:[\w-]+ ){0,4}(?:ways|things|tips|reasons|startups|tools|prompts|lessons|takeaways|trends|charts|questions|books|predictions)\b|\bto watch\b|\bstartups? mapped\b"
      r"|\bneed to know\b|\bquestions,? answered\b|\bgame[- ]changer\b|^I (?:spent|tried|tested|asked|let|used|bought|wore|built|gave|created|made)\b|^I['’]m\b|^All the\b.{0,40}\bthat (?:can|will|work)\b|\b\d+ (?:[\w-]+ ){0,2}(?:leaders|experts|founders|CEOs|executives|startups|companies) (?:on|we|you|to)\b|\bhands[- ]on\b|(?<!peer )(?<!code )\breview:|\bpredictions? for 20\d\d"
      r"|^Comment (?:bien |se |s['’])?\w+(?:er|ir|re) |\bastuces\b|mode d['’]emploi|^Cómo \w+(?:ar|er|ir)(?:se)? |\btrucos\b|\bconsejos (?:para|de)\b"),
     ("汇总，不是一条新闻",
-     r"^[\w-]*Ticker\s*:|^Neue [^:]{3,60} im (?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b|^\+\+\+|\| ?(?:c['’]t|Mac & i|iX|Make|heise)\b[^|]*$|^[\w-]+\.tv:|^TechCrunch Mobility:|^The Download:|\bRecap$|\bDie Lage am (?:Morgen|Abend)\b|\b(?:KI|AI)-(?:Briefing|Newsletter)\b|^c['’]t 3003\b|^(?:Kolumne|Glosse|Post zum Freitag)\b|^All the latest\b|\blatest news on\b|Podcasts?\s*:|[|:–-] ?[^|:]{0,30}Podcast$|\bPodcasts des Jahres|\bFolge \d+|Newsletter|\bQuiz:|^Quiz\b|(?:Kreuzwort|Bilder|Zahlen)rätsel|\bRätsel(?:ecke|spaß|:| der Woche)|Horoskop|Gewinnspiel|Verlosung|giveaway|(?:Live|News)-?blog|Live-?ticker|^EN DIRECT|\bder Woche\b|Tages(?:über|rück)blick"
+     r"\baus (?:Z|F|S|SZ|SPIEGEL|WELT|heise|t3n)\s?\+|^\(HBm\+\)|\bBlick ins Heft\b|\b(?:c['’]t|iX|Make|Mac & i) \d{1,2}/(?:20)?\d\d\b|^[\w-]*Ticker\s*:|^Neue [^:]{3,60} im (?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b|^\+\+\+|\| ?(?:c['’]t|Mac & i|iX|Make|heise)\b[^|]*$|^[\w-]+\.tv:|^TechCrunch Mobility:|^The Download:|\bRecap$|\bDie Lage am (?:Morgen|Abend)\b|\b(?:KI|AI)-(?:Briefing|Newsletter)\b|^c['’]t 3003\b|^(?:Kolumne|Glosse|Post zum Freitag)\b|^All the latest\b|\blatest news on\b|Podcasts?\s*:|podcast [»«„“”\"‚‘'›‹][^:]{2,60}:|[|:–-] ?[^|:]{0,30}Podcast$|\bPodcasts des Jahres|\bFolge \d+|Newsletter|\bQuiz:|^Quiz\b|(?:Kreuzwort|Bilder|Zahlen)rätsel|\bRätsel(?:ecke|spaß|:| der Woche)|Horoskop|Gewinnspiel|Verlosung|giveaway|(?:Live|News)-?blog|Live-?ticker|^EN DIRECT|\bder Woche\b|Tages(?:über|rück)blick"
      r"|(?:am liebsten|meist) ?(?:gelesen|geklickt)|\bmost[- ]read\b|(?:biggest|top) stories|(?:weekly|monthly|daily) (?:recap|roundup|round-up|digest)|(?:week|year) in review|Jahresrückblick|rétrospective"
      r"|Kurz informiert|Developer-Häppchen|Linktipps|Morning Briefing|Best of 20\d\d|\bKI-Update\b|#heiseshow|news we announced in|^\d+ Dinge, die|, and listen to\b"
      r"|^(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Wochenende):"),
@@ -355,7 +364,7 @@ PITCH = re.compile(r"^[^:]{2,70}\b(?:GmbH|AG|SE|KG|mbH)\b[^:]{0,20}:|^[^:/]{2,40
                    r"|Operationalizing|Building|Making|Securing|Preparing|Enabling|Future-proofing|Delivering|Realizing|Elevating|Empowering|Putting|Turning)\b")
 # 公司自己的博客里替自己打广告的：几个小窍门、快来试试、你的公司该怎么用
 CASE = re.compile(
-    r"^How (?!we |our )|\bcustomer stor(?:y|ies)\b|\bcase stud(?:y|ies)\b|^(?:Try|Get|Evolve|Explore|Discover|Meet the|Level up|Make the most|AI for|Helping|Supporting|Empowering)\b|\b(?:tips|prompts) of 20\d\d"
+    r"^How (?!we |our )|^(?:New|Better|More|\w+ new) ways to\b|\bcustomer stor(?:y|ies)\b|\bcase stud(?:y|ies)\b|^(?:Try|Get|Evolve|Explore|Discover|Meet the|Level up|Make the most|AI for|Helping|Supporting|Empowering)\b|\b(?:tips|prompts) of 20\d\d"
     r"|^\d+ (?:[\w-]+ ){0,4}(?:ways|things|tips|prompts)\b|\byour (?:business|organi[sz]ation|team|marketing)\b|\bbrings? practical\b")
 # 替客户打广告的：开头是别家公司的名字，后面跟着「用了、省了、快了」；或者整句以「with 某某产品」收尾
 GUEST = re.compile(
@@ -379,7 +388,8 @@ _SINCE = re.compile(r"\b(?:jetzt|ab sofort|künftig)\b", re.I)
 _DO = re.compile(r"\b(?:so|wie|kannst|solltest|musst|hast) (?:\w+ )?(?:du|ihr|dir|euch)\b|\b(?:solltest|solltet|müsst|musst|hilft|helfen|lohnt)\b", re.I)
 # 官方博客的标题里要有一样具体的东西：数字、产品名、人名地名，或者下面这些新闻字眼。一样都没有的是口号
 _FACT = re.compile(r"\d|\b(?:introduc|announc|launch|releas|unveil|updat|polic|safety|standards?\b|framework|evaluations?\b|benchmark|misalign|alignment|oversight|security|federal|bill\b|laws?\b|open[- ]source|research|stud(?:y|ies)\b|acqui"
-                   r"|partnership|joins\b|steps down|offices?\b|advisory|board\b|disrupt|misuse|threat|attack|incident|breach)", re.I)
+                   r"|partnership|joins\b|steps down|offices?\b|advisory|boards?\b|disrupt|misuse|threat|attack|incident|breach"
+                   r"|cyber|biodefen[cs]e|bio-?(?:security|resilien)|vulnerabilit|exploit|jailbreak|guardrail|constraint|decepti|scheming|sabotage|harmful|abuse|fraud|scams?\b|maths?\b|mathemat|theorem|conjecture|proofs?\b|Millennium Prize|appoint|Officer\b|CEO\b)", re.I)
 # TNW 登的投稿、管理鸡汤：开头泛泛而谈，全句没有一个数字、一个名字（AI 两个字不算名字）
 _TALK = re.compile(r"^(?:Why|How|What|When|The|AI|At an?|Your?|Most|Every|Stop|Don['’]t|\w+ teams|Companies|Businesses|Enterprises|Leaders|Marketers|Founders)\b(?!.*(?:\d|[a-z,’'] (?!AI\b)[A-Z]))")
 _BAD_SLUG = re.compile(r"^(?:anzeige|sponsored|partner-content|advertorial)-|-(?:sponsored|anzeige|advertorial|brnd|brandvoice)(?:-\d+)?(?:\.html?)?$", re.I)
@@ -396,7 +406,7 @@ def about(src, title, filed=False):
     if src.lang in ("fr", "es"):                            # 法语、西语里，产品名也可能是人名：后面跟着姓的不算
         title = re.sub(rf"(?:{radar.GENERAL_AI_WORDS.pattern})(?=\s[A-ZÀ-Ý][a-zà-ÿ]{{2,}})",
                        lambda m: m.group(0) if m.group(0).isupper() else " ", title)
-    return bool(radar.about_ai(WEAK.sub(" ", title)) or named(title) or (filed or src.kind == "专") and _IN_AI.search(radar.NOT_AI.sub(" ", title)))
+    return bool(radar.about_ai(WEAK.sub(" ", title)) or named(title) or (filed or src.kind == "专") and (_IN_AI.search(radar.NOT_AI.sub(" ", title)) or _DEAL.search(title)))
 
 
 def slogan(title):
@@ -429,7 +439,8 @@ def why_not(src, title, url, pub, now, lead="", paid=False, filed=False):
     host, parts = p.hostname or "", [x for x in p.path.split("/") if x]
     if not parts or not any(host == h or host.endswith("." + h) for h in src.hosts):
         return "网址不对"
-    if paid or AD.search(title) or AD.search(lead) or _BAD_HOST.search(host) or any(map(_BAD_SLUG.search, parts)):
+    told = re.search(r"anzeigen?\b", title, re.I)           # 德语的 Anzeige 也是「报案」：标题里真有这个词的，网址里那个是照标题拼的
+    if paid or AD.search(title) or AD.search(lead) or _BAD_HOST.search(host) or any(_BAD_SLUG.search(x) and not (told and "anzeige" in x.lower()) for x in parts):
         return "广告"
     for why, rule in PARTS:
         if any(map(rule.match, parts)):
@@ -505,7 +516,7 @@ EUROPE = re.compile(
     r"|\bSpani(?:en|sch)|\bspanisch|\bEspaña|\bespañol|\bSpain\b|\bSpanish\b|\bMadrid\b|\bBarcelona\b|\bItal(?:y|ian|ien|ia|ie)|\bitalien|\bPortug|\bportugi|\bLissabon\b|\bLisbon\b|\bGriech|\bgriech|\bGree(?:ce|k)\b|\bBelgi|\bbelgisch|\bLuxemb"
     r"|\bPol(?:en|and|ish)\b|\bpolnisch|\bWarsaw\b|\bWarschau|\bTschech|\btschech|\bCzech|\bPrag(?:ue)?\b|\bUngarn|\bungarisch|\bHungar|\bRumän|\brumän|\bRomania|\bBulgar|\bEst(?:land|onia)|\bLitauen|\bLithuania|\bLettland|\bLatvia"
     r"|\bSchwed|\bschwed|\bSwed(?:en|ish)\b|\bStockholm|\bNorweg|\bnorweg|\bNorway|\bOslo\b|\bDän(?:emark|isch)|\bdänisch|\bDenmark\b|\bDanish\b|\bKopenhagen|\bCopenhagen|\bFinn(?:land|isch|ish)|\bFinland|\bfinnisch|\bHelsinki|\bIrland|\birisch|\bIreland\b|\bIrish\b|\bDublin\b"
-    r"|\bMistral\b|\bAleph Alpha\b|\bDeepL\b|\bBlack Forest Labs\b|\bHelsing\b|\bHugging[ -]?Face\b|\bParloa\b|\bElevenLabs\b|\bLovable\b|\bn8n\b|\bNeura Robotics\b|\bNebius\b|\bKlarna\b|\bSpotify\b|\bZalando\b|\bOtto\b|\bSchwarz[- ](?:Gruppe|Group|Digits)\b|\bLidl\b|\bKaufland\b"
+    r"|\bMistral\b|\bAleph Alpha\b|\bDeepL\b|\bBlack Forest Labs\b|\bHelsing\b|\bParloa\b|\bElevenLabs\b|\bLovable\b|\bn8n\b|\bNeura Robotics\b|\bNebius\b|\bKlarna\b|\bSpotify\b|\bZalando\b|\bOtto\b|\bSchwarz[- ](?:Gruppe|Group|Digits)\b|\bLidl\b|\bKaufland\b"
     r"|\bSiemens\b|\bSAP\b|\bASML|\bInfineon|\bBosch\b|\b(?:Deutsche )?Telekom\b|\bAirbus\b|\bVolkswagen|\bVW\b|\bBMW\b|\bMercedes|\bAudi\b|\bPorsche\b|\bCariad\b|\bBASF\b|\bRheinmetall|\bRenault\b|\bStellantis\b|\bVolvo\b|\bNokia\b|\bEricsson\b|\bNovo Nordisk\b|\bAllianz\b|\bLufthansa\b"
     r"|\bBitkom\b|\bIfo\b|Fraunhofer|Max-Planck|\bDFKI\b|\bETH\b|\bEPFL\b|\bCERN\b")
 
@@ -544,26 +555,40 @@ def twin(a, b):
 _UUID = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")
 _SERIAL = re.compile(r"(?<![^/_.-])\d{6,}(?![^/_.])")
 _DAY = re.compile(r"(?:20\d\d|2[4-9])(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])")
+_LAST = re.compile(r"(?<![^/_.-])\d{6,}(?=(?:\.html?)?/?$)")
+_ENDS = frozenset({"heise.de", "t3n.de", "golem.de", "faz.net", "handelsblatt.com", "horizont.net", "theregister.com"})      # 这几家的网址总以编号收尾：数过六千多个真网址，没有例外
 
 
 def number(url):
     """网址里那串文章编号，写成「哪家|编号」：来源改了标题，网址常跟着变，这串不变（t3n、heise、Golem、F.A.Z. 都这样）。没有的返回空的。
-    只认六位以上、前后都有分隔的；日期和整千的数不认，那多半是标题里的字。"""
-    path = urllib.parse.urlsplit(url).path
-    found = _UUID.findall(path) or [n for n in _SERIAL.findall(path) if not n.endswith("000") and not _DAY.fullmatch(n)]
-    return "|".join([radar.site_of(url), *found]) if found else ""
+    只认六位以上、前后都有分隔的。日期不认；整千的数多半是标题里的字，也不认，除非它自己占一整段。总以编号收尾的那几家，末尾那个就是，别的数都不看。"""
+    path, site = urllib.parse.urlsplit(url).path, radar.site_of(url)
+    last = site in _ENDS and _LAST.findall(path)
+    found = last or _UUID.findall(path) or [n for n in _SERIAL.findall(path) if not _DAY.fullmatch(n) and (not n.endswith("000") or f"/{n}/" in f"{path}/")]
+    return "|".join([site, *found]) if found else ""
+
+
+def marks(**what):
+    return [hashlib.sha256(f"{kind}|{x}".encode()).hexdigest()[:16] for kind, x in what.items() if x]
 
 
 def prints(url, title=""):
     """一条消息的几个指纹，都是哈希：网址；哪家＋文章编号；标题（只看字母和数字）。撤下名单里记的就是它们，对上一个就算。"""
+    return [url_id(url), *marks(编号=number(url), 标题=radar.story_key(title, url))]
+
+
+def traces(url, title):
+    """认「这篇以前见过」用的两个指纹：哪家＋编号，网址里没有编号的就用网址；哪家＋标题。来源给旧文章改日期的时候，标题、网址也可能跟着改，两样里多半还剩一样。
+    标题只在同一家里比：两家各写各的，标题也会一模一样。"""
     key = radar.story_key(title, url)
-    return [url_id(url)] + [hashlib.sha256(f"{kind}|{x}".encode()).hexdigest()[:16] for kind, x in (("编号", number(url)), ("标题", key)) if x]
+    return [prints(url)[-1], *marks(本家标题=key and f"{radar.site_of(url)}|{key}")]
 
 
 # ---------- 数据分支里存的东西 ----------
 # items  放过的条目：id、title、url、feed（雷达里的名字）、pub（发布时间）、at（哪一轮收的）、filed（这家自己归在 AI 栏）、w（导语里的词，见 stems）
 # state  ok 上次成功的时间；fails 连着没成的几次；sites 每家网站上次什么时候问的、歇到几点；feeds 每路的 ETag；rules 规则的指纹；
-#        seen 放过的条目最早的发布时间；blocked 一家刷屏时挡下的，记 14 天；deploy 上次叫部署是什么时候、数据新到几点、网上该有哪几条
+#        seen 见过的文章头一次写的发布时间，和最近是哪天还看见它，见 update；blocked 先前跳过的（刷屏时挡下的、头一次收时没要的），记 14 天；
+#        deploy 上次叫部署是什么时候、数据新到几点、网上该有哪几条
 # book   人撤下过的，{指纹: 哪一天}，见 prints。不过期，停了、清空了也留着
 # mended 坏了、从历史里换回来的是哪几个文件，只有人下命令的时候才修，见 load
 Store = collections.namedtuple("Store", "tip on note items state book mended", defaults=({}, ()))
@@ -618,12 +643,15 @@ def at_most(seconds):
 
 
 def ask(turn, state):
-    """把该问的问一遍，返回 [Reply]。带上次的 ETag；一家一次，失败不重试；让转到别家网站去的不跟。"""
+    """把该问的问一遍，返回 [Reply]。带上次的 ETag，几天没整份读过的不带；一家一次，失败不重试；让转到别家网站去的不跟。"""
     radar.TRIES = 1
     known = state.get("feeds", {}) if state.get("rules") == rules_id() else {}
     heads = {}
     for _, url in turn:
         rec = known.get(url, {})
+        read, asked = when(rec.get("read")), when(rec.get("asked"))
+        if not read or not asked or asked - read > timedelta(days=REREAD_DAYS):
+            rec = {}
         heads[url] = {**WHO, **{k: v for k, v in (("If-None-Match", rec.get("etag")), ("If-Modified-Since", rec.get("modified"))) if v}}
     own = {url: (*src.hosts, radar.site_of(url)) for src, url in turn}
     out = []
@@ -666,23 +694,25 @@ def blame(error):
 
 
 class Round:
-    """一轮的结果，写运行页用。trouble：这一轮不算数的原因；halt：得停下来的原因。"""
+    """一轮的结果，写运行页用。flood：刷屏的几家；first：头一次收、只要了最新几条的几家；trouble：这一轮不算数的原因；halt：得停下来的原因。"""
     def __init__(self):
-        self.new, self.dropped, self.bad, self.flood, self.asked, self.good, self.trouble, self.halt = [], collections.Counter(), [], [], 0, 0, "", ""
+        self.new, self.dropped, self.bad, self.flood, self.first, self.asked, self.good, self.trouble, self.halt = [], collections.Counter(), [], [], [], 0, 0, "", ""
 
 
 def banned(store, id_, url, title=""):
-    """不许上网的：人撤下过的，或者那一家刷屏时挡下的。是就说出为什么，不是就是空的。"""
+    """不许上网的：人撤下过的，或者先前跳过的（刷屏时挡下的、头一次收时没要的）。是就说出为什么，不是就是空的。"""
     mine, blocked = (id_, *prints(url, title)), store.state.get("blocked", {})
-    return "撤下过的" if any(k in store.book for k in mine) else "刷屏时挡下的" if any(k in blocked for k in mine) else ""
+    return "撤下过的" if any(k in store.book for k in mine) else "先前跳过的" if any(k in blocked for k in mine) else ""
 
 
 def update(store, replies, now, resting=0):
     """把一轮抓到的并进去，返回 (新的 Store, Round)。只算，不碰网络、不碰 git：别的任务抢先推了，就在它的结果上重算一遍。
-    resting：在歇着、这一轮没问的有几家，算「答得上来的占几成」时也算进分母。"""
+    resting：在歇着、这一轮没问的有几家，算「答得上来的占几成」时也算进分母。
+    来源会把旧文章整批改成新日期。所以见过的文章，连太旧没收的在内，都记着头一次写的发布时间，以后一律按那个算；
+    还列在来源里的一直记着，SEEN_DAYS 天没再看见才忘。"""
     state, r = json.loads(json.dumps(store.state)), Round()
     sites, feeds = state.setdefault("sites", {}), state.setdefault("feeds", {})
-    seen, blocked = state.setdefault("seen", {}), state.setdefault("blocked", {})
+    seen, blocked = state.setdefault("seen", {}), state.setdefault("blocked", {})      # seen 的值写成「头一次的发布时间 最近看见的那天」
     items = {i["id"]: dict(i) for i in store.items}
     numbered = {number(i["url"]): k for k, i in items.items()}
     r.asked, r.good = len(replies), sum(1 for x in replies if not x.error)
@@ -697,11 +727,13 @@ def update(store, replies, now, resting=0):
         r.trouble = f"问了 {r.asked} 家，{r.good} 家答上来，另有 {resting} 家在歇着，这一轮不算数"
         return store._replace(state=state), r
 
-    fresh, marks, done = {}, {}, set()
+    fresh, told_us, met, novel, done = {}, {}, [], set(), set()
     for x in replies:
         if x.error:
             continue
-        early = False
+        read, early = when(feeds[x.url].get("read")), False
+        if not read or now - read > timedelta(days=KEEP_DAYS):
+            novel.add(x.src.feed)
         for row in x.rows or ():
             title, url, pub = row["title"], row["url"], row["pub"]
             if not (title and url):
@@ -713,12 +745,16 @@ def update(store, replies, now, resting=0):
             if id_ in done:                                 # 一份订阅源里列了两遍的，听头一遍的，不然标题会来回变
                 r.dropped["同一家重复"] += 1
                 continue
-            first = min((t for t in (when(items.get(id_, {}).get("pub")), *(when(seen.get(k)) for k in prints(url))) if t), default=None)
+            mine = traces(url, title)
+            first = min((t for t in (when(items.get(id_, {}).get("pub")), *(when(seen.get(k, "")[:20]) for k in mine)) if t), default=None)
             pub = min(pub, first) if pub and first else pub or first
             why = banned(store, id_, url, title) or why_not(x.src, title, url, pub, now, row["lead"], row["paid"], row["filed"])
             early |= why == "时间比现在晚"
+            old = why == f"超过 {WINDOW_H} 小时"
+            if first or old or not why:
+                met.append((mine, iso(pub)))
             if why:
-                if why != f"超过 {WINDOW_H} 小时":
+                if not old:
                     items.pop(id_, None)                    # 放过的标题改了，改完不合规矩：撤
                 r.dropped[why] += 1
                 continue
@@ -733,14 +769,21 @@ def update(store, replies, now, resting=0):
                 else:
                     fresh[id_] = item
         if x.page and x.page.status != 304:
-            marks[x.url] = {} if early else {"etag": x.page.etag, "modified": x.page.modified}      # 有提前写了时间的，下一轮要整份重读
+            told_us[x.url] = {"read": iso(now), **({} if early else {"etag": x.page.etag, "modified": x.page.modified})}      # 有提前写了时间的，下一轮要整份重读
 
     for feed, n in collections.Counter(i["feed"] for i in fresh.values()).items():      # 先一家一家看：谁刷屏只丢谁的，别家照收
-        if n > FLOOD:
+        if n <= FLOOD:
+            continue
+        rows = sorted((i for i in fresh.values() if i["feed"] == feed), key=lambda i: i["pub"], reverse=True)
+        if feed in novel and when(rows[0]["pub"]) - when(rows[PER_SITE - 1]["pub"]) > timedelta(hours=1):      # 头一次收，攒了三天的，多也平常；最新的十条挤在一小时里的不算，那多半是旧文章刚改了日期
+            r.first.append(f"{BY_FEED[feed].name} {n} 条")
+            rows = rows[PER_SITE:]
+            r.dropped["头一次收，没要的"] += len(rows)
+        else:
             r.flood.append(f"{BY_FEED[feed].name} {n} 条")
             r.dropped["一家刷屏"] += n
-            for k in [k for k, i in fresh.items() if i["feed"] == feed]:
-                blocked.update(dict.fromkeys((k, *prints(fresh.pop(k)["url"])), iso(now)))
+        for i in rows:
+            blocked.update(dict.fromkeys((i["id"], *prints(fresh.pop(i["id"])["url"])), iso(now)))
     last = when(state.get("ok"))
     known = last and state.get("rules") == rules_id()       # 第一次跑、改过规则、人刚点了「开」：新条目本来就多
     hours = min(WINDOW_H, max(1.0, (now - last).total_seconds() / 3600)) if known else WINDOW_H
@@ -753,16 +796,20 @@ def update(store, replies, now, resting=0):
 
     r.new = sorted(fresh.values(), key=lambda i: i["pub"], reverse=True)
     items.update(fresh)
-    for k, i in items.items():
-        seen.update(dict.fromkeys((k, *prints(i["url"])), i["pub"]))
-    for url, mark in marks.items():
-        feeds[url] = {"asked": feeds[url]["asked"], **{k: v for k, v in mark.items() if v}}
+    today, week = iso(now)[:10], iso(now - timedelta(days=REREAD_DAYS))[:10]
+    for mine, pub in met:
+        for k in mine:
+            was, on = seen.get(k, "")[:20], seen.get(k, "")[21:]
+            first = min(pub, was) if when(was) else pub
+            if first != was or on < week:                   # 看见的日子一周改一次就够，天天改，数据分支白白长大
+                seen[k] = f"{first} {today}"
+    for url, said in told_us.items():
+        feeds[url] = {"asked": feeds[url]["asked"], **{k: v for k, v in said.items() if v}}
     state.update(ok=iso(now), rules=rules_id())
-    old = now - timedelta(days=KEEP_DAYS)
-    for book in (seen, blocked):
-        for k in [k for k, v in book.items() if (when(v) or old) <= old]:
-            del book[k]
-    keep = [i for i in items.values() if (when(i["pub"]) or old) > now - timedelta(hours=WINDOW_H) - same.FAR]      # 过了窗口的再留两天，见 listed
+    ago = lambda days: iso(now - timedelta(days=days))
+    state["seen"] = {k: v for k, v in seen.items() if when(v[:20]) and (v[21:] or v[:10]) > ago(SEEN_DAYS)[:10]}
+    state["blocked"] = {k: v for k, v in blocked.items() if when(v) and v > ago(KEEP_DAYS)}
+    keep = [i for i in items.values() if i["pub"] > iso(now - timedelta(hours=WINDOW_H) - same.FAR)]      # 过了窗口的再留两天，见 listed
     return store._replace(items=sorted(keep, key=lambda i: (i["pub"], i["id"]), reverse=True), state=state), r
 
 
@@ -1007,7 +1054,7 @@ def online(tries=3):
     """网上现在的 live.json；读不到就是 None。带个时间参数绕开缓存。"""
     site = os.environ.get("LIVE_SITE", SITE)
     for n in range(tries):
-        with contextlib.suppress(OSError, ValueError):
+        with contextlib.suppress(Exception):                # 断在一半、第一行就是乱码，抛的不是 OSError；读不到就是读不到，不能把「停」「撤下」也带崩
             req = urllib.request.Request(f"{site}/api/v1/live.json?t={time.time():.0f}", headers={**radar.UA, "Cache-Control": "no-cache"})
             with urllib.request.urlopen(req, timeout=20) as f:
                 doc = json.loads(f.read(5 * 2 ** 20))
@@ -1114,9 +1161,18 @@ BACKUP = (f"备用办法：GitHub 上打开 {BRANCH} 分支的 开关.txt，把�
           f"跑完打开 {SITE}/api/v1/live.json，里面 status 是 paused 就是停住了")
 
 
+def reopened():
+    """开关是不是又被打开了：是就说出几点、谁，不是就是空的。读不到也当不是。"""
+    with contextlib.suppress(Exception):
+        store = load()
+        return (store.note or "不知道是谁") if store.on else ""
+    return ""
+
+
 def carry_out(clean, done):
     """叫一次部署，再守着网上看，直到看见这之后拼出来的那一份、而且 clean(那一份) 说对了。
-    看见了才说生效，返回 0；等满 SETTLE 秒还没有，写上备用办法、变红，返回 1。"""
+    看见了才说生效，返回 0；等满 SETTLE 秒还没有，写上备用办法、变红，返回 1。
+    要的是清空、正好有人点了「开」的：照实说，不再等，也变红。"""
     since, began, polls, asked, trouble, shown = iso(utcnow()), time.monotonic(), SETTLE // 20, False, "", None
     for n in range(polls):
         if not asked or n == polls // 2:                    # 没叫成就接着叫；等了一半还没动静，再叫一次
@@ -1127,10 +1183,17 @@ def carry_out(clean, done):
                 trouble = f"部署没叫成：{e}。"
         time.sleep(2 * gap())
         shown = online(1)
-        if shown and (shown.get("built_at_utc") or "9") >= since and clean(shown):      # 仓里那份空的没有这个时间，也是干净的
+        newer = shown and (shown.get("built_at_utc") or "9") >= since      # 仓里那份空的没有这个时间，也是干净的
+        if newer and clean(shown):
             say(f"生效了，等了 {(time.monotonic() - began) / 60:.0f} 分钟：{done}")
             return 0
-        if time.monotonic() - began > SETTLE:
+        over = time.monotonic() - began > SETTLE or n == polls - 1
+        if clean is empty and (newer or over) and (note := reopened()):
+            why = f"没停住：等着网上清空的时候，开关又被打开了（{note}）。现在是开着的。要停，再点一次「停」。"
+            say(why)
+            flag("error", why)
+            return 1
+        if over:
             break
     why = f"还没有生效。守了 {(time.monotonic() - began) / 60:.0f} 分钟，{'网上还是旧的' if shown else '网上的 live.json 读不到'}。{trouble}"
     say(why, BACKUP)
@@ -1245,6 +1308,8 @@ def run(started):
     if r.flood:
         lines.append(f"一家一次来得太多，超过 {FLOOD} 条，这家的这一批没放，{KEEP_DAYS} 天内不收；别家照常：{'、'.join(r.flood)}。")
         flag("warning", f"快讯有来源一次来得太多，这家的这一批没放：{'、'.join(r.flood)}")
+    if r.first:
+        lines.append(f"头一次收、能放的超过 {FLOOD} 条，只收最新的 {PER_SITE} 条，别的当看过了：{'、'.join(r.first)}。")
     if box["why"]:
         lines.append(f"这一次没更新成，连着第 {box['n']} 次，满 {FAILS_MAX} 次就停：{box['why']}。")
         flag("warning", f"快讯这一次没更新成（连着第 {box['n']} 次）：{box['why']}")
@@ -1281,18 +1346,32 @@ def still(store, rows):
 OURS = {radar.site_of(f"https://{h}") for s in SOURCES for h in s.hosts}
 
 
+_MD_LINK = re.compile(r"\W*\[(.*)\]\(\s*<?([^\s<>()]+)>?(?:\s+[\"'][^\"']*[\"'])?\s*\)\W*", re.S)      # [字](网址)、[字](网址 "字")
+_PHONE = re.compile(r"^(?:m|mobile?|amp)\.(?=[^/]+\.)|(?<=[?&])amp(?:=[^&#]*)?(?=[&#]|$)|/amp/?(?=[?#]|$)", re.I)      # 手机版的网址多出来的：开头的 m.，参数里的 amp，末尾的 /amp
+
+
 def aim(arg):
     """人贴进来的网址或者编号 → (它可能的几个指纹, 哪家网站)；看不懂的，指纹是空的。填的是编号，网站就是空的。
-    认 http 和 https、没写 https://、外头包着尖括号引号、末尾带句号、从地址栏抄来没转码的、大写的编号；带不带 www、末尾有没有斜杠，url_id 本来就不分。"""
+    认 http 和 https、没写 https://、外头包着尖括号引号、末尾带句号、从地址栏抄来没转码的、大写的编号、Markdown 的 [字](网址)、手机版的网址；带不带 www、末尾有没有斜杠，url_id 本来就不分。"""
+    link = _MD_LINK.fullmatch(arg)
+    if link:
+        label, arg = link.groups()
+        if "](" in label or "://" in label and aim(label) != aim(arg):      # 贴了好几个，或者写的是一个网址、连的是另一个：说不准是哪条
+            return set(), ""
     s = re.sub(r"\s+", "", arg).strip("<>()[]\"'`“”„«»‹›.,;:!?。，；：！？、")
     if re.fullmatch(r"[0-9a-f]{12}", s, re.I):
         return {s.lower()}, ""
     s = urllib.parse.quote(re.sub(r"^https?://|^//", "", s, flags=re.I), safe="%/:?#@!$&()*+,;=~-._[]")
     host = re.split(r"[/?#]", s)[0].lower()
-    urls = [u for u in (clean_url(f"{scheme}://{s}") for scheme in ("https", "http")) if u]
+    urls = [u for u in (clean_url(f"{scheme}://{x}") for x in (s, _PHONE.sub("", s)) for scheme in ("https", "http")) if u]
     if not radar.HOSTNAME.fullmatch(host) or not urls or not urllib.parse.urlsplit(urls[0]).path.strip("/"):      # 只有网站、没有哪一篇的也不算
         return set(), ""
     return {p for u in urls for p in prints(u)}, radar.site_of(f"https://{host}")
+
+
+def plain(error):
+    """出的错，说成一句人看得懂的。"""
+    return tame(error)[:300] if isinstance(error, Lost) else f"程序出错 {type(error).__name__}: {tame(error)[:200]}"
 
 
 def refused(why):
@@ -1414,7 +1493,7 @@ def splice(site_dir):
 
 def broke(error, started):
     """跑到一半出错也算没更新成：记一笔，满三次就停。连这一笔都记不上，运行页直接变红。"""
-    why, box = tame(error)[:300] if isinstance(error, Lost) else f"程序出错 {type(error).__name__}: {tame(error)[:200]}", {}
+    why, box = plain(error), {}
 
     def change(s):
         state = dict(s.state)
@@ -1451,9 +1530,9 @@ def main(argv):
     if name in ("开", "停", "退回", "撤下", "清空"):
         try:
             return command(name, arg)
-        except Lost as e:
-            say(f"「{name}」没办成：{e}", BACKUP)
-            flag("error", f"「{name}」没办成：{e}。{BACKUP}")
+        except Exception as e:                              # 不管什么错，都要把备用办法写出来
+            say(f"「{name}」没办成：{plain(e)}", BACKUP)
+            flag("error", f"「{name}」没办成：{plain(e)}。{BACKUP}")
             return 1
     if name == "拼" and arg:
         return splice(arg)

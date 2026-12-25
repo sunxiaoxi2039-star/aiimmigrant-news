@@ -3,7 +3,7 @@
 # 排的是每小时一次，GitHub 常常晚到、漏跑，实际一天多次。
 #   停：    gh workflow run live.yml -f action=停                       不再抓，网上那一块清空
 #   退回：  gh workflow run live.yml -f action=退回                     撤下最近一批，开关不动
-#   撤下：  gh workflow run live.yml -f action=撤下 -f url=原文网址     撤下一条，以后也不收
+#   撤下：  gh workflow run live.yml -f action=撤下 -f url='原文网址'   撤下一条，以后也不收。网址两边的引号要留着
 # 或者在网页上点：Actions → live → Run workflow。这三样都守到网上真的变了才算完，变绿就是成了，变红就照运行页上写的做。
 name: live
 

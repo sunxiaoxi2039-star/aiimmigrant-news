@@ -202,7 +202,7 @@ def margin(a, b):
 
 def bundle(heads):
     """[Head] → ([[同一种语言、同一件事的下标]…], [[不分语言、多半是同一件事的下标]…])。
-    从最像的一对并起；两堆之间至少 SHARE 的配对够得上，才并成一堆。"""
+    从最像的一对并起；两堆之间至少 SHARE 的配对够得上，又没有一对各点了各家公司的，才并成一堆。"""
     links = [(m, a, b) for a, b in itertools.combinations(range(len(heads)), 2) if (m := margin(heads[a], heads[b])) is not None and m >= 0]
     links = [(a, b) for _, a, b in sorted(links, key=lambda x: (-x[0], x[1], x[2]))]
     pile, own = {x: [x] for x in range(len(heads))}, list(range(len(heads)))
@@ -213,6 +213,8 @@ def bundle(heads):
             x, y = own[a], own[b]
             if x == y:
                 continue
+            if any(heads[i].firms and heads[j].firms and not heads[i].firms & heads[j].firms for i in pile[x] for j in pile[y]):
+                continue                                    # 各点了各家公司的是两件事，中间那条两家都点了，也不把它们牵成一件
             hits = sum((min(i, j), max(i, j)) in near for i in pile[x] for j in pile[y])
             if hits >= SHARE * len(pile[x]) * len(pile[y]):
                 keep, gone = min(x, y), max(x, y)

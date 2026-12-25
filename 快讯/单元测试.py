@@ -90,6 +90,8 @@ def test_parse():
     check("没写时间的：时间是空的，不拿现在顶", row["pub"] is None, row)
     paid = K.read_feed("Tech.eu", rss([("AI startup raises funds", "https://tech.eu/2026/12/24/x/", 1)]).replace("</item>", "<category><![CDATA[Sponsored]]></category></item>"))[0]
     check("这家自己标了是广告的，看得出来", paid["paid"] and not row["paid"])
+    mark = lambda x: K.read_feed("heise", rss([("KI im Büro", at(SRC), 1)]).replace("</item>", f"<category><![CDATA[{x}]]></category></item>"))[0]["paid"]
+    check("栏目名整格写着 Anzeige 才算广告：德语里它也是「报案」", [mark(x) for x in ("Anzeige", "Anzeige: Partner", "Anzeige erstatten", "Strafanzeige", "Anzeigenblätter")] == [True] * 2 + [False] * 3)
     check("付费墙记号不算标题", K.read_feed("Golem", rss([("(g+) KI im Büro: Was sich ändert", at(K.BY_FEED["Golem"]), 1)]))[0]["title"] == "KI im Büro: Was sich ändert")
     full = rss([(f"KI Meldung {i}", f"https://www.heise.de/news/{i}.html", i) for i in range(5)])
     for name, text in {"半截": full[:len(full) // 2], "正好断在两条中间": full[:full.index("</item>") + 7], "一条都没有": rss([]), "打开是网页": "<!doctype html><html><body>Bitte Cookies akzeptieren</body></html>", "空的": "", "是 JSON": '{"error": 1}'}.items():
@@ -139,7 +141,14 @@ Dax-Konzern: SAP will französischen KI-Spezialisten Pigment übernehmen
 Anthropic ends discounts for heavy users
 Google Flow: Was der KI-Agent jetzt für dich erledigen kann
 KI-Experten warnen vor Kontrollverlust
-KI-Expertin: KI ersetzt keine Ärzte"""
+KI-Expertin: KI ersetzt keine Ärzte
+Anzeige gegen KI-Firma: Polizei ermittelt wegen gefälschter Videos
+KI-Chatbot gab Jugendlichen gefährliche Tipps
+Studie: KI-Assistenten geben schlechte Tipps bei Vergiftungen
+Bank will Kundschaft mit KI-Tipps vom Berater weglocken
+Börsenaufsicht prüft KI-Handel
+Podcast-Firma ersetzt Sprecher durch KI
+Welche KI-Regeln ab Januar gelten"""
 # 标题里没有 AI 两个字，说的却是 AI 圈的大事：一条都不许漏
 BIG = """Wettbewerb: EU-Kommission prüft Nvidias Milliardenübernahme von Hugging Face
 EU prüft Nvidias Übernahme von Hugging Face
@@ -220,6 +229,27 @@ NO = """广告|Anzeige: KI-Kurse für Einsteiger
 攻略或清单，不是新闻|Vom Skill zum Plugin: KI mit Werkzeugen und Daten verbinden
 攻略或清单，不是新闻|Persönlicher KI-Agent aus Europa: everPal im Test
 攻略或清单，不是新闻|RTX Spark im Test: Nvidias erster Notebook-Chip für lokale KI
+荐股|Börse: KI-Sorgen drücken Halbleiterwerte
+荐股|Asiens Börsen geben nach, KI-Werte unter Druck
+汇总，不是一条新闻|KI-Podcast »Künstlich klug«: Was Sprachmodelle nicht können
+汇总，不是一条新闻|Aus Z+: Wie KI das Studium verändert
+汇总，不是一条新闻|(HBm+) KI im Team richtig verteilen
+汇总，不是一条新闻|Blick ins Heft: KI auf dem eigenen Rechner
+汇总，不是一条新闻|c’t 26/2026: KI auf dem eigenen Rechner
+活动或课程|heise security Tour 2027: KI als Angreifer
+活动或课程|Last Call: KI-Konferenz in Köln
+活动或课程|KI-Recht in fünf Online-Sessions
+活动或课程|Focus Day KI: Programm steht
+活动或课程|KI-Meetup in Hamburg: Wer spricht
+活动或课程|Vorträge zu KI-Sicherheit für die Frühjahrskonferenz gesucht
+活动或课程|Das bietet der KI-Kongress in Hannover
+攻略或清单，不是新闻|The practical guide to AI agents at work
+攻略或清单，不是新闻|So gelingt der Einstieg in KI-Agenten
+攻略或清单，不是新闻|Prompts für bessere KI-Bilder
+攻略或清单，不是新闻|Welche KI passt zu welchem Betrieb?
+攻略或清单，不是新闻|KI im Büro: Praktische Tipps für den Alltag
+攻略或清单，不是新闻|KI-Bilder erstellen: Fünf nützliche Tipps
+攻略或清单，不是新闻|KI-Bilder: Tipps und Tricks für Einsteiger
 软文|Musterfirma GmbH: KI-Erfolg braucht klare Regeln
 软文|Musterberatung: Regulierung fördert KI-Erfolg von Unternehmen / Studie: Zwei Drittel hängen fest
 软文|70 % weniger Aufwand: Wie ein KI-Agent Reklamationen bändigt
@@ -270,6 +300,8 @@ def test_gates():
     en = "European startups turn to AI agents for paperwork"
     check("网址里写着是广告的", [why(en, K.BY_FEED[f], u) for f, u in (("Sifted", "https://sifted.eu/articles/ai-paperwork-brnd/"), ("OMR", "https://omr.com/de/daily/ki-im-marketing-sponsored/"),
           ("TheRegister", "https://www.theregister.com/2026/12/22/partner-content-ai-paperwork/5317244"), ("Golem", "https://www.golem.de/news/anzeige-ki-2612.html"))] == ["广告"] * 4)
+    told = "Anzeige gegen KI-Firma: Polizei ermittelt wegen gefälschter Videos"
+    check("标题里真有 Anzeige 这个词的，网址里那个是照标题拼的，不算广告", [why(told, url="https://www.heise.de/news/Anzeige-gegen-KI-Firma-11123456.html"), why("KI-Firma bekommt Anzeige", K.BY_FEED["t3n"], "https://t3n.de/news/ki-firma-bekommt-anzeige-1734567/")] == ["", ""])
     check("来源自己标了广告，或者导语里写着", why(ok, paid=True) == "广告" and why(ok, lead="Anzeige: Dieser Text") == "广告" and why(ok, lead="Werbung wird teurer, sagt die Studie") == "")
     check("欧盟的活动预告、招标", why("Apply AI Summit in Brussels opens", K.BY_FEED["EU数字战略"], "https://digital-strategy.ec.europa.eu/en/events/apply-ai-summit") == "活动或课程"
           and why("Study on AI and online markets announced", K.BY_FEED["EU数字战略"], "https://digital-strategy.ec.europa.eu/en/funding/study-ai") == "这家不要的栏目")
@@ -295,6 +327,11 @@ def test_gates():
     check("大厂博客里的口号不要：全句没有一样具体的东西", [why(t, oa) for t in ("A milestone in expanding access", "Expanding access to AI for governments", "The next chapter of AI for everyone", "Building the Future of Work Together",
           "Advancing science together", "Reimagining creativity with AI")] == ["软文"] * 6)
     check("有数字、有名字、有新闻字眼的不算口号", [why(t, oa) for t in ("Special Projects (2016)", "A new office in Munich", "Disrupting a coordinated campaign", "Strengthening safety with external testing", "Our approach to alignment research")] == [""] * 5)
+    check("自己发的安全、攻防、数学、任命要放；换个花样的口号照旧不要", [why(t, oa) for t in ("Detecting and reducing scheming", "Strengthening our cyber defenses", "Preparing for biodefense at scale", "New results in mathematics", "Toward a proof of a long-standing conjecture",
+          "Appointing our first chief economist", "Better ways to work together", "New ways to create with voice")] == [""] * 6 + ["软文"] * 2)
+    deals = ("SoftBank to buy chip designer Ampere in $6.5 billion deal", "Munich startup raises $225M to expand across Europe", "Boston Dynamics names new CEO", "MongoDB kauft Firebolt", "Kölner Softwarefirma übernimmt Pariser Konkurrenten", "Nordlicht sammelt 300 Millionen Euro in neuer Finanzierungsrunde ein")
+    check("这家归在 AI 栏里的收购、上亿的融资、换 CEO：标题没写 AI 也放；没归的不放", [[why(t, tn, filed=f) for t in deals] for f in (True, False)] == [[""] * 6, ["没说 AI"] * 6], [[why(t, tn, filed=f) for t in deals] for f in (True, False)])
+    check("小钱、泛泛的生意话，归在 AI 栏里也不放", [why(t, tn, filed=True) for t in ("Startup raises $4M for smart mugs", "Customer acquisition costs keep rising for online shops", "New office chairs for the winter")] == ["没说 AI"] * 3)
     tnw = K.BY_FEED["TNW"]
     check("TNW 的投稿、管理鸡汤不要，有数字、有名字的照放", [why(t, tnw) for t in ("Why every AI strategy needs a kill switch", "AI agents are joining your workforce. Your workforce isn’t ready", "The AI race is becoming a test of strategy, not just software",
           "AI agents stole 600,000 credit cards for about $25 a target", "The AI race is becoming a test for Brussels")] == ["软文"] * 3 + [""] * 2)
@@ -312,6 +349,7 @@ def test_gates():
     aw = K.BY_FEED["AlgorithmWatch"]
     check("网址里写着语言的按网址", K.lang_of(aw, "https://algorithmwatch.org/de/x/") == "de" and K.lang_of(aw, "https://algorithmwatch.org/en/x/") == "en" and K.lang_of(SRC, at(SRC)) == "de")
     check("点到欧洲的才算欧洲；英国不算", [bool(K.EUROPE.search(t)) for t in ("EU delays AI rules", "Mistral opens an office", "German court rules on AI", "UK judge suggests better prompts", "Eureka moment for AI")] == [True] * 3 + [False] * 2)
+    check("Hugging Face 不算欧洲公司；标题自己讲到欧洲的照旧算", [bool(K.EUROPE.search(t)) for t in ("Hugging Face gehackt: Millionen Zugangsdaten offen", "EU prüft Nvidias Übernahme von Hugging Face", "Hugging Face opens a robotics lab in Paris")] == [False, True, True])
 
 
 # ---------- 同一件事 ----------
@@ -380,7 +418,16 @@ def test_same():
     old, new = ("KI hilft bei alten Akten", "de", 1, "Ein Student aus Graz hat geschredderte Stasi-Dokumente mit einem Sprachmodell rekonstruiert."), ("Student setzt Zerrissenes wieder zusammen", "de", 2, "Der Student aus Graz fütterte ein Sprachmodell mit geschredderten Stasi-Dokumenten.")
     check("标题不像，导语说的是一回事：也认得", (piles(old[:3], new[:3]), piles(old, new)) == ((2, 2), (1, 1)), (piles(old[:3], new[:3]), piles(old, new)))
 
-    margin, dot = K.same.margin, namedtuple("dot", "n lang")
+    three = ("OpenAI launches a live voice assistant for phone calls", "Google takes on OpenAI’s live voice assistant for phone calls with a cheaper live voice assistant of its own", "Google launches a cheaper live voice assistant for phone calls")
+    check("两家公司的两件事，中间一条两家都点了：不牵成一件", piles(*((t, "en") for t in three)) == (2, 2), piles(*((t, "en") for t in three)))
+    daily = load(REPO / "引擎/去重器.py", "去重器")
+    chain = lambda *ts: [c["members"] for c in daily.cluster([dict(title=t, url=f"https://s{n}.example/a", src=f"s{n}", tier="T2", pub_utc=NOW - H(n)) for n, t in enumerate(ts)])]
+    got = chain("腾讯发布新的人工智能大模型，面向企业客户", "腾讯和百度发布新的人工智能大模型，面向企业客户", "百度发布新的人工智能大模型，面向企业客户")
+    check("每天备稿用的那个去重器也一样", sorted(map(len, got)) == [1, 2], got)
+    got = chain("Gericht verbietet Meta KI-Brillen in den Niederlanden", "Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden", "Datenschutz: Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden wegen heimlicher Aufnahmen")
+    check("同一件事，头尾两条不够像、中间一条都像：照旧串成一条", got == [[0, 1, 2]], got)
+
+    margin, dot = K.same.margin, namedtuple("dot", "n lang firms", defaults=((),))
     within = {(a, b) for g in (range(4), range(4, 8)) for a in g for b in g if a < b}
 
     def bunch(across):                                      # 两堆各四条，堆里两两都像；两堆之间只有 across 这几对像
@@ -405,7 +452,8 @@ def feed_round(rows, now=NOW, store=None, bad=()):
 
 def test_dedupe():
     section("认出同一篇：网址里的编号")
-    same_ = {"t3n.de|1763999": ("https://t3n.de/news/ki-skandal-1763999/", "https://t3n.de/news/ganz-anders-1763999/", "https://www.t3n.de/news/x-1763999"), "heise.de|11123456": ("https://www.heise.de/news/KI-greift-an-11123456.html", "https://www.heise.de/-11123456"),
+    same_ = {"t3n.de|1763999": ("https://t3n.de/news/ki-skandal-1763999/", "https://t3n.de/news/ganz-anders-1763999/", "https://www.t3n.de/news/x-1763999"), "heise.de|11123456": ("https://www.heise.de/news/KI-greift-an-11123456.html", "https://www.heise.de/-11123456", "https://www.heise.de/news/KI-schafft-250000-Jobs-11123456.html"),
+             "heise.de|11123000": ("https://www.heise.de/news/KI-greift-an-11123000.html", "https://www.heise.de/-11123000"), "derstandard.at|3000000301000": ("https://www.derstandard.at/story/3000000301000/gericht-verbietet",),
              "golem.de|200001": ("https://www.golem.de/news/openai-neu-2612-200001.html",), "derstandard.at|3000000300001": ("https://www.derstandard.at/story/3000000300001/gericht-verbietet",),
              "zeit.de|0a1b2c3d-1111-2222-3333-444455556666": ("https://www.zeit.de/x/0a1b2c3d-1111-2222-3333-444455556666",)}
     check("t3n、heise、Golem、DER STANDARD、带 UUID 的：标题改了，编号还是那个", all(K.number(u) == want for want, urls in same_.items() for u in urls), {u: K.number(u) for urls in same_.values() for u in urls})
@@ -472,10 +520,36 @@ def test_dedupe():
     gone, _ = feed_round({"heise": [("Anzeige: KI hört zu", h + "old.html", 61)]}, NOW + H(1), old)
     check("改完不合规矩了：撤掉", not gone.items)
     book = {str(d): K.iso(NOW - timedelta(days=d)) for d in (13, 15, 400)}
-    st, _ = feed_round({"heise": []}, NOW, old._replace(state={**old.state, "seen": book, "blocked": book}, book=book))
-    check("见过的、刷屏时挡下的只记 14 天；人撤下的一直记着", set(st.state["blocked"]) == {"13"} == set(st.state["seen"]) & set(book) and st.book == book, (st.state["blocked"], st.book))
+    met = {str(d): f"{K.iso(NOW - timedelta(days=400))} {K.iso(NOW - timedelta(days=d))[:10]}" for d in (29, 31)}
+    st, _ = feed_round({"heise": []}, NOW, old._replace(state={**old.state, "seen": met, "blocked": book}, book=book))
+    check("先前跳过的只记 14 天；见过的，三十天没再看见才忘；人撤下的一直记着", set(st.state["blocked"]) == {"13"} and set(st.state["seen"]) & set(met) == {"29"} and st.book == book, (st.state["blocked"], st.state["seen"], st.book))
     st = old._replace(items=[{**old.items[0], "title": "Webinar: KI hört zu in der Praxis"}])
     check("规则收紧以后，存着的旧条目也再过一遍", not K.listed(st, NOW))
+
+
+def test_redated():
+    section("来源把旧文章整批改成新日期：不许当新闻")
+    h, s = "https://www.heise.de/news/", "https://sifted.eu/articles/"
+    rows = [(f"KI: {word(i)} trifft {word(40000 + i * 7)}", f"{word(i)}-{word(900 + i)}".lower(), 12500001 + i, i + 1 if i < 3 else 90 + i * 9) for i in range(25)]      # 三条新的，22 条是四天到两周前的
+    for name, feed, was, now_ in (
+            ("只改了日期", "heise", lambda t, slug, n: (t, f"{h}{slug}-{n}.html"), lambda t, slug, n: (t, f"{h}{slug}-{n}.html")),
+            ("同时改了标题", "heise", lambda t, slug, n: (t, f"{h}{slug}-{n}.html"), lambda t, slug, n: (t.replace("trifft", "verlässt"), f"{h}{slug}-{n}.html")),
+            ("同时改了标题，网址跟着变，编号没变", "heise", lambda t, slug, n: (t, f"{h}{slug}-{n}.html"), lambda t, slug, n: (t.replace("trifft", "verlässt"), f"{h}neu-{slug[:5]}-{n}.html")),
+            ("同时换了网址，网址里没有编号", "Sifted", lambda t, slug, n: (t, s + slug), lambda t, slug, n: (t, f"{s}{slug}-updated"))):
+        st, first = feed_round({feed: [(*was(t, slug, n), age) for t, slug, n, age in rows]})
+        check(f"{name}（头一次只收三条新的）", len(first.new) == 3 and first.dropped["超过 72 小时"] == 22, first.dropped)
+        for hours, stay in ((1, 3), (24 * 15, 0)):           # 过一小时；十五天里一次都没再看见，又冒出来
+            st2, r = feed_round({feed: [(*now_(t, slug, n), 0.1 + i / 100) for i, (t, slug, n, _) in enumerate(rows)]}, NOW + H(hours), st)
+            out = K.listed(st2, NOW + H(hours))
+            check(f"{name}，{'一小时以后' if hours == 1 else '十五天以后'}：一条都不当新的，还挂着的照头一次的时间算", not r.new and len(out) == stay and {e["published_utc"] for e in out} <= {i["pub"] for i in first.new}, (len(r.new), len(out), r.dropped))
+    st, r = feed_round({"heise": [(f"KI: {word(i)} trifft {word(40000 + i)}", f"{h}{word(i).lower()}-{12600001 + i}.html", 1 + i * 2.5) for i in range(K.FLOOD + 3)]})
+    names = lambda st: [i["title"] for i in st.items]
+    top = [f"KI: {word(i)} trifft {word(40000 + i)}" for i in range(K.PER_SITE)]
+    check("头一次收某一家，能放的 28 条：收最新的 10 条，不算刷屏", names(st) == top and r.first == ["heise online 28 条"] and not r.flood and r.dropped["头一次收，没要的"] == 18, (names(st), r.first, r.flood, r.dropped))
+    again, r = feed_round({"heise": [(f"KI: {word(i)} trifft {word(40000 + i)}", f"{h}{word(i).lower()}-{12600001 + i}.html", 1 + i * 2.5) for i in range(K.FLOOD + 3)] + [("KI-Pflege in Jena startet", h + "KI-Pflege-12999991.html", 0.1)]}, NOW + H(1), st)
+    check("没要的当看过了，下一轮不会回来；真有新的照收", names(again) == ["KI-Pflege in Jena startet", *top] and r.dropped["先前跳过的"] == 18, (names(again), r.dropped))
+    st, r = feed_round({"heise": [(f"KI: {word(i)} trifft {word(40000 + i)}", f"{h}{word(i).lower()}-{12600001 + i}.html", 0.1 + i / 50) for i in range(K.FLOOD + 3)]})
+    check("头一次收，28 条却挤在半小时里：多半是旧文章刚改了日期，照刷屏丢", not st.items and r.flood == ["heise online 28 条"] and not r.first, (names(st), r.first, r.flood))
 
 
 # ---------- 对外的样子 ----------
@@ -510,6 +584,9 @@ def test_output():
     check("报错、要求撤下找谁：接口里、小块上都指向关于页那一节里自己语言的那一段，三段都真的在", re.findall(r"/about\.html(#live[-\w]*)", K.LICENSE) == ["#live", "#live-de", "#live-en"]
           and '"about.html#live" + (k === "zh" ? "" : "-" + k)' in said[3] and part.index('lang="de" id="live-de"') < part.index('lang="en" id="live-en"')
           and "上网之前没有人过目" in zh and "Vor der Veröffentlichung prüft das niemand" in de and "Nobody reviews them" in en and "人工复核正在进行中" not in said[6])
+    check("关于页说了它有时会停，三种语言都说了", "这一块有时会停" in zh and "Zeitweise ist die Sammlung ausgeschaltet" in de and "is switched off at times" in en)
+    made = (REPO / "generator/build.py").read_text(encoding="utf-8").split('<section id="live">')[1].split("</section>")[0]
+    check("关于页这一节和生成它的模板一个字不差：不然下次生成就改回去了", re.sub(r"\{\{ISSUES_URL\}\}", "https://github.com/sunxiaoxi2039-star/aiimmigrant-news/issues", made) == part)
     buf = io.StringIO()
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(buf):
         os.environ["GITHUB_STEP_SUMMARY"] = os.path.join(tmp, "页")
@@ -550,6 +627,10 @@ def test_front():
     page = (REPO / "index.html").read_text(encoding="utf-8")
     check("底稿和脚本排在 <main> 最前头，不写 async：头条排版之前就画好了", '<main id="main">\n<script src="assets/live-data.js"></script>\n<script src="assets/live.js"></script>\n<section class="front' in page)
     check("手机上三条；标题自己认左右方向", "PHONE = 3," in js and 'dir: "auto"' in js)
+    text = dict(re.findall(r"^    (de|en|zh): (\{.*\}),?$", js, re.M))
+    check("标题是原文：中文、英文用半句小字说一声，德文不用", "标题保留原文" in text["zh"] and "not translated" in text["en"] and not re.search("übersetz|Original", text["de"]), text)
+    check("原文链接开新标签页，三种语言都让读屏念得到；写法和首页别的外链一样", js.count('"_blank"') == 1 == js.count('target: "_blank", rel: "noopener", "aria-describedby": "live-tab"') and 'id: "live-tab", hidden: ""' in js
+          and all(re.search(r'\btab: "[^"]{6,}"', t) for t in text.values()) and 'a.target = "_blank"; a.rel = "noopener"' in (REPO / "assets/app.js").read_text(encoding="utf-8"), text)
     if not shutil.which("node"):
         print("  （这台机器上没有 node，跳过）")
         return
@@ -563,6 +644,14 @@ def test_front():
     check("读者多半看不懂的法语、西班牙语：同一类里排在德语、英语后面", got == ["de", "fr", "de2", "en", "es"], got)
     pair = [dict(id="de1", h=5, event="x"), dict(id="fr1", h=1, event="x", lang="fr", about=True)]
     check("英文页、中文页上，同一件事只有德语和法语的：放德语那条", (front(pair, "en"), front(pair, "zh")) == (["de1"], ["de1"]), (front(pair, "en"), front(pair, "zh")))
+    near = [*(dict(id=f"de{n}", h=n, about=True) for n in (1, 2, 3, 4)), dict(id="en9", h=9, lang="en", about=True)]
+    far = [dict(id="en0", h=0.5, lang="en"), dict(id="de0", h=0.2)]
+    check("英文页：都讲欧洲的，英语的先上；不讲欧洲的英语照旧排在后面", front(near + far, "en") == ["en9", "de1", "de2", "de3", "de4", "en0", "de0"], front(near + far, "en"))
+    check("德文页：不分语言，讲欧洲的在前、新的在前", front(near + far) == ["de1", "de2", "de3", "de4", "en9", "de0", "en0"], front(near + far))
+    check("中文页：手机上那三条全是德语，第三条换成讲欧洲的英语", front(near + far, "zh") == ["de1", "de2", "en9", "de3", "de4", "de0", "en0"], front(near + far, "zh"))
+    check("中文页：讲欧洲的只有德语，就照旧，不拿不讲欧洲的来凑", front(near[:4] + far, "zh") == ["de1", "de2", "de3", "de4", "de0", "en0"], front(near[:4] + far, "zh"))
+    flip = [*(dict(id=f"en{n}", h=n, lang="en", about=True) for n in (1, 2, 3)), dict(id="fr4", h=4, lang="fr", about=True), dict(id="de5", h=5, about=True)]
+    check("中文页：三条全是英语的，换一条德语进来；读者多半看不懂的法语不算", (front(flip, "zh"), front(flip[:4], "zh")) == (["en1", "en2", "de5", "en3", "fr4"], ["en1", "en2", "en3", "fr4"]), (front(flip, "zh"), front(flip[:4], "zh")))
     got = front([*(dict(id=f"a{n}", h=n + 1, name="a") for n in range(4)), *(dict(id=f"s{n}", h=n + 9) for n in range(9))])
     check("一家最多两条，一共最多八条", len(got) == 8 and got[:2] == ["a0", "a1"] and not {"a2", "a3"} & set(got), got)
 
@@ -647,6 +736,17 @@ def test_polite(site):
         began, r = time.monotonic(), go(1)
     check("到点掐断，只丢这一家，别家照常", spun and time.monotonic() - began < 20 and [b for b in r.bad if b.startswith("heise online")] == ["heise online（读了 0.5 秒还没读完）"] and r.good >= 30 and len(st.items) >= 30, (r.bad, r.good, time.monotonic() - began))
     check("掐完闹钟关了，不会过一会儿又响", signal.getitimer(signal.ITIMER_REAL)[0] == 0 and signal.getsignal(signal.SIGALRM) == signal.SIG_DFL)
+
+    section("来源一直说没变（304）：隔一周也整份读一遍，见过的不会忘")
+    rows = [(f"KI: {word(i)} trifft {word(40000 + i)}", f"https://www.heise.de/news/{word(i).lower()}-{12700001 + i}.html", i + 1 if i < 3 else 90 + i * 9) for i in range(25)]
+    st, site.pages[heise], whole = K.EMPTY._replace(on=True), T.tagged(rss([(t, u, a + (NOW - clock) / H(1)) for t, u, a in rows])), 0
+    for n in range(33):
+        r = go(24)
+        whole += sum(u == heise and "If-None-Match" not in h for _, u, h in site.hits)
+    check("一天问一次，三十三天里整份读了四次，别的都是 304", whole == 4 and not [b for b in r.bad if b.startswith("heise")], (whole, r.bad))
+    site.pages[heise] = rss([(t, u, 0.1 + i / 100 + (NOW - clock) / H(1) - 24) for i, (t, u, _) in enumerate(rows)])
+    r = go(24)
+    check("之后整批改成今天的日期：一条都不收", not [i for i in st.items if i["feed"] == "heise"] and r.dropped["超过 72 小时"] >= 25 and not r.flood, (r.dropped, r.flood))
 
     section("抓残了不算数")
     site.reset()
@@ -921,7 +1021,7 @@ def test_withdrawn(site):
         check("后来又有一家用一模一样的标题：也不收", "撤下过的" in w.log and same_ not in w.titles(), w.log[:300])
 
         section("撤下：贴进来的东西五花八门")
-        for n, paste in enumerate(("http://www.sifted.eu/articles/{}", "sifted.eu/articles/{}/", "<https://sifted.eu/articles/{}>.", " https://sifted.eu/articles/{}?utm_source=x#top ", "„https://sifted.eu/articles/{}“", "ID")):
+        for n, paste in enumerate(("http://www.sifted.eu/articles/{}", "sifted.eu/articles/{}/", "<https://sifted.eu/articles/{}>.", " https://sifted.eu/articles/{}?utm_source=x#top ", "„https://sifted.eu/articles/{}“", "ID", "[Helsing baut Drohnen](https://sifted.eu/articles/{})", "https://m.sifted.eu/articles/{}?amp=1")):
             slug = f"helsing-{word(n).lower()}"
             w.feed("Sifted", (f"Helsing hires {word(n)} to build AI drones in {word(900 + n * 31)}", f"https://sifted.eu/articles/{slug}", 0.1)), w.later().go()
             there = [e for e in w.shown()["items"] if word(n) in e["title"]]
@@ -929,7 +1029,11 @@ def test_withdrawn(site):
             check(f"认得：{paste.format('…')}", code == 0 and not [e for e in w.shown()["items"] if word(n) in e["title"]], (code, w.log[-300:]))
         check("从地址栏抄来、没转码的也认得", K.aim("https://www.heise.de/news/Künstliche-Intelligenz-für-alle-11123456.html")[0] & set(K.prints("https://www.heise.de/news/K%C3%BCnstliche-Intelligenz-f%C3%BCr-alle-11123456.html")) != set())
         tip = w.tip()
-        check("看不懂的：说清楚什么都没动，变红", [w.go("撤下", x) for x in ("die Meldung von gestern", "heise.de", "https://", "12345")] == [2] * 4 and "什么都没动" in w.page and "::error::什么都没动" in w.log and w.asked == 0 and w.tip() == tip, w.log)
+        aim = lambda x: K.aim(x)[0] & set(K.prints("https://www.heise.de/news/KI-greift-an-11123456.html")) != set()
+        check("手机版、AMP、Markdown 的各种写法都认得", all(map(aim, ("https://m.heise.de/news/KI-greift-an-11123456.html", "https://www.heise.de/news/KI-greift-an-11123456.html?amp=1", "https://www.heise.de/news/KI-greift-an-11123456.html?wt_mc=x&amp", "https://mobil.heise.de/news/KI-greift-an-11123456.html/amp",
+              "[KI greift an](https://www.heise.de/news/KI-greift-an-11123456.html)", '- [KI \\[neu\\] greift an](<https://www.heise.de/news/KI-greift-an-11123456.html> "heise").', "[https://www.heise.de/news/KI-greift-an-11123456.html](https://www.heise.de/news/KI-greift-an-11123456.html)"))))
+        two = ("[a](https://sifted.eu/articles/eins) [b](https://sifted.eu/articles/zwei)", "[https://sifted.eu/articles/eins](https://sifted.eu/articles/zwei)")
+        check("看不懂的、贴了两条的、写的和连的不是一条的：说清楚什么都没动，变红", [w.go("撤下", x) for x in ("die Meldung von gestern", "heise.de", "https://", "12345", *two)] == [2] * 6 and "什么都没动" in w.page and "::error::什么都没动" in w.log and w.asked == 0 and w.tip() == tip, w.log)
 
         section("清空：旧标题不留在数据分支的历史里")
         gone, st, tip = "KI-Agenten bei Zalando: Das steckt dahinter", w.store(), w.tip()
@@ -1032,6 +1136,28 @@ def test_brakes(site):
         w.stuck = False
         code = w.later(0.1).go()
         check("下来了就变绿", code == 0 and w.asked == 1 and one["id"] not in {e["id"] for e in w.shown()["items"]} and "撤下过的 1 条还挂在网上，清掉了" in w.page, w.log[:400])
+
+        body, ours = (w.up / "api/v1/live.json").read_bytes(), site.default
+
+        def cut(door):                                      # 说好这么长，传一半就挂了
+            door.send_response(200), door.send_header("Content-Length", str(len(body))), door.end_headers()
+            door.wfile.write(body[:len(body) // 2])
+            door.close_connection = True
+
+        def junk(door):                                     # 第一行就是乱码
+            door.wfile.write(b"\x00\x01\r\n\r\n")
+            door.close_connection = True
+        red = []
+        for page in (cut, junk):
+            site.default = lambda url: page if url.startswith("https://news.example/") else None
+            one, had = w.store().items[0], len(w.store().items)
+            red.append((w.go("撤下", one["url"]), len(w.store().items) < had, "备用办法" in w.page and "读不到" in w.page and "Traceback" not in w.log))
+        site.default = ours
+        check("网站的应答断在一半、是乱码：「撤下」不崩，数据里先撤掉，变红，写上备用办法", red == [(1, True, True)] * 2, (red, w.log[-300:]))
+        check("恢复了就清得掉", w.later(0.1).go() == 0 and len(w.shown()["items"]) == len(K.listed(w.store(), w.clock.now)), w.log[:300])
+        with swapped(save=lambda *a, **k: 1 / 0):
+            code = w.go("停")
+        check("随便出什么错，都写上备用办法，不是一堆看不懂的报错", code == 1 and "「停」没办成：程序出错 ZeroDivisionError" in w.page and "备用办法" in w.page and "Traceback" not in w.log, w.page[:300])
 
         git(w.root, "push", "-q", "origin", ":refs/heads/live-data")      # 有人手动删了数据分支
         check("分支没了，网上还挂着：看得见，清掉", w.shown()["items"] and w.go() == 0 and w.asked == 1 and not w.shown()["items"] and "清掉了" in w.page, w.log[:300])
@@ -1152,7 +1278,7 @@ def test_watch(site):
         check("一家一次来 26 条：只丢这一家的，别家三条照收，不停，黄条", code == 0 and w.store().on and len(had) == base + 3 and "heise online 26 条" in w.page and "::warning::快讯有来源一次来得太多" in w.log and "新 3 条" in w.page, w.log[:400])
         renamed = [(t.replace("trifft", "besucht"), u.replace("Meldung-", "Neu-"), h) for t, u, h in many(0, 5)]
         w.feed("heise", *renamed, ("KI-Pflege in Jena startet", "https://www.heise.de/news/KI-Pflege-12999991.html", 0.1)), w.later().go()
-        check("挡下的那一批以后也不收，改了标题也认得；这一家别的新消息照收", len(w.store().items) == base + 4 and "刷屏时挡下的 5" in w.page and "KI-Pflege in Jena startet" in w.titles(), w.log[:400])
+        check("挡下的那一批以后也不收，改了标题也认得；这一家别的新消息照收", len(w.store().items) == base + 4 and "先前跳过的 5" in w.page and "KI-Pflege in Jena startet" in w.titles(), w.log[:400])
         w.feed("heise", *many(3, K.FLOOD)), w.later().go()
         check("一家来 25 条：不算刷屏", len(w.store().items) == base + 29 and w.store().on, (len(w.store().items), w.log[:300]))
 
@@ -1167,6 +1293,18 @@ def test_watch(site):
         check("隔了半天才跑：允许多一点", code == 0 and w.store().on and len([i for i in w.store().items if i["at"] == K.iso(w.clock.now)]) == 74, w.log[:300])
         w.later(4), w.publish(2)
         check("最忙的时候隔四小时来 74 条（30 + 12 × 4 = 78）：不停", w.go() == 0 and w.store().on, w.log[:300])
+
+    section("头一次收某一家：攒了三天的，只要最新十条；旧文章改了日期也上不了首页")
+    with world(site) as w:
+        many = [(f"KI: {word(7000 + i)} trifft {word(33000 + i * 7)}", f"https://www.heise.de/news/Meldung-{word(i).lower()}-{12800001 + i}.html", 1 + i * 2.3) for i in range(60)]
+        w.feed("heise", *many), w.go("开")
+        code = w.go()
+        mine = lambda: [i["title"] for i in w.store().items if i["feed"] == "heise"]
+        check("能放的 31 条，收最新的 10 条；运行页写明白，不算刷屏", code == 0 and mine() == [t for t, _, _ in many[:10]] and "只收最新的 10 条，别的当看过了：heise online 31 条" in w.page and "来得太多" not in w.page, w.page[:500])
+        w.feed("heise", ("KI-Pflege in Jena startet", "https://www.heise.de/news/KI-Pflege-12999991.html", 0.05), *((t, u, 0.1 + i / 100) for i, (t, u, _) in enumerate(many))), w.later().go()
+        page = (w.up / "assets/live-data.js").read_text(encoding="utf-8")
+        check("下一轮，60 条连同没收的旧文章全改成刚才发的：只有真新的那条上首页，别的一条都不来", mine() == ["KI-Pflege in Jena startet", *(t for t, _, _ in many[:10])] and "KI-Pflege in Jena" in page and not [t for t, _, _ in many[10:] if t in page] and "heise online 1。" in w.page, (mine(), w.page[:400]))
+        check("原来那 10 条照头一次的时间算，不变成刚才发的", [e["published_utc"] for e in w.shown()["items"] if e["title"] == many[0][0]] == [K.iso(NOW - H(1))], w.log[:300])
 
     section("改了标题、不合规矩了的，网上也跟着变")
     with world(site) as w:
@@ -1232,6 +1370,20 @@ def test_races(site):
         code = w.go()
         K.ask = ask
         check("抓到一半有人点了停：这一轮不放，网上是空的", code == 0 and not w.store().on and len(w.store().items) == had and not w.shown()["items"] and "跑到一半开关被关了" in w.log, w.log[:300])
+
+        w.go("开"), w.later().go()
+        online, n = K.online, []
+
+        def reopen(tries=3):                                # 点了「停」，等网上清空的时候，又有人点了「开」
+            if not n:
+                n.append(K.command("开", who="jemand"))
+            return online(tries)
+        w.stuck = True
+        with swapped(online=reopen):
+            code = w.go("停")
+        w.stuck = False
+        check("正等着网上清空，有人点了「开」：照实说没停住、谁开的，变红", code == 1 and n == [0] and w.store().on and "没停住" in w.page and "jemand 开" in w.page and "::error::没停住" in w.log and "生效了" not in w.page, w.page[:300])
+        check("再点一次「停」就停住了", w.go("停") == 0 and not w.store().on and not w.shown()["items"])
 
         def back_now(turn, state):                          # 抓到一半，人点了「退回」
             K.command("退回")
@@ -1368,6 +1520,8 @@ def test_workflow():
     yml, deploy = ((REPO / ".github/workflows" / f).read_text(encoding="utf-8") for f in ("live.yml", "pages-deploy.yml"))
     names = ["跑一次", "开", "停", "退回", "撤下", "清空"]
     check("定时跑，避开整点", re.search(r"cron: '(\d+) \* \* \* \*'", yml) and "'0 *" not in yml)
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    check("说明里「撤下」的网址两边都有引号：网址里有 & 的，不加引号命令就断在那儿", re.findall(r"-f url=(.)", readme + yml) == ["'"] * 2 and "撤下 '网址'" in (HERE / "快讯.py").read_text(encoding="utf-8"))
     check("能点的几样，程序都认得", re.search(r"options: \[(.*?)\]", yml).group(1).split(", ") == names)
     check("人下的命令都不排在定时那条后面", json.loads(re.search(r"fromJSON\('(\[.*?\])'\), inputs\.action", yml).group(1)) == names[1:])
     check("只在 main 上跑，只要写仓和叫部署两样权限", "if: github.ref == 'refs/heads/main'" in yml and re.search(r"permissions:\n  contents: write.*\n  actions: write.*\n\n", yml))
@@ -1386,7 +1540,7 @@ def main():
         return 0
     site = T.Site()
     T.use_fake(site.port)
-    test_sources(), test_parse(), test_gates(), test_same(), test_dedupe(), test_output(), test_front(), test_polite(site), test_flow(site), test_withdrawn(site), test_brakes(site), test_broken_data(site), test_watch(site), test_races(site), test_real_commands(site), test_repo(), test_workflow()
+    test_sources(), test_parse(), test_gates(), test_same(), test_dedupe(), test_redated(), test_output(), test_front(), test_polite(site), test_flow(site), test_withdrawn(site), test_brakes(site), test_broken_data(site), test_watch(site), test_races(site), test_real_commands(site), test_repo(), test_workflow()
     print(f"\n{'全过' if not T.bad else f'{len(T.bad)} 条没过：' + '；'.join(T.bad)}")
     return 1 if T.bad else 0
 
