@@ -33,6 +33,7 @@ GOOD_SHARE = 0.5            # 答得上来的不到这个比例，这一轮不�
 PER_SITE = 10               # 72 小时里，一家最多占几条
 PARSE_LIMIT = 10            # 一家的订阅源最多读几秒（真的最多 0.04 秒）
 FLOOD = 25                  # 一家一次新来的多过这么多条，就是它自己不对劲：只丢这一家的（真数据里，一家 72 小时最多 19 条）
+JAM = 8                     # 一家新来的里，这么多条的发布时间挤在十分钟里，这一堆不收：多半是旧文章刚换了日期（真数据里一家十分钟最多 6 条；例外只有 OpenAI 威胁报告的子页，9 条）
 FLOOD_ALL = (30, 12)        # 别家加起来多过 30 + 12 × 距上次成功的小时数：整个停下（最忙的两天，隔 4 小时最多新 38 条，隔 12 小时 60 条；来源齐了估计再多七成）
 FAILS_MAX = 3               # 连着几次没更新成就停下来
 QUIET_H = 12                # 开着，却这么多小时没更新过：部署的时候提醒一句
@@ -288,7 +289,7 @@ _DEAL = re.compile(rf"\bacquir(?:es?|ed|ing)\b|(?<!customer )(?<!user )(?<!data 
                    r"|\b(?:names|appoints|hires|taps)\b.*\b(?:CEO|chief executive)\b|\b(?:new|interim|neue[rn]?) (?:CEO|chief executive)\b|\b(?:CEO|chief executive)\b.*\b(?:steps? down|resigns?|is out|ousted|departs?|quits|tritt)\b", re.I)
 # 标题没写 AI、说的却是 AI 圈大事的名字。只写在这里，不动两个仓共用的那张词表
 NAMES = re.compile(
-    r"\bHugging[ -]?Face\b|\bKimi\b(?! (?:Räikkönen|Raikkonen|Antonelli))|\bNscale\b|\bNebius\b|\bCerebras\b|\bNeura Robotics\b|\bManus\b|\bCharacter\.ai\b|\bModelltraining|\bTrainingsdaten\b|\btraining data\b|\bAscend[ -]?\d|\bHuaweis?\b.*\bAscend\b"
+    r"\bHugging[ -]?Face\b|\bNano Banana\b|\bNvidias?\b(?=.*\bVera[ -]Rubin\b)|\bVera[ -]Rubin\b(?=.*\bNvidias?\b)|\bKimi\b(?! (?:Räikkönen|Raikkonen|Antonelli))|\bNscale\b|\bNebius\b|\bCerebras\b|\bNeura Robotics\b|\bManus\b|\bCharacter\.ai\b|\bModelltraining|\bTrainingsdaten\b|\btraining data\b|\bAscend[ -]?\d|\bHuaweis?\b.*\bAscend\b"
     r"|\b(?:Altman|Amodei|Arthur Mensch|Andrulis|Hassabis|Sutskever|Murati|LeCun|Suleyman|Yoshua Bengio|Geoffrey Hinton)s?\b|\bStargate\b(?!.*(?:\bSerie|\bseries\b|\bFilm|\bSG-?1\b|\bAtlantis\b))"
     r"|\bDigital(?:er|en|e)?[ -]Omnibus\b|\bHochrisiko|\bGiga(?:factor(?:y|ies)|fabrik(?:en)?)\b(?=.*\bEU\b)|\bEU\b(?=.*\bGiga(?:factor(?:y|ies)|fabrik(?:en)?)\b)"
     r"|\bMuses?\b(?=.*\bMetas?\b)|\bMetas?\b(?=.*\bMuses?\b)|(?-i:\bLe Chat\b|\bLovable\b)"
@@ -300,7 +301,8 @@ _CHIPS = re.compile(r"\bNvidias?\b|\bJensen Huang|\bASMLs?\b|\bMeta-(?:Smart-?)?
 _BIG = re.compile(r"\bEU\b|Europ|Kommission|Commission|Kartell|Übernahme|übernehmen|übernimmt|\bkauf(?:t|en)\b|acqui(?:re|si)|takeover|antitrust|export|Verbot|verbiet|untersag|\bban(?:s|ned)?\b|\bChina|chinesisch|\bChinese\b|\bChine\b"
                   r"|Kongress|Congress|Senat|Anklage|angeklagt|indict|Schmuggel|smuggl|Nachfolge|succession|successor|Rücktritt|tritt\b.*\b(?:ab|zurück)\b|steps? down|vor dem (?:Aus|Ende)|\bals (?:CEO|Chef)|Abschied|Rückkehr|Umsatz|Quartal|Rekord|Prognose|revenue|earnings|Milliarde|\bbillion|\$[\d.]+ ?(?:B|bn)\b|\bmilliard|\bNiederl|\bNederland"
                   r"|Skandal|scandal|Affäre|\baffair|Spionage|espionage|Sanktion|sanction|ermittel|Ermittlung|investigat|Staatsanwalt|prosecutor|Minister|Armee|\bArmy\b|Trump|US-Regierung|White House", re.I)
-_CARS = re.compile(r"Robo-?taxi|\bWaymo\b|fahrerlose[nrs]? (?:Tax|Auto|Fahrzeug)|\bautonome[nrsm]? (?:Fahr|Testfahr|System|Tax|Auto)|driverless (?:cars?|taxis?)|self-driving", re.I)
+_CARS = re.compile(r"Robo-?taxi|\bWaymo\b|fahrerlose[nrs]? (?:Tax|Auto|Fahrzeug)|\bautonome[nrsm]? (?:Fahr|Testfahr|System|Tax|Auto)|driverless (?:cars?|taxis?)|self-driving"
+                   r"|(?:fahrerlose|selbstfahrende|\bautonome)[nrsm]? (?:Shuttle|(?:Klein|Mini|Linien|Elektro|Stadt|E-)?bus(?:se[ns]?)?\b)|(?:driverless|autonomous) (?:shuttle|(?:mini)?bus(?:es)?\b)", re.I)      # 小巴
 _HALLS = re.compile(r"(?:Rechenzentr|Datenzentr|data ?cent(?:er|re)|centres? de données).*(?:Milliard|billion|Gigawatt|\bGW\b)|(?:Milliard|billion|Gigawatt|\bGW\b).*(?:Rechenzentr|Datenzentr|data ?cent(?:er|re)|centres? de données)", re.I)
 _SHOP = re.compile(r"Grafikkarte|GeForce|\bRTX\b|Treiber|\bdrivers?\b|\bGam(?:ing|er|e)|\bSpiele?\b|\bim Test\b|\bNotebook|\bLaptop|Aktien?\b|Aktienkurs|\bstocks?\b|\bshares?\b|\bKurs(?:e|sturz|sprung|ziel)?\b", re.I)      # 显卡、游戏、股价
 
@@ -333,7 +335,7 @@ RULES = [(why, re.compile(rule, re.I)) for why, rule in (
      r"|\bgambling\b|\bgamblers?\b|\bbett(?:ing|or)|sportsbook|bookmaker|\bslot machines?\b|paris sportifs|jeux? d['’]argent|loterie|apuesta|\bbingo\b|\broulette\b"
      r"|prediction markets?|Polymarket|Kalshi"),
     ("优惠",
-     r"Gutschein|\bRabatt|Coupon|Cashback|Schnäppchen|(?:Spar|Tief|Tiefst|Best|Aktions|Kampf)preis|Preissturz|Sonderangebot|Kaufberatung|Preisvergleich|Geschenk(?:idee|tipp)"
+     r"Gutschein|\bRabatt|Coupon|Cashback|Schnäppchen|(?:Spar|Tief|Tiefst|Best|Aktions)preis|Kampfpreis\b|Preissturz|Sonderangebot|Kaufberatung|Preisvergleich|Geschenk(?:idee|tipp)"
      r"|Black[- ]?(?:Friday|Week)|Cyber[- ]?(?:Monday|Week)|Prime[- ]?Da(?:y|ys)|\bim Angebot\b|Bestenliste|Testsieger|\breduziert\b|\bstatt \d[\d.,]*\s?(?:€|Euro)"
      r"|\d\s?(?:%|Prozent|percent|pour cent|por ciento|€|Euro)\s*(?:Rabatt|günstiger|billiger|reduziert|sparen|off\b|discount|de réduction|de descuento)"
      r"|(?:bis zu|up to|jusqu['’]à|hasta)\s*\d+\s?(?:%|Prozent|percent)\s*(?:sparen|off\b|Rabatt|de réduction|de descuento)"
@@ -381,6 +383,7 @@ PARTS = [(why, re.compile(rf"^(?:{rule})$", re.I)) for why, rule in (       # �
     ("攻略或测评", r"ratgeber|tests?|tipps?|how-?to|reviews?|anleitung(?:en)?"),
     ("活动或课程", r"academy|(?:[\w-]+-)?akademie|webinare?|events?|veranstaltungen|tickets?"),
     ("汇总，不是一条新闻", r"podcasts?|newsletters?|horoskope?|quiz|raetsel"),
+    ("评论，不是新闻", r"meinung|idees|opinion(?:es)?|kolumnen?|columns?|columnists?"),      # heise、Handelsblatt、Le Monde、EL PAÍS 的评论栏，The Register、The Verge 的专栏
 )]
 # 德语里称呼读者「你」的，多半是攻略；说某个产品「现在能干什么了」的除外
 _DU = re.compile(r"\b(?:du|dich|dir|dein(?:e[mnrs]?)?|euch|eu(?:er|re[mnrs]?))\b", re.I)
@@ -772,17 +775,22 @@ def update(store, replies, now, resting=0):
             told_us[x.url] = {"read": iso(now), **({} if early else {"etag": x.page.etag, "modified": x.page.modified})}      # 有提前写了时间的，下一轮要整份重读
 
     for feed, n in collections.Counter(i["feed"] for i in fresh.values()).items():      # 先一家一家看：谁刷屏只丢谁的，别家照收
-        if n <= FLOOD:
-            continue
-        rows = sorted((i for i in fresh.values() if i["feed"] == feed), key=lambda i: i["pub"], reverse=True)
-        if feed in novel and when(rows[0]["pub"]) - when(rows[PER_SITE - 1]["pub"]) > timedelta(hours=1):      # 头一次收，攒了三天的，多也平常；最新的十条挤在一小时里的不算，那多半是旧文章刚改了日期
-            r.first.append(f"{BY_FEED[feed].name} {n} 条")
-            rows = rows[PER_SITE:]
-            r.dropped["头一次收，没要的"] += len(rows)
-        else:
-            r.flood.append(f"{BY_FEED[feed].name} {n} 条")
-            r.dropped["一家刷屏"] += n
-        for i in rows:
+        name, rows = BY_FEED[feed].name, sorted((i for i in fresh.values() if i["feed"] == feed), key=lambda i: i["pub"], reverse=True)
+        span = lambda k, m: when(rows[k]["pub"]) - when(rows[k + m - 1]["pub"])      # 从第 k 条起的 m 条，头尾差多久
+        first = n > FLOOD and feed in novel and span(0, PER_SITE) > timedelta(hours=1)      # 头一次收，攒了三天的，多也平常；最新的十条挤在一小时里的不算，那多半是旧文章刚改了日期
+        if n > FLOOD and not first:
+            bad, rest = rows, []
+        else:                                               # 条数没到刷屏的，挤在同一刻的那一堆也不要，别的照收
+            jam = {k + j for k in range(n - JAM + 1) if span(k, JAM) <= timedelta(minutes=10) for j in range(JAM)}
+            bad, rest = [i for k, i in enumerate(rows) if k in jam], [i for k, i in enumerate(rows) if k not in jam]
+        late = rest[PER_SITE:] if first else []
+        if bad:
+            r.flood.append(f"{name} {n} 条" if bad is rows else f"{name} {len(bad)} 条挤在同一刻")
+            r.dropped["一家刷屏"] += len(bad)
+        if first:
+            r.first.append(f"{name} {n} 条")
+            r.dropped.update(["头一次收，没要的"] * len(late))
+        for i in bad + late:
             blocked.update(dict.fromkeys((i["id"], *prints(fresh.pop(i["id"])["url"])), iso(now)))
     last = when(state.get("ok"))
     known = last and state.get("rules") == rules_id()       # 第一次跑、改过规则、人刚点了「开」：新条目本来就多
@@ -1157,8 +1165,8 @@ def halted(store, why, now):
 
 
 RESUME = "弄清原因以后再开：Actions → live → Run workflow → 选「开」，或者 gh workflow run live.yml -f action=开"
-BACKUP = (f"备用办法：GitHub 上打开 {BRANCH} 分支的 开关.txt，把第一行改成「停」，存下；再点 Actions → pages-deploy → Run workflow。"
-          f"跑完打开 {SITE}/api/v1/live.json，里面 status 是 paused 就是停住了")
+DEPLOY = "点 Actions → pages-deploy → Run workflow"
+BACKUP = f"等不及就用备用办法，整块先停掉：打开 {BRANCH} 分支的 开关.txt，把第一行改成「停」，存下，再{DEPLOY}。"
 
 
 def reopened():
@@ -1171,7 +1179,7 @@ def reopened():
 
 def carry_out(clean, done):
     """叫一次部署，再守着网上看，直到看见这之后拼出来的那一份、而且 clean(那一份) 说对了。
-    看见了才说生效，返回 0；等满 SETTLE 秒还没有，写上备用办法、变红，返回 1。
+    看见了才说生效，返回 0；等满 SETTLE 秒还没有，写明白只差部署、点哪里，变红，返回 1。
     要的是清空、正好有人点了「开」的：照实说，不再等，也变红。"""
     since, began, polls, asked, trouble, shown = iso(utcnow()), time.monotonic(), SETTLE // 20, False, "", None
     for n in range(polls):
@@ -1195,9 +1203,10 @@ def carry_out(clean, done):
             return 1
         if over:
             break
-    why = f"还没有生效。守了 {(time.monotonic() - began) / 60:.0f} 分钟，{'网上还是旧的' if shown else '网上的 live.json 读不到'}。{trouble}"
-    say(why, BACKUP)
-    flag("error", f"{why}{BACKUP}")
+    why = ("还没有生效，只差部署：数据已经改好，网上还是旧的。" if shown else "不知道生效了没有：数据已经改好，网上这会儿读不到。") + f"{DEPLOY}，变绿就好；变红，就是网站的部署坏了，先修它。"
+    more = f"守了 {(time.monotonic() - began) / 60:.0f} 分钟。{trouble}"
+    say(why, more)
+    flag("error", why + more)
     return 1
 
 
@@ -1306,7 +1315,7 @@ def run(started):
     if r.dropped:
         lines.append("没放的：" + "、".join(f"{k} {v}" for k, v in r.dropped.most_common()) + "。")
     if r.flood:
-        lines.append(f"一家一次来得太多，超过 {FLOOD} 条，这家的这一批没放，{KEEP_DAYS} 天内不收；别家照常：{'、'.join(r.flood)}。")
+        lines.append(f"一家一次来得太多（超过 {FLOOD} 条，或者 {JAM} 条以上挤在十分钟里），这一批没放，{KEEP_DAYS} 天内不收；别的照常：{'、'.join(r.flood)}。")
         flag("warning", f"快讯有来源一次来得太多，这家的这一批没放：{'、'.join(r.flood)}")
     if r.first:
         lines.append(f"头一次收、能放的超过 {FLOOD} 条，只收最新的 {PER_SITE} 条，别的当看过了：{'、'.join(r.first)}。")
@@ -1387,7 +1396,8 @@ def command(name, arg="", who=""):
     hit, site = aim(arg) if name == "撤下" else (set(), "")
     if name == "撤下" and not hit:
         return refused("看不出是哪个网址。把原文的网址整个复制过来，或者填 live.json 里那条的 id，再选「撤下」。")
-    hung = (online() or {"items": []})["items"] if name == "撤下" else []
+    web = online() if name == "撤下" else None
+    hung = web["items"] if web else []
     stray = [{k: str(e.get(k) or "") for k in ("id", "url", "title")} for e in hung if str(e.get("id")) in hit or hit & set(prints(str(e.get("url") or "")))]
     box = {}
 
@@ -1450,8 +1460,9 @@ def command(name, arg="", who=""):
             + ("网上那一块先空着，下一轮重新收。" if store.on else ""))
         return carry_out(lambda doc: True, "网上已经是清空以后拼的那一份。")
     if not box["gone"] and not stray:
-        why = "没有可退的。" if name == "退回" else "没找到这一条：数据里没有，网上也没有，没东西可撤。" \
-            + ("网址先记进撤下的名单了，以后也不会收。" if box["noted"] else "这个网站不是快讯的来源。" if site else "") + "看看是不是抄错了。"
+        why = "没有可退的。" if name == "退回" \
+            else ("没找到这一条：数据里没有，网上也没有，没东西可撤。" if web else "不知道网上还有没有这一条：数据里没有，网站这会儿读不到。过几分钟再点一次「撤下」。") \
+            + ("网址先记进撤下的名单了，以后也不会收。" if box["noted"] else "这个网站不是快讯的来源。" if site else "") + ("看看是不是抄错了。" if web or not box["noted"] else "")
         say(why)
         flag("error", why)
         return 1
@@ -1530,9 +1541,15 @@ def main(argv):
     if name in ("开", "停", "退回", "撤下", "清空"):
         try:
             return command(name, arg)
-        except Exception as e:                              # 不管什么错，都要把备用办法写出来
-            say(f"「{name}」没办成：{plain(e)}", BACKUP)
-            flag("error", f"「{name}」没办成：{plain(e)}。{BACKUP}")
+        except Exception as e:                              # 不管什么错，都先说现在什么样，再说点哪里，原因放最后
+            lines = [f"「{name}」没办成{'，网上没变' if isinstance(e, Lost) else ''}。过几分钟再点一次「{name}」。"]
+            if name != "开":                                # 没开成的，不用教怎么停
+                lines.append(BACKUP)
+            if name in ("撤下", "退回"):                     # 备用办法停的是整块；没撤成的还没记下来，一开就回来
+                lines[-1] += f"以后要再开，先补点一次「{name}」，再点「开」，不然{'这一条' if name == '撤下' else '这一批'}会回来。"
+            lines.append(f"原因：{plain(e)}")
+            say(*lines)
+            flag("error", "".join(lines))
             return 1
     if name == "拼" and arg:
         return splice(arg)
