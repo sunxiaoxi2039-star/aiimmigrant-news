@@ -10,13 +10,14 @@
 #   python3 快讯/快讯.py 开 | 停 | 退回 | 撤下 网址      在 GitHub 网页上点也一样：Actions → live → Run workflow
 #   python3 快讯/快讯.py 看                              列出现在该在网上的条目，什么都不写
 # 出错宁可少放，不许放错。改完跑一遍：python3 快讯/单元测试.py
-import collections, contextlib, email.utils, hashlib, html, itertools, json, math, os, random, re, subprocess, sys, time
+import collections, contextlib, email.utils, hashlib, html, json, os, random, re, subprocess, sys, time
 import unicodedata, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(REPO, "雷达"), os.path.join(REPO, "引擎")]
+sys.path[:0] = [os.path.join(REPO, d) for d in ("雷达", "引擎", "快讯")]
 import 抢跑雷达 as radar
+import 同一件事 as same
 from 共用 import brand_violation, url_id, versions_of
 from 发布链 import CI_BOT_EMAIL, CI_BOT_NAME, SITE_DOMAIN
 
@@ -39,20 +40,20 @@ TITLE = (12, 220)           # 标题太短、太长都不放
 
 # ---------- 快的那一批来源 ----------
 # 网址在雷达的清单里（RSS_FEEDS），这里只点名，再补上对外要写的：真名、国家、语言、文章该在哪个域名上。
-#   europa  算不算「欧洲」：欧洲各国的媒体、欧盟机构算；面向全球的英文媒体和大厂不算，除非标题点到欧洲（见 EUROPE）
+#   europa  算不算「欧洲」：欧洲各国的媒体、欧盟机构算；面向全球的英文媒体和大厂不算，除非标题讲的就是欧洲（见 EUROPE）
 #   kind    报＝什么都报，标题里要明说 AI；专＝专讲 AI 的栏目，放宽一点；企＝公司新闻室；官＝大厂自己的 AI 博客，不看标题有没有写 AI
-#   skip    这家的网址里带这些字样的不要：活动预告、招标、客户案例
+#   skip    这家的网址里带这些字样的不要：活动预告、招标、客户案例、理财和管理栏目、写给程序员的博客
 #   guests  这家的博客常登客户故事（某某公司用了我们的东西，省了一半时间），要另外挑出来
 # 没进来的：Google News 检索桥（给的不是原文网址）、没有发布时间的首页、版本发布流、个人博客、整天发形象稿的新闻室。
 Source = collections.namedtuple("Source", "feed name country lang hosts europa kind skip guests", defaults=("报", None, False))
 SOURCES = [
     # —— 德国 ——
-    Source("heise", "heise online", "DE", "de", ("heise.de",), True),
+    Source("heise", "heise online", "DE", "de", ("heise.de",), True, skip=r"^/blog/"),
     Source("t3n", "t3n", "DE", "de", ("t3n.de",), True),
     Source("Golem", "Golem.de", "DE", "de", ("golem.de",), True),
     Source("netzpolitik", "netzpolitik.org", "DE", "de", ("netzpolitik.org",), True),
-    Source("Handelsblatt-Schlagzeilen", "Handelsblatt", "DE", "de", ("handelsblatt.com",), True),
-    Source("Handelsblatt-Unternehmen", "Handelsblatt", "DE", "de", ("handelsblatt.com",), True),
+    Source("Handelsblatt-Schlagzeilen", "Handelsblatt", "DE", "de", ("handelsblatt.com",), True, skip=r"^/unternehmen/management/"),
+    Source("Handelsblatt-Unternehmen", "Handelsblatt", "DE", "de", ("handelsblatt.com",), True, skip=r"^/unternehmen/management/"),
     Source("tagesschau", "tagesschau", "DE", "de", ("tagesschau.de",), True),
     Source("tagesschau-Wirtschaft", "tagesschau", "DE", "de", ("tagesschau.de",), True),
     Source("Spiegel-Netzwelt", "DER SPIEGEL", "DE", "de", ("spiegel.de",), True),
@@ -61,13 +62,13 @@ SOURCES = [
     Source("ZEIT-Wirtschaft", "DIE ZEIT", "DE", "de", ("zeit.de",), True),
     Source("SZ-Digital", "Süddeutsche Zeitung", "DE", "de", ("sueddeutsche.de", "sz.de"), True),
     Source("SZ-Wirtschaft", "Süddeutsche Zeitung", "DE", "de", ("sueddeutsche.de", "sz.de"), True),
-    Source("FAZ财经", "F.A.Z.", "DE", "de", ("faz.net",), True),
-    Source("FAZ-Wirtschaft", "F.A.Z.", "DE", "de", ("faz.net",), True),
+    Source("FAZ财经", "F.A.Z.", "DE", "de", ("faz.net",), True, skip=r"^/aktuell/finanzen/"),
+    Source("FAZ-Wirtschaft", "F.A.Z.", "DE", "de", ("faz.net",), True, skip=r"^/aktuell/finanzen/"),
     Source("WiWo-Technologie", "WirtschaftsWoche", "DE", "de", ("wiwo.de",), True),
     Source("WiWo-Unternehmen", "WirtschaftsWoche", "DE", "de", ("wiwo.de",), True),
     Source("ManagerMagazin-Unternehmen", "manager magazin", "DE", "de", ("manager-magazin.de",), True),
     Source("Horizont", "HORIZONT", "DE", "de", ("horizont.net",), True),
-    Source("onlinemarketing.de", "OnlineMarketing.de", "DE", "de", ("onlinemarketing.de",), True),
+    Source("onlinemarketing.de", "OnlineMarketing.de", "DE", "de", ("onlinemarketing.de",), True, skip=r"^/cases/"),
     Source("OMR", "OMR", "DE", "de", ("omr.com",), True),
     Source("AlgorithmWatch", "AlgorithmWatch", "DE", "en", ("algorithmwatch.org",), True),
     # —— 奥地利、瑞士、法国、西班牙，欧盟机构，专讲欧洲创投的媒体 ——
@@ -77,7 +78,7 @@ SOURCES = [
     Source("NZZ-Wirtschaft", "NZZ", "CH", "de", ("nzz.ch",), True),
     Source("LeMonde-Pixels", "Le Monde", "FR", "fr", ("lemonde.fr",), True),
     Source("ElPais-Tecnologia", "EL PAÍS", "ES", "es", ("elpais.com",), True),
-    Source("EU数字战略", "European Commission", "EU", "en", ("europa.eu",), True, "报", r"/(?:events|funding|calls?|jobs)/"),
+    Source("EU数字战略", "European Commission", "EU", "en", ("europa.eu",), True, skip=r"/(?:events|funding|calls?|jobs)/"),
     Source("Tech.eu", "Tech.eu", "EU", "en", ("tech.eu",), True),
     Source("Sifted", "Sifted", "GB", "en", ("sifted.eu",), True),
     # —— 大厂官方 ——
@@ -247,19 +248,50 @@ def clean_url(u):
 # 这家自己把它归在 AI 栏里的，除了芯片，别的就算。agent 只在 AI 栏里认：大报里的 agent 多半是间谍、经纪人。
 WEAK = re.compile(r"\b(?:Chips?|GPUs?|Bots?)\b|Chipmaker|Halbleiter|Rechenzentr|Datenzentr|data ?cent(?:er|re)|centros? de datos"
                   r"|Supercomputer|Robot(?:er|ics?|axis?)?|Nvidia", re.I)
-_IN_AI = re.compile(r"\b(?:agents?|Agenten|agentes|bots?|GPUs?|models?|Modelle?|Nvidia)\b|Robot|Rechenzentr|data ?cent(?:er|re)|centros? de datos|Supercomputer", re.I)
+_IN_AI = re.compile(r"\b(?:agents?|Agenten|agentes|bots?|GPUs?|models?|Modelle?|Nvidia|Muses?)\b|Robot|Rechenzentr|data ?cent(?:er|re)|centros? de datos|Supercomputer", re.I)
+# 带着 AI 两个字，说的却不是 AI：头衔（KI-Expertin: Social Media ist …）、套话（for the AI age）、软件名。判之前先抹掉
+_SAYS = re.compile(r"^(?:KI|AI)-(?:Expert(?:e|in|en)|Unternehmer(?:in)?)\b[^:]{0,30}:|\b(?:for|in) the (?:AI|agentic) (?:age|era)\b|\bim (?:KI-Zeitalter|Zeitalter (?:der|von) (?:KI|Künstliche[rn]? Intelligenz))\b"
+                   r"|\bà l['’]ère de l['’]IA\b|\ben la era de la IA\b|\bServiceNow AI Platform\b|\b(?:[\w]+-)*(?:AI|KI|Copilot|Siri)-(?:Button|Knopf|Taste)\b", re.I)
+# 标题没写 AI、说的却是 AI 圈大事的名字。只写在这里，不动两个仓共用的那张词表
+NAMES = re.compile(
+    r"\bHugging[ -]?Face\b|\bKimi\b(?! (?:Räikkönen|Raikkonen|Antonelli))|\bNscale\b|\bNebius\b|\bCerebras\b|\bNeura Robotics\b|\bManus\b|\bCharacter\.ai\b|\bModelltraining|\bTrainingsdaten\b|\btraining data\b|\bAscend[ -]?\d|\bHuaweis?\b.*\bAscend\b"
+    r"|\b(?:Altman|Amodei|Arthur Mensch|Andrulis|Hassabis|Sutskever|Murati|LeCun|Suleyman|Yoshua Bengio|Geoffrey Hinton)s?\b|\bStargate\b(?!.*(?:\bSerie|\bseries\b|\bFilm|\bSG-?1\b|\bAtlantis\b))"
+    r"|\bDigital(?:er|en|e)?[ -]Omnibus\b|\bHochrisiko|\bGiga(?:factor(?:y|ies)|fabrik(?:en)?)\b(?=.*\bEU\b)|\bEU\b(?=.*\bGiga(?:factor(?:y|ies)|fabrik(?:en)?)\b)"
+    r"|\bMuses?\b(?=.*\bMetas?\b)|\bMetas?\b(?=.*\bMuses?\b)|(?-i:\bLe Chat\b|\bLovable\b)"
+    r"|\bMuse\b(?=.*(?:\bNutzer|\busers?\b|\bApps?\b|Chat))|\b(?:knowledge|coding|shopping|browser|voice|rogue|personal)[- ]agent(?:s|en)?\b|\bagents? hacked\b|\b(?:Agenten|agent)[- ](?:Framework|Schwarm|Schwärme|Flotte|fleet|swarm)|\bworld models?\b|\bWeltmodelle?\b|\bvibe[- ]?cod|\bopen[- ]weights?\b|\b(?:embedding|foundation|frontier|multimodal) models?\b|\bsuper intelligence\b"
+    r"|\b(?:Qwen|Llama|Gemma|Grok|GLM|Ernie|DeepSeek)-?[\dV]|Killer-?[Rr]obot|autonome[nr]? Waffen|autonomous weapons|(?-i:\b[A-Z][a-z]+AI\b)", re.I)
+# 这几样单说不算，还要搭上别的：芯片公司、芯片出口、AI 眼镜要有大事的字眼（英伟达在欧洲做什么也算）；自动驾驶出租车、几十亿的机房要在欧洲
+_CHIPS = re.compile(r"\bNvidias?\b|\bJensen Huang|\bASMLs?\b|\bMeta-(?:Smart-?)?Brillen?\b|Lithogra(?:f|ph)ie|(?:Chip|Halbleiter)-?(?:export|embargo|kontroll)|\bpuces\b|\bchip-?(?:exports?|sales|curbs?|verbod|export)\b"
+                    r"|\bUS-Export(?:kontroll|beschränk|regeln|verbot)|\bUS export (?:controls?|curbs?)", re.I)
+_BIG = re.compile(r"\bEU\b|Europ|Kommission|Commission|Kartell|Übernahme|übernehmen|übernimmt|\bkauf(?:t|en)\b|acqui(?:re|si)|takeover|antitrust|export|Verbot|verbiet|untersag|\bban(?:s|ned)?\b|\bChina|chinesisch|\bChinese\b|\bChine\b"
+                  r"|Kongress|Congress|Senat|Anklage|angeklagt|indict|Schmuggel|smuggl|Nachfolge|succession|successor|Rücktritt|tritt\b.*\b(?:ab|zurück)\b|steps? down|vor dem (?:Aus|Ende)|\bals (?:CEO|Chef)|Abschied|Rückkehr|Umsatz|Quartal|Rekord|Prognose|revenue|earnings|Milliarde|\bbillion|\$[\d.]+ ?(?:B|bn)\b|\bmilliard|\bNiederl|\bNederland"
+                  r"|Skandal|scandal|Affäre|\baffair|Spionage|espionage|Sanktion|sanction|ermittel|Ermittlung|investigat|Staatsanwalt|prosecutor|Minister|Armee|\bArmy\b|Trump|US-Regierung|White House", re.I)
+_CARS = re.compile(r"Robo-?taxi|\bWaymo\b|fahrerlose[nrs]? (?:Tax|Auto|Fahrzeug)|\bautonome[nrsm]? (?:Fahr|Testfahr|System|Tax|Auto)|driverless (?:cars?|taxis?)|self-driving", re.I)
+_HALLS = re.compile(r"(?:Rechenzentr|Datenzentr|data ?cent(?:er|re)|centres? de données).*(?:Milliard|billion|Gigawatt|\bGW\b)|(?:Milliard|billion|Gigawatt|\bGW\b).*(?:Rechenzentr|Datenzentr|data ?cent(?:er|re)|centres? de données)", re.I)
+_SHOP = re.compile(r"Grafikkarte|GeForce|\bRTX\b|Treiber|\bdrivers?\b|\bGam(?:ing|er|e)|\bSpiele?\b|\bim Test\b|\bNotebook|\bLaptop|Aktien?\b|Aktienkurs|\bstocks?\b|\bshares?\b|\bKurs(?:e|sturz|sprung|ziel)?\b", re.I)      # 显卡、游戏、股价
+
+
+def named(title):
+    """标题没写 AI，说的却是 AI 圈的大事。"""
+    near = EUROPE.search(title)
+    more = _CHIPS.search(title) and (_BIG.search(title) or near and "Nvidia" in title) or near and (_CARS.search(title) or _HALLS.search(title))
+    return bool(NAMES.search(title) or more and not _SHOP.search(title))
+
 
 MARK = r"(?:Anzeige|Werbung|Sponsored|Gesponsert|Sponsor(?:ed)? (?:Post|Content|Feature)|Advertorial|Promotion|Paid (?:Post|Content)|Partner(?:inhalt|beitrag|[- ]?content)" \
        r"|Publir[ée]dactionnel|Contenu (?:sponsoris[ée]|partenaire)|Contenido patrocinado|Publicit[ée]|Patrocinado|Publireporta(?:g|j)e)"
 AD = re.compile(rf"^\W*{MARK}\s*[:|\]\)–—-]|[\[\(](?:{MARK}|Ad)[\]\)]", re.I)
+_N = r"(?:\d{1,2}|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)"
 RULES = [(why, re.compile(rule, re.I)) for why, rule in (
     ("活动或课程",
      r"\b(?:heise|iX|c['’]t|golem|t3n)[- ]?(?:Angebot|Workshop|Webinar|Academy|Akademie|Shop|Kiosk|Sonderheft)|Karrierewelt|\bWebinar|\bWorkshops?\b"
-     r"|Online-?(?:Konferenz|Kurs|Schulung|Seminar)|Videokurs|Masterclass|Lehrgang|Weiterbildung|\bSchulung|Frühbucher|Early[- ]Bird|Call for (?:Papers|Proposals|Speakers|Tenders)"
+     r"|Online-?(?:Konferenz|Kurs|Schulung|Seminar)|Videokurs|Masterclass|Lehrgang|Weiterbildung(?:en)?\b|\bSchulung|Frühbucher|Early[- ]Bird|Call for (?:Papers|Proposals|Speakers|Tenders)"
+     r"|^iX\b.*\b(?:Guide|Special)\b|\bbetterCode\(\)|^S2N\b|\bstorage2day\b|\bdata2day\b|\benterJS\b|\bheise devSec\b|\bsecIT\b|\bMastering AI\b|\bMinds Mastering Machines\b|\bhosts?\b.{0,40}\b(?:summit|conference|hackathon)\b"
+     r"|\bVortr(?:ag|äge)\b.{0,60}\beinreichen\b|\bDas Programm (?:der|des|für) .{0,60}\b(?:steht|ist online|ist da)\b|^Join (?:us|our|the|Google|OpenAI|Microsoft)\b|\bAcademy\b"
      r"|\bTickets?\b|White ?paper|jetzt anmelden|register now|save the date|in eigener Sache|named (?:a|as a) leader|Magic Quadrant|die richtige Wahl (?:ist|sind)\b"
-     r"|TechCrunch (?:Disrupt|Founder|All Stage|Sessions)|StrictlyVC|^Roundtables?:|\bAwards? 20\d\d|exklusive [\w-]+-Insights|YouTube Festival|^404 Media x\b"),
+     r"|TechCrunch (?:Disrupt|Founder|All Stage|Sessions)|StrictlyVC|^Roundtables?:|\bAwards? 20\d\d|\b(?:Breakthrough|Excellence|Innovation|Stevie) Awards?\b|\bGewinner\b.{0,40}\bAwards?\b|\bon-?chain\b|\bRealFi\b|\bWeb3\b|exklusive [\w-]+-Insights|YouTube Festival|^404 Media x\b"),
     ("招聘",
-     r"\((?:\s*[mwdfxh]\s*[/|,]\s*){1,3}[mwdfxh]\s*\)|\b(?:m/w/d|w/m/d|f/m/d|f/m/x|h/f)\b|Stellen(?:angebot|anzeige|ausschreibung)|Job(?:angebot|börse|messe)"
+     r"\((?:\s*[mwdfxh]\s*[/|,]\s*){1,3}[mwdfxh]\s*\)|\b(?:m/w/d|w/m/d|f/m/d|f/m/x|h/f)\b|Stellen(?:(?:angebote?|anzeigen?|ausschreibung(?:en)?)\s*[:|]|markt)|Job(?:angebot|börse|messe)"
      r"|Trainee|Praktikum|we['’]?re hiring|\b(?:is|are|now) hiring\b|job openings?|offres? d['’]emploi|\brecrutement\b|ofertas? de empleo|join our team"),
     ("博彩",
      r"\bCasinos?\b|Spielbank|Spielhalle|Glücksspiel|Sportwette|\bWett(?:anbieter|quote|tipp|bonus|büro)|Buchmacher|\bLotto|Eurojackpot|Lotterie|\bJackpot|\bPoker|Spielautomat"
@@ -271,29 +303,38 @@ RULES = [(why, re.compile(rule, re.I)) for why, rule in (
      r"|\d\s?(?:%|Prozent|percent|pour cent|por ciento|€|Euro)\s*(?:Rabatt|günstiger|billiger|reduziert|sparen|off\b|discount|de réduction|de descuento)"
      r"|(?:bis zu|up to|jusqu['’]à|hasta)\s*\d+\s?(?:%|Prozent|percent)\s*(?:sparen|off\b|Rabatt|de réduction|de descuento)"
      r"|\b(?:best|top|today['’]s|early|holiday|weekend|amazon|tech|laptop)\s+(?:[\w-]+\s+){0,3}deals\b|\bdeals? of the (?:day|week)\b|\bon sale\b|\bgift (?:guides?|ideas?)\b"
-     r"|\bpromo codes?\b|\bdiscount|\blifetime (?:access|subscription|licen[cs]e|deal)\b|\bbons? plans?\b|code promo|en promo(?:tion)?\b|\bsoldes\b|\bofertas?\b|\brebajas\b|\bchollos?\b"
+     r"|\bpromo codes?\b|\bdiscount (?:codes?|on|for|deal)\b|\b(?:big|huge|steep|massive|at an?) discounts?\b|\blifetime (?:access|subscription|licen[cs]e|deal)\b|\bbons? plans?\b|code promo|en promo(?:tion)?\b|\bsoldes\b|\bofertas?\b|\brebajas\b|\bchollos?\b"
      r"|\bDie (?:\d+ )?besten\b.*\b(?:Laptops?|Notebooks?|Kopfhörer|Smartphones?|Tablets?|Monitore|Drucker|Saugroboter|Geschenke)\b"),
     ("荐股",
-     r"\bAktien?\s*[:–-]|Aktien (?:dieser|dieses)|Aktien(?:tipp|markt|kauf|anlage|check|analyse)|Musterdepot|\bDepot\b|Zukunftsdepot|Anlage(?:strategie|tipp|idee)|(?:Wie|So|Was|Warum) Anleger"
-     r"|Kursziel|Dividende|\bDAX\b|\bETFs?\b|Dow Jones|\bNasdaq\b|Marktbericht|Börsen-?Ticker|Wall Street|(?:Bitcoin|Krypto)[- ]?Kurs|price target|stocks? to (?:buy|watch)|cours de bourse|cotización"),
+     r"\bAktien?\s*[:–-]|^Aktien\b|Aktien (?:dieser|dieses)|Kursgewinner|S&P 500|Geldanlage|Aktien(?:tipp|markt|kauf|anlage|check|analyse)|Musterdepot|\bDepot\b|Zukunftsdepot|Anlage(?:strategie|tipp|idee)|(?:Wie|So|Was|Warum) Anleger"
+     r"|Kursziel|Dividende|\bDAX\b(?!-(?:Konzern|Unternehmen|Chef|Vorst|Riese))|\bETFs?\b|Dow Jones|\bNasdaq\b|\b(?:Nikkei|Kospi|Topix|Hang Seng|MDAX|SDAX|TecDAX|Euro ?Stoxx)\b|Marktbericht|Börsen-?Ticker|^Wall Street|\b(?:an|von) der Wall Street|(?:Bitcoin|Krypto)[- ]?Kurs|price target|stocks? to (?:buy|watch)|cours de bourse|cotización"),
+    ("攻略或清单，不是新闻",
+     r"\b(?:so|wie|was|worauf|warum|wann|welche[ns]?) (?:\w+ ){0,2}(?-i:Sie|Ihnen)\b|\b(?:so|wie|was|worauf) (?:\w+ ){0,2}man\b|\bwissen (?:muss|müssen|sollten?)\b|\b(?:wirklich|jetzt|dagegen|und was) hilft\b"
+     r"|Schritt für Schritt|\bAnleitung|\bLeitfaden|\bCheckliste|\bTipps\b|\b(?:einfach|kurz) erklärt\b|\bzum Selb(?:st|er)\w+|\bTeil \d+\b|\bEaster Eggs?\b|\d+-Punkte-|\bPraxistest\b|\bim Test$|(?-i:\b[A-Z][\w-]* [A-Z\d][\w+-]*(?: [\w+-]+){0,3}) im Test:|\bausprobiert\b|(?:^|[:–-] )Ich (?:habe|hatte|teste|nutze|lasse|ließ)\b|\bwie .{3,60} hilft$|\bFührungsstärke\b|\bsinnvoll oder\b|\blohnt sich\b|\bzum Muss wird\b|\bSo \w+ eine? [\w-]+ (?:sein|ihr)e?n?\b|(?:^|: )Vom [^:]{2,45} zu[mr]? "
+     rf"|(?:^|[:–—-] )(?:Die |Diese |Das sind (?:die )?)?{_N} (?:[\w-]+ ){{0,2}}(?:Dinge|Gründe|Tools|Trends|Lehren|Prognosen|Thesen|Fragen|Schritte|Regeln|Fehler|Ideen|Wege|Strategien|Prompts|Beispiele|Fakten|Mythen|Learnings|Erkenntnisse|Alternativen|Cases)\b"
+     rf"|\b(?:die|diese) {_N} (?:wichtig|best|hilfreich|nützlich|spannend|häufig|beliebt|interessant|cool)sten\b|\bdiese (?:{_N} )?(?:Technologien|Trends|Tools|Apps|Gadgets|Prompts|Stellschrauben)\b"
+     r"|\b(?:Prognosen|Vorhersagen|Trends)\b.{0,40}\bfür 20\d\d"
+     r"|(?:^|[:–—-] )How to\b|^(?:The )?(?:\d+ )?best\b|\b\d+ ways to\b|^\d{1,2} (?:[\w-]+ ){0,4}(?:ways|things|tips|reasons|startups|tools|prompts|lessons|takeaways|trends|charts|questions|books|predictions)\b|\bto watch\b|\bstartups? mapped\b"
+     r"|\bneed to know\b|\bquestions,? answered\b|\bgame[- ]changer\b|^I (?:spent|tried|tested|asked|let|used|bought|wore|built|gave|created|made)\b|^I['’]m\b|^All the\b.{0,40}\bthat (?:can|will|work)\b|\b\d+ (?:[\w-]+ ){0,2}(?:leaders|experts|founders|CEOs|executives|startups|companies) (?:on|we|you|to)\b|\bhands[- ]on\b|(?<!peer )(?<!code )\breview:|\bpredictions? for 20\d\d"
+     r"|^Comment (?:bien |se |s['’])?\w+(?:er|ir|re) |\bastuces\b|mode d['’]emploi|^Cómo \w+(?:ar|er|ir)(?:se)? |\btrucos\b|\bconsejos (?:para|de)\b"),
     ("汇总，不是一条新闻",
-     r"Podcast|\bFolge \d+|Newsletter|\bQuiz:|^Quiz\b|Rätsel|Horoskop|Gewinnspiel|Verlosung|giveaway|(?:Live|News)-?blog|Live-?ticker|^EN DIRECT|\bder Woche\b|Tages(?:über|rück)blick"
+     r"^[\w-]*Ticker\s*:|^Neue [^:]{3,60} im (?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b|^\+\+\+|\| ?(?:c['’]t|Mac & i|iX|Make|heise)\b[^|]*$|^[\w-]+\.tv:|^TechCrunch Mobility:|^The Download:|\bRecap$|\bDie Lage am (?:Morgen|Abend)\b|\b(?:KI|AI)-(?:Briefing|Newsletter)\b|^c['’]t 3003\b|^(?:Kolumne|Glosse|Post zum Freitag)\b|^All the latest\b|\blatest news on\b|Podcasts?\s*:|[|:–-] ?[^|:]{0,30}Podcast$|\bPodcasts des Jahres|\bFolge \d+|Newsletter|\bQuiz:|^Quiz\b|(?:Kreuzwort|Bilder|Zahlen)rätsel|\bRätsel(?:ecke|spaß|:| der Woche)|Horoskop|Gewinnspiel|Verlosung|giveaway|(?:Live|News)-?blog|Live-?ticker|^EN DIRECT|\bder Woche\b|Tages(?:über|rück)blick"
      r"|(?:am liebsten|meist) ?(?:gelesen|geklickt)|\bmost[- ]read\b|(?:biggest|top) stories|(?:weekly|monthly|daily) (?:recap|roundup|round-up|digest)|(?:week|year) in review|Jahresrückblick|rétrospective"
      r"|Kurz informiert|Developer-Häppchen|Linktipps|Morning Briefing|Best of 20\d\d|\bKI-Update\b|#heiseshow|news we announced in|^\d+ Dinge, die|, and listen to\b"
      r"|^(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Wochenende):"),
 )]
-# 英文媒体的正经标题几乎不用动名词起头，这么起头的十有八九是企业出钱写的软文
-PITCH = re.compile(r"^(?:Architecting|Modernizing|Powering|Scaling|Unlocking|Reimagining|Rethinking|Navigating|Accelerating|Driving|Transforming|Bridging|Closing|Harnessing|Redefining"
+# 媒体上的软文：英文的正经标题几乎不用动名词起头，这么起头的十有八九是企业出钱写的；德语的是「某某 GmbH：……」「公司：标题 / 副标题」这种通稿
+PITCH = re.compile(r"^[^:]{2,70}\b(?:GmbH|AG|SE|KG|mbH)\b[^:]{0,20}:|^[^:/]{2,40}: .{20,} / [A-ZÄÖÜ]|^\d+ ?(?:%|Prozent) (?:weniger|mehr) [^:]{3,40}: (?:Wie|So)\b|^(?:Architecting|Modernizing|Powering|Scaling|Unlocking|Reimagining|Rethinking|Navigating|Accelerating|Driving|Transforming|Bridging|Closing|Harnessing|Redefining"
                    r"|Operationalizing|Building|Making|Securing|Preparing|Enabling|Future-proofing|Delivering|Realizing|Elevating|Empowering|Putting|Turning)\b")
 # 公司自己的博客里替自己打广告的：几个小窍门、快来试试、你的公司该怎么用
 CASE = re.compile(
-    r"^How (?!we |our )|\bcustomer stor(?:y|ies)\b|\bcase stud(?:y|ies)\b|^(?:Try|Get|Evolve|Explore|Discover|Meet the|Level up|Make the most)\b|\b(?:tips|prompts) of 20\d\d"
+    r"^How (?!we |our )|\bcustomer stor(?:y|ies)\b|\bcase stud(?:y|ies)\b|^(?:Try|Get|Evolve|Explore|Discover|Meet the|Level up|Make the most|AI for|Helping|Supporting|Empowering)\b|\b(?:tips|prompts) of 20\d\d"
     r"|^\d+ (?:[\w-]+ ){0,4}(?:ways|things|tips|prompts)\b|\byour (?:business|organi[sz]ation|team|marketing)\b|\bbrings? practical\b")
 # 替客户打广告的：开头是别家公司的名字，后面跟着「用了、省了、快了」；或者整句以「with 某某产品」收尾
 GUEST = re.compile(
-    r"^[A-Z][\w.&’'-]*(?: (?:AI|[A-Z][\w.&-]*)){0,2} (?:trusts|helps|helped|builds|built|widens|turns|turned|gets|ships|shipped|reviews|reviewed|cuts?|uses|used|scales|saves|saved|doubles"
-    r"|improves|accelerates|transforms|deploys|powers|rethinks|reduces|speeds|automates|boosts|runs|makes|brings)\b|\bwith [A-Z][\w‑.-]*(?: [A-Z\d][\w‑.-]*){0,2}$")
-_NOT_GUEST = re.compile(r"^(?:Introducing|Announcing|Our|The|This|An?|New)\b")
+    r"^(?:The )?[A-Z][\w.&’'-]*(?: (?:AI|[A-Z][\w.&-]*)){0,2} (?:trusts|helps|helped|builds|built|widens|turns|turned|gets|ships|shipped|reviews|reviewed|cuts?|uses|used|scales|saves|saved|doubles"
+    r"|improves|accelerates|transforms|deploys|powers|rethinks|reduces|speeds|automates|boosts|runs|makes|brings|frees|grows|completes|modernizes|streamlines)\b|\bwith [A-Z][\w‑.-]*(?: [A-Z\d][\w‑.-]*){0,2}$")
+_NOT_GUEST = re.compile(r"^(?:Introducing|Announcing|Our|The (?![A-Z])|This|An?|New)\b")
 PARTS = [(why, re.compile(rf"^(?:{rule})$", re.I)) for why, rule in (       # 网址里的一整段是这些的
     ("广告", r"anzeigen?|ads?|sponsored(?:-content)?|advertorials?|partner-?(?:content|inhalte?|zone)|paid-?(?:content|post)|brand-?(?:content|story|stories|world|voice|studio)"
              r"|native|promotions?|publireportage|customer-stories|whitepapers?"),
@@ -301,9 +342,19 @@ PARTS = [(why, re.compile(rf"^(?:{rule})$", re.I)) for why, rule in (       # �
     ("博彩", r"casinos?|sportwetten|gluecksspiel"),
     ("招聘", r"karriere|karrierewelt|stellenmarkt|jobs?"),
     ("荐股", r"anlagestrategie|musterdepots?"),
-    ("活动或课程", r"academy|akademie|webinare?|events?|veranstaltungen|tickets?"),
+    ("攻略或测评", r"ratgeber|tests?|tipps?|how-?to|reviews?|anleitung(?:en)?"),
+    ("活动或课程", r"academy|(?:[\w-]+-)?akademie|webinare?|events?|veranstaltungen|tickets?"),
     ("汇总，不是一条新闻", r"podcasts?|newsletters?|horoskope?|quiz|raetsel"),
 )]
+# 德语里称呼读者「你」的，多半是攻略；说某个产品「现在能干什么了」的除外
+_DU = re.compile(r"\b(?:du|dich|dir|dein(?:e[mnrs]?)?|euch|eu(?:er|re[mnrs]?))\b", re.I)
+_SINCE = re.compile(r"\b(?:jetzt|ab sofort|künftig)\b", re.I)
+_DO = re.compile(r"\b(?:so|wie|kannst|solltest|musst|hast) (?:\w+ )?(?:du|ihr|dir|euch)\b|\b(?:solltest|solltet|müsst|musst|hilft|helfen|lohnt)\b", re.I)
+# 官方博客的标题里要有一样具体的东西：数字、产品名、人名地名，或者下面这些新闻字眼。一样都没有的是口号
+_FACT = re.compile(r"\d|\b(?:introduc|announc|launch|releas|unveil|updat|polic|safety|standards?\b|framework|evaluations?\b|benchmark|misalign|alignment|oversight|security|federal|bill\b|laws?\b|open[- ]source|research|stud(?:y|ies)\b|acqui"
+                   r"|partnership|joins\b|steps down|offices?\b|advisory|board\b|disrupt|misuse|threat|attack|incident|breach)", re.I)
+# TNW 登的投稿、管理鸡汤：开头泛泛而谈，全句没有一个数字、一个名字（AI 两个字不算名字）
+_TALK = re.compile(r"^(?:Why|How|What|When|The|AI|At an?|Your?|Most|Every|Stop|Don['’]t|\w+ teams|Companies|Businesses|Enterprises|Leaders|Marketers|Founders)\b(?!.*(?:\d|[a-z,’'] (?!AI\b)[A-Z]))")
 _BAD_SLUG = re.compile(r"^(?:anzeige|sponsored|partner-content|advertorial)-|-(?:sponsored|anzeige|advertorial|brnd|brandvoice)(?:-\d+)?(?:\.html?)?$", re.I)
 _BAD_HOST = re.compile(r"^(?:shop|store|jobs?|karriere|karrierewelt|stellenmarkt|academy|akademie|anzeigen|gutscheine?|angebote?|events?|partner|sponsored|deals|preisvergleich)\.", re.I)
 _BROKEN = re.compile("\ufffd|[ÃÂ][\u0080-\u00bf]|â€")            # 编码认错了留下的乱码
@@ -314,10 +365,22 @@ def about(src, title, filed=False):
     """标题说的是不是 AI。读者只看得到标题，所以只看标题，不看导语。filed：这家自己把它归在 AI 栏。"""
     if src.kind == "官":
         return True
+    title = _SAYS.sub(" ", title)
     if src.lang in ("fr", "es"):                            # 法语、西语里，产品名也可能是人名：后面跟着姓的不算
         title = re.sub(rf"(?:{radar.GENERAL_AI_WORDS.pattern})(?=\s[A-ZÀ-Ý][a-zà-ÿ]{{2,}})",
                        lambda m: m.group(0) if m.group(0).isupper() else " ", title)
-    return bool(radar.about_ai(WEAK.sub(" ", title)) or (filed or src.kind == "专") and _IN_AI.search(radar.NOT_AI.sub(" ", title)))
+    return bool(radar.about_ai(WEAK.sub(" ", title)) or named(title) or (filed or src.kind == "专") and _IN_AI.search(radar.NOT_AI.sub(" ", title)))
+
+
+def slogan(title):
+    """官方博客里的口号：去掉公司自己的名字和 AI 两个字，再没有一样具体的东西。"""
+    t = " ".join(re.sub(r"\b(?:OpenAI|Google(?: DeepMind)?|Microsoft|Apple|AI)(?:['’]s)?\b", " ", title).split())
+    if _FACT.search(t) or radar.GENERAL_AI_WORDS.search(t) or re.search(r"\b[A-Z][a-z]+[A-Z]|^[A-Z]\w+:", t):      # 词中间有大写字母的，是名字
+        return False
+    long = re.findall(r"[^\W\d_]{4,}", t)
+    if sum(w[0].isupper() for w in long) > 0.6 * len(long):      # 每个词都大写的标题，看不出哪个是名字
+        return True
+    return not re.search(r"(?<=[a-z,] )(?:[A-Z]\w+|[A-Z]{2,})", t)
 
 
 def guest(src, title):
@@ -346,6 +409,8 @@ def why_not(src, title, url, pub, now, lead="", paid=False, filed=False):
             return why
     if src.skip and re.search(src.skip, p.path):
         return "这家不要的栏目"
+    if src.feed == "heise" and "/hintergrund/" in p.path and not (EUROPE.search(title) or named(title)):      # 这一栏多半是写给程序员的专业长文
+        return "专业长文，不是新闻"
     if _BROKEN.search(title):
         return "标题的字坏了"
     if not TITLE[0] <= len(title) <= TITLE[1] or len(re.findall(r"[^\W\d_]{2,}", title)) < 2:
@@ -355,7 +420,11 @@ def why_not(src, title, url, pub, now, lead="", paid=False, filed=False):
     for why, rule in RULES:
         if rule.search(title):
             return why
-    if (CASE if src.kind in "官企" else PITCH).search(title) or guest(src, title):
+    if src.lang == "de" and _DU.search(title) and (_DO.search(title) or not _SINCE.search(title)):
+        return "攻略或清单，不是新闻"
+    if "Mein Forum" in lead:                                # DER STANDARD 的读者来稿
+        return "读者来稿，不是新闻"
+    if (CASE if src.kind in "官企" else PITCH).search(title) or guest(src, title) or src.kind in "官企" and slogan(title) or src.feed == "TNW" and _TALK.search(title):
         return "软文"
     if not fit(title) or not fit(url):
         return "不能往外写的字样"
@@ -383,7 +452,7 @@ TOPICS = {      # 键: (中, 德, 英, 标题里的字眼)。从上往下，先�
     "forschung": ("研究", "Forschung", "Research", re.compile(
         r"studie\b|\bstudien\b|forsch|research|scientist|mathemati|physi[ck]|\bstud(?:y|ies)\b|\bpapers?\b|benchmark|étude|chercheu|estudio|investigador|universit|\bDNA\b|\bDNS\b|genom|enzym|protein|biolog|\bcells?\b", re.I)),
     "marketing": ("营销与零售", "Marketing & Handel", "Marketing & retail", re.compile(
-        r"werb(?:ung|e|egeschäft|etreibende)\b|marketing|\bSEO\b|\bads?\b|advertis|kampagne|publicité|e-?commerce|online-?handel|\bhandel\b|händler|retail|shopping|suchmaschine|google-suche|ki-suche|ai search|ai (?:mode|overviews?)", re.I)),
+        r"(?<!be)(?<!er)werb(?:ung|e|egeschäft|etreibende)\b|marketing|\bSEO\b|\bads?\b|advertis|kampagne|publicité|e-?commerce|online-?handel|\bhandel\b|händler|retail|shopping|suchmaschine|google-suche|ki-suche|ai search|ai (?:mode|overviews?)\b", re.I)),
     "unternehmen": ("公司与资本", "Unternehmen & Geld", "Business & money", re.compile(
         r"milliard|\bbillion|\bmillion|\bmio\b|\d\s?(?:bn|m)\b|börse|\bIPO\b|finanzier|funding|\braises?\b|levée|valuation|bewertung|übern(?:imm|ahm|ehm)|acqui|\bbuys?\b|invest|startups?\b|start-ups?\b|umsatz|gewinn\b|revenue"
         r"|stellenabbau|entlass|layoffs?|\bCEO\b|gründer|founder|partnerschaft|partnership|entreprise|empresa|unternehmen\b|companies\b|konzern", re.I)),
@@ -396,11 +465,22 @@ TOPICS = {      # 键: (中, 德, 英, 标题里的字眼)。从上往下，先�
 }
 OTHER = ("其他", "Weitere", "Other")
 
-# 标题点到欧洲：欧盟、欧洲国家和大城市、欧洲公司。只给「面向全球的英文媒体」和大厂用。英国不算。
+# 标题讲的是不是欧洲的事：欧盟机构和法规、欧洲国家和大城市、当家的政治人物、欧洲公司，德、法、西、英四种写法。
+# 媒体在欧洲、讲的是美国的事，不算（US-Bundesgericht、Bundesstaaten 是美国的）。英国不算。
 EUROPE = re.compile(
-    r"\bEU\b|\bE\.U\.|\bEurop|\bBrussels\b|\bGerman(?:y|s)?\b|\bDeutsch|\bBerlin\b|\bMunich\b|\bHamburg\b|\bFrankfurt\b|\bFrance\b|\bFrench\b|\bParis\b|\bAustrian?\b|\bVienna\b|\bSwiss\b|\bSwitzerland\b|\bZurich\b"
-    r"|\bNetherlands\b|\bDutch\b|\bSpain\b|\bSpanish\b|\bItal(?:y|ian)\b|\bBelgi(?:um|an)\b|\bPoland\b|\bSwed(?:en|ish)\b|\bNorw(?:ay|egian)\b|\bDenmark\b|\bDanish\b|\bFinland\b|\bFinnish\b|\bIreland\b|\bIrish\b|\bPortug|\bCzech\b|\bGreek\b|\bGreece\b"
-    r"|\bAI Act\b|\bGDPR\b|\bMistral\b|\bDeepL\b|\bAleph Alpha\b|\bBlack Forest Labs\b|\bHelsing\b|\bSiemens\b|\bSAP\b|\bASML\b|\bAirbus\b|\bBosch\b|\bTelekom\b|\bLovable\b|\bSpotify\b|\bEricsson\b|\bNokia\b|\bSchwarz (?:Group|Digits)\b")
+    r"\bE\.?U\b\.?(?!R)|\bUE\b|\b(?:[Ww]est|[Oo]st|[Mm]ittel|[Nn]ord|[Ss]üd)?[Ee]urop(?!a Clipper)|\bEZB\b|\bBCE\b|\bECB\b|EuGH|DSGVO|\bRGPD\b|\bGDPR\b|\b(?:AI|IA|KI)[- ](?:Act|Verordnung|Gesetz)\b|\bDigital(?:er|en|e)?[ -]Omnibus|\bHochrisiko|\bDigital (?:Services|Markets) Act\b"
+    r"|[Vv]on der Leyen|\bVirkkunen\b|\bBrüssel|\bBrussels\b|\bBruxelles\b|\bBruselas\b"
+    r"|\b[Dd]eutsch|\bGerman(?:y|s)?\b|\b[Aa]llemagne\b|\b[Aa]llemand|\bAlemania\b|\balem[aá]n|(?<!US-)\bBundes(?!staat|gericht|richter|behörde)|\bLandtag|\bBGH\b|\bBSI\b|\bBKA\b|\bLKA\b|\bBND\b|Verfassungsschutz|\b[Mm]ittelst[aä]nd|\bhierzulande\b"
+    r"|\bMerz\b|\bWildberger|\bDobrindt|\bPistorius|\bMacron|\bMeloni\b"
+    r"|\bBerlin|\bHamburg|\bMünch(?:en|ner)|\bMunich\b|\bBayern|\b[Bb]ayerisch|\bKöln|\bCologne\b|\bFrankfurt|\bStuttgart|\bDüsseldorf|\bLeipzig|\bDresden|\bNürnberg|\bHeidelberg|\bAachen|\bKarlsruhe|\bDarmstadt|\bSachsen|\bHessen|\bBrandenburg|\bLausitz|Nordrhein"
+    r"|\b[Öö]sterreich|\bAustrian?s?\b|\bWien(?:er)?\b|\bVienna\b|\bGraz\b|\bLinz\b|\b[Ss]chweiz|\bSwiss\b|\bSwitzerland\b|\bSuisse|\bZürich|\bZurich\b|\bGenf\b|\bGeneva\b|\bLausanne\b"
+    r"|\bFrankreich|\b[Ff]ranzösisch|\bFrance\b|\b[Ff]rançais|\bFrancia\b|\bFrench\b|\bParis(?:er)?\b(?! Hilton)|\bGrenoble|\bLyon\b|\bNiederl(?:ande|änd)|\bniederländ|\bNederland|\bNetherlands\b|\bDutch\b|\bPays-Bas\b|\bAmsterdam|\bRotterdam|\bEindhoven"
+    r"|\bSpani(?:en|sch)|\bspanisch|\bEspaña|\bespañol|\bSpain\b|\bSpanish\b|\bMadrid\b|\bBarcelona\b|\bItal(?:y|ian|ien|ia|ie)|\bitalien|\bPortug|\bportugi|\bLissabon\b|\bLisbon\b|\bGriech|\bgriech|\bGree(?:ce|k)\b|\bBelgi|\bbelgisch|\bLuxemb"
+    r"|\bPol(?:en|and|ish)\b|\bpolnisch|\bWarsaw\b|\bWarschau|\bTschech|\btschech|\bCzech|\bPrag(?:ue)?\b|\bUngarn|\bungarisch|\bHungar|\bRumän|\brumän|\bRomania|\bBulgar|\bEst(?:land|onia)|\bLitauen|\bLithuania|\bLettland|\bLatvia"
+    r"|\bSchwed|\bschwed|\bSwed(?:en|ish)\b|\bStockholm|\bNorweg|\bnorweg|\bNorway|\bOslo\b|\bDän(?:emark|isch)|\bdänisch|\bDenmark\b|\bDanish\b|\bKopenhagen|\bCopenhagen|\bFinn(?:land|isch|ish)|\bFinland|\bfinnisch|\bHelsinki|\bIrland|\birisch|\bIreland\b|\bIrish\b|\bDublin\b"
+    r"|\bMistral\b|\bAleph Alpha\b|\bDeepL\b|\bBlack Forest Labs\b|\bHelsing\b|\bHugging[ -]?Face\b|\bParloa\b|\bElevenLabs\b|\bLovable\b|\bn8n\b|\bNeura Robotics\b|\bNebius\b|\bKlarna\b|\bSpotify\b|\bZalando\b|\bOtto\b|\bSchwarz[- ](?:Gruppe|Group|Digits)\b|\bLidl\b|\bKaufland\b"
+    r"|\bSiemens\b|\bSAP\b|\bASML|\bInfineon|\bBosch\b|\b(?:Deutsche )?Telekom\b|\bAirbus\b|\bVolkswagen|\bVW\b|\bBMW\b|\bMercedes|\bAudi\b|\bPorsche\b|\bCariad\b|\bBASF\b|\bRheinmetall|\bRenault\b|\bStellantis\b|\bVolvo\b|\bNokia\b|\bEricsson\b|\bNovo Nordisk\b|\bAllianz\b|\bLufthansa\b"
+    r"|\bBitkom\b|\bIfo\b|Fraunhofer|Max-Planck|\bDFKI\b|\bETH\b|\bEPFL\b|\bCERN\b")
 
 
 def topic_of(title):
@@ -413,77 +493,29 @@ def lang_of(src, url):
     return first[0].lower() if first and first[0].lower() in ("de", "en", "fr", "es", "it", "nl") else src.lang
 
 
-# ---------- 几家在报 ----------
-# 两家的标题说的是不是同一件事：去掉虚词和 AI 这类到处都有的词，剩下的词按稀罕程度算分，重合得够多才算。
-# 只比同一种语言的：跨语言只剩人名、公司名能对上，同一家公司一天好几件事，会认错。宁可少算一家，不把两件事说成一件。
-_STOP = frozenset("""der die das den dem des ein eine einen einem einer eines und oder aber auch auf aus bei mit nach von vom zu zum zur im in am an als wie so sich es er sie wir ihr ist sind war wird werden
-hat haben kann koennen will wollen soll sollen darf nicht kein keine nur noch schon mehr weniger fuer gegen ueber unter um durch ohne bis vor was wer wo warum wieso dass wenn dann jetzt nun neue neuer neues neuen
-alle alles ihre ihren seine seinen sein diese dieser dieses diesen damit davon dabei laut wohl the a an and or but of to in on at for from with without by as is are was were be been it its this that these those
-than then not no nor can could will would should may might has have had do does did how why what who when where which into over under about after before more most less new now up out off your you we our they their
-he she his her i my me us if just says say said via per le la les un une des du de et ou mais dans sur pour par avec sans est sont ete etre a au aux ce cet cette ces qui que quoi dont ne pas plus se sa son ses
-leur leurs il elle ils elles nous vous l d s n c qu el los las uno una unos unas y o pero en con sin para por es son ser fue ha han al del lo su sus como mas
-please bitte chef chefs ceo boss
-ki ai ia kis ais kuenstliche kuenstlicher kuenstlichen intelligenz artificial intelligence artificielle inteligencia""".split())
+# ---------- 同一件事 ----------
+# 怎么认见 同一件事.py。这里管两样：同一家网站把一篇换个网址再发一次的，不收；导语里的词打散存着，帮着认
+_TAIL = re.compile(r"\s*(?:\bweiterlesen\b|\bDieser (?:Artikel|Beitrag) (?:ist|erschien)|\bDer Beitrag .{3,200} erschien zuerst|\bThe post .{3,200} appeared first|\bL['’]article .{3,200} est apparu|\bContinue reading|\bRead (?:more|the full)|\[…\]).*$", re.I | re.S)
+HOUSE = {"Google DeepMind": "Google"}        # 名字不同、其实是一家的：两边的博客常发同一篇，「几家在报」只算一家
 
 
-_BOSS = {"sam altman": "openai", "altman": "openai", "dario amodei": "anthropic", "amodei": "anthropic", "sundar pichai": "google", "pichai": "google",
-         "satya nadella": "microsoft", "nadella": "microsoft", "mark zuckerberg": "meta", "zuckerberg": "meta", "jensen huang": "nvidia"}
-_BOSSES = re.compile(r"\b(?:" + "|".join(_BOSS) + r")\b")
-
-
-def gist(title):
-    """标题里管用的词：小写、去音标、截掉词尾（täuscht / täuschen 算一个），老板的名字换成公司。"""
-    t = title.lower().replace("ß", "ss").replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
-    t = "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c))
-    t = _BOSSES.sub(lambda m: _BOSS[m.group(0)], re.sub(r"['’](?:s|t|re|ve|ll)\b", " ", t))
-    out = set()
-    for w in re.findall(r"\d+(?:[.,]\d+)*|[a-z][a-z0-9]*", t):
-        if w not in _STOP and len(w) > 1:
-            out.add(w if w[0].isdigit() or len(w) <= 5 else w[:max(5, len(w) - 3)] if len(w) < 9 else w[:7])
-    return out
-
-
-def same_story(items):
-    """items：[(标题, 语言, 来源名, 发布时间)]，先后就是当代表的先后。返回分好组的下标。"""
-    n, bags = len(items), [gist(t) for t, *_ in items]
-    count = collections.Counter(w for bag in bags for w in bag)
-    rare = {w: math.log((n + 1) / (c + 0.5)) for w, c in count.items()}
-    weigh = lambda bag: sum(rare[w] for w in bag)
-    total, boss = list(map(weigh, bags)), list(range(n))
-
-    def head(x):
-        while boss[x] != x:
-            x = boss[x]
-        return x
-    for a, b in itertools.combinations(range(n), 2):
-        (ta, la, sa, pa), (tb, lb, sb, pb) = items[a], items[b]
-        both = bags[a] & bags[b]
-        if la != lb or sa == sb or len(both) < 3 or abs(pa - pb) > timedelta(hours=48):
-            continue
-        va, vb = versions_of(ta), versions_of(tb)
-        if va and vb and not va & vb:                       # 都写了数字，却没有一个相同：两个版本，两件事
-            continue
-        s = weigh(both)
-        if s >= 0.55 * min(total[a], total[b]) and s >= 0.3 * (total[a] + total[b] - s):
-            x, y = sorted((head(a), head(b)))
-            boss[y] = x
-    groups = collections.defaultdict(list)
-    for x in range(n):
-        groups[head(x)].append(x)
-    return [groups[x] for x in sorted(groups)]
+def stems(src, title, url, lead):
+    """导语里有、标题里没有的词，各留头几个字母、打散排好。只用来认「同一件事」，拼不回原文，也不往外写。"""
+    lang = lang_of(src, url)
+    return " ".join(sorted(same.bag(_TAIL.sub("", lead)[:400], lang) - same.bag(title, lang)))
 
 
 def twin(a, b):
-    """同一家的两条其实是一篇：标题一样，或者只差一两个字、数字也没变。"""
+    """同一家的两条其实是一篇：标题一样，或者只差一两个字，差的又不是名字和数字。"""
     ka, kb = radar.story_key(a["title"], a["url"]), radar.story_key(b["title"], b["url"])
     if ka and ka == kb:
         return True
-    ga, gb = gist(a["title"]), gist(b["title"])
-    return versions_of(a["title"]) == versions_of(b["title"]) and len(ga & gb) >= 0.8 * max(1, len(ga | gb))
+    ga, gb = (same.bag(x["title"], BY_FEED[x["feed"]].lang) for x in (a, b))
+    return versions_of(a["title"]) == versions_of(b["title"]) and len(ga & gb) >= 0.8 * max(1, len(ga | gb)) and not same.renamed(a["title"], b["title"])
 
 
 # ---------- 数据分支里存的东西 ----------
-# items  放过的条目：id、title、url、feed（雷达里的名字）、pub（发布时间）、at（哪一轮收的）、filed（这家自己归在 AI 栏）
+# items  放过的条目：id、title、url、feed（雷达里的名字）、pub（发布时间）、at（哪一轮收的）、filed（这家自己归在 AI 栏）、w（导语里的词，见 stems）
 # state  ok 上次成功的时间；fails 连着没成的几次；sites 每家网站上次什么时候问的、歇到几点；feeds 每路的 ETag；
 #        seen 放过的条目最早的发布时间；blocked 撤下的，不许再回来；deploy 上次叫部署是什么时候、数据新到几点；rules 规则的指纹
 Store = collections.namedtuple("Store", "tip on note items state")
@@ -493,8 +525,10 @@ Reply = collections.namedtuple("Reply", "src url rows page error")       # rows�
 
 def rules_id():
     """规则和来源的指纹。改过规则以后的第一轮不带 ETag，把每家的订阅源整份重读一遍，免得漏掉旧规则挡掉的。"""
-    with open(os.path.abspath(__file__), "rb") as f:
-        mine = f.read()
+    mine = b""
+    for path in (os.path.abspath(__file__), os.path.abspath(same.__file__), same.TABLE):
+        with open(path, "rb") as f:
+            mine += f.read()
     return hashlib.sha1(mine + radar.GENERAL_AI_WORDS.pattern.encode() + repr(sorted(FEED_URL.items())).encode()).hexdigest()[:12]
 
 
@@ -608,9 +642,9 @@ def update(store, replies, now, resting=0):
                     items.pop(id_, None)                    # 放过的标题改了，改完不合规矩：撤
                 r.dropped[why] += 1
                 continue
-            item = {"id": id_, "title": title, "url": url, "feed": x.src.feed, "pub": iso(pub), "at": iso(now), "filed": row["filed"]}
+            item = {"id": id_, "title": title, "url": url, "feed": x.src.feed, "pub": iso(pub), "at": iso(now), "filed": row["filed"], "w": stems(x.src, title, url, row["lead"])}
             if id_ in items:
-                items[id_].update(title=title, pub=item["pub"], filed=item["filed"])
+                items[id_].update(title=title, pub=item["pub"], filed=item["filed"], w=item["w"])
             elif id_ not in fresh:
                 near = (i for i in (*items.values(), *fresh.values()) if radar.site_of(i["url"]) == radar.site_of(url))
                 if any(twin(i, item) for i in near):
@@ -641,7 +675,7 @@ def update(store, replies, now, resting=0):
     for book in (seen, blocked):
         for k in [k for k, v in book.items() if (when(v) or old) <= old]:
             del book[k]
-    keep = [i for i in items.values() if (when(i["pub"]) or old) > now - timedelta(hours=WINDOW_H + 24)]
+    keep = [i for i in items.values() if (when(i["pub"]) or old) > now - timedelta(hours=WINDOW_H) - same.FAR]      # 过了窗口的再留两天，见 listed
     return store._replace(items=sorted(keep, key=lambda i: (i["pub"], i["id"]), reverse=True), state=state), r
 
 
@@ -653,24 +687,30 @@ LICENSE = "标题和文章归各来源所有；这里只列标题和原文链接
 
 
 def listed(store, now):
-    """现在该在网上的条目，新的在前。存着的每条都按现在的规则再过一遍：规则收紧了，旧的跟着下来。"""
+    """现在该在网上的条目，新的在前。存着的每条都按现在的规则再过一遍：规则收紧了，旧的跟着下来。
+    同一件事、同一种语言只出一条，别家记在 also_reported_by 里；不同语言的各出一条，event 相同。"""
     ok = []
     for i in store.items:
         src, pub = BY_FEED.get(i["feed"]), when(i["pub"])
-        if src and i["id"] not in store.state.get("blocked", {}) and not why_not(src, i["title"], i["url"], pub, now, filed=i.get("filed", False)):
-            ok.append((i, src, pub, lang_of(src, i["url"])))
+        if src and pub and i["id"] not in store.state.get("blocked", {}) and not why_not(src, i["title"], i["url"], pub, min(now, pub), filed=i.get("filed", False)):
+            lang = lang_of(src, i["url"])
+            ok.append((i, src, pub, lang, same.Head(i["title"], lang, pub, i.get("w", "").split())))
     ok.sort(key=lambda x: (x[0]["at"], x[0]["pub"], x[0]["id"]))        # 先放上网的那家当代表，不随后来的变
+    story, event = same.bundle([x[-1] for x in ok])
+    first = {x: ok[group[0]][0]["id"] for group in event for x in group}
     rows = []
-    for group in same_story([(i["title"], lang, src.name, pub) for i, src, pub, lang in ok]):
-        (i, src, pub, lang), rest = ok[group[0]], {}
-        for j, s, _, _ in (ok[x] for x in group[1:]):
-            if s.name != src.name:
-                rest.setdefault(s.name, {"name": s.name, "url": j["url"]})
+    for group in story:
+        (i, src, pub, lang, _), rest = ok[group[0]], {}
+        if now - pub > timedelta(hours=WINDOW_H):           # 头一条过了窗口，这件事整个下去；不然后来报的那几家会顶上来，同一件事又新挂一次
+            continue
+        for j, s, *_ in (ok[x] for x in group[1:]):
+            if HOUSE.get(s.name, s.name) != HOUSE.get(src.name, src.name):
+                rest.setdefault(HOUSE.get(s.name, s.name), {"name": s.name, "url": j["url"]})
         rows.append({"id": i["id"], "title": i["title"], "lang": lang, "url": i["url"],
                      "source": {"name": src.name, "domain": src.hosts[0], "country": src.country},
                      "published_utc": iso(pub), "topic": topic_of(i["title"]),
-                     "europa": src.europa or bool(EUROPE.search(i["title"])),
-                     "n_sources": 1 + len(rest), "also_reported_by": list(rest.values())})
+                     "europa": src.europa or bool(EUROPE.search(i["title"])), "about_europe": bool(EUROPE.search(i["title"])),
+                     "n_sources": 1 + len(rest), "also_reported_by": list(rest.values()), "event": first[group[0]]})
     rows.sort(key=lambda e: (e["published_utc"], e["id"]), reverse=True)
     count, out = collections.Counter(), []
     for e in rows:

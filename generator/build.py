@@ -1836,11 +1836,12 @@ def build_llms_txt(seed, items, sources):
 - [%(site)s/feed.xml](%(site)s/feed.xml)：RSS 2.0，中文标题 + 原文链接，三语摘要在 content:encoded；
   `<category>` 分「精选」与「24h」两档。
 - [%(site)s/api/%(v)s/live.json](%(site)s/api/%(v)s/live.json)：快讯，最近 72 小时的 AI 新闻标题，新→旧，每小时自动更新一次。
-  和上面人工挑选的精选是两回事：只有标题（原文语言）、来源、时间、题材和原文链接，不写摘要、不翻译，按规则挑、没有人工过目。
+  和上面的精选是两回事：只有标题（原文语言）、来源、时间、题材和原文链接，不写摘要、不翻译，按规则挑、没有人工过目。
   结构 `{api_version, status, generated_at_utc, window_hours, counts.{items,europa}, topics, items[]}`；
   `status` 是 `live`（在更新）或 `paused`（停着，`items` 为空）；没有新条目就不更新，`generated_at_utc` 会早几个小时。
   每条含 id、title、lang、url、source.{name,domain,country}、published_utc、topic（键，三语名称在 `topics` 里）、
-  europa（欧洲媒体和机构发的，或者标题点到欧洲）、n_sources 与 also_reported_by（几家在报，只认同一种语言的）。一家来源最多 10 条。
+  europa（欧洲媒体和机构发的，或者标题点到欧洲）、about_europe（标题讲的就是欧洲的事）、n_sources 与 also_reported_by（几家在报，只认同一种语言的）、
+  event（同一件事的编号：几种语言各报一条的，写的是同一个；只在当前这一份里有效）。一家来源最多 10 条。
 - [%(site)s/api/%(v)s/live.xml](%(site)s/api/%(v)s/live.xml)：同一份快讯的 RSS 2.0，`<category>` 是题材，欧洲的另带 `Europa`。
 - [%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json](%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json)：
   完整精选库原始契约（字段最全，含评分闸门细节）。
@@ -1939,8 +1940,10 @@ curl -s https://{{DOMAIN}}/feed.xml | head -40</pre>
     <tr><td><code>published_utc</code> / <code>first_seen_utc</code></td><td>原文发布时间 / 我们首次捕获时间，均为 UTC。</td></tr>
     <tr><td><code>source.name</code></td><td>原文的域名；X 上的写 @账号；经 Google News 找到的写媒体名。</td></tr>
     <tr><td><code>source.tier</code></td><td>信源等级：T1 一手官方 / T2 专业媒体 / T3 聚合。</td></tr>
-    <tr><td><code>europa</code> / <code>topic</code> / <code>lang</code>（live.json）</td>
-        <td>是不是欧洲的消息（欧洲媒体和机构发的，或者标题点到欧洲） / 题材的键，三语名称在 <code>topics</code> 里 / 标题的语言。</td></tr>
+    <tr><td><code>europa</code> / <code>about_europe</code>（live.json）</td>
+        <td>是不是欧洲的消息（欧洲媒体和机构发的，或者标题点到欧洲） / 标题讲的就是欧洲的事。</td></tr>
+    <tr><td><code>event</code>（live.json）</td><td>同一件事的编号：几种语言各报一条的，写的是同一个。只在当前这一份里有效。</td></tr>
+    <tr><td><code>topic</code> / <code>lang</code>（live.json）</td><td>题材的键，三语名称在 <code>topics</code> 里 / 标题的语言。</td></tr>
     <tr><td><code>rubriken</code>（archive.json）</td><td>栏目键：marketing / unternehmen / china / modelle / robotik / forschung，一条可属多个。</td></tr>
   </table>
 

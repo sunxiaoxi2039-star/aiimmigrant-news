@@ -3,7 +3,7 @@
 # 跑法：python3 快讯/单元测试.py      一分钟左右
 import base64, contextlib, importlib.util, io, json, os, pathlib, re, runpy, shutil, stat, subprocess, sys, tempfile, time, types
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, namedtuple
 from datetime import timedelta
 
 sys.dont_write_bytecode = True
@@ -41,6 +41,7 @@ def test_sources():
     check("真名、国家、语言都写了", all(s.name and re.fullmatch("[A-Z]{2}", s.country) and s.lang in ("de", "en", "fr", "es") for s in K.SOURCES))
     check("欧洲的打头", all(s.europa for s in K.SOURCES[:32]) and {"DE", "AT", "CH", "FR", "EU"} <= {s.country for s in K.SOURCES if s.europa})
     check("一家网站最多两路，轮着问", max(Counter(K.radar.site_of(u) for _, u in lanes).values()) == 2)
+    check("Handelsblatt 的第二路是科技版，不是满是管理文章的企业版", K.FEED_URL["Handelsblatt-Unternehmen"].endswith("/technologie"), K.FEED_URL["Handelsblatt-Unternehmen"])
 
 
 # ---------- 解析 ----------
@@ -101,16 +102,46 @@ YES = """KI-Assistenten dürfen keine Behördenanträge stellen
 OpenAI cuts its valuation target as it nears a $30bn round
 Österreich reguliert KI – mit vielen Behörden
 Anthropic’s AI models could get better at evading oversight, safety researchers warn
-En Corée du Sud, bientôt des droits d’auteur pour des chansons créées avec l’IA
-La inteligencia artificial llega a los bancos
 Its next AI model is almost ready, says new lab chief
-Coding, Quiz und Reiseplanung: Googles KI-Modus kann mehr als du glaubst
 Google tests new ads in AI answers as fewer people click, WSJ reports
 Bewerbungsgespräch mit KI: Satiriker antwortet nur Unsinn – und besteht trotzdem
 Werbung in KI-Antworten: Google testet neue Formate
 KI-Boom: Nvidia verdient so viel wie nie
 AI layoffs could deprive the UK of enough tax to pay all the bills
-Sprachmodelle im Test: Warum gute Noten wenig sagen"""
+Sprachmodelle im Test: Warum gute Noten wenig sagen
+Fehlkonfiguration im Test: KI-Agent greift auf drei echte Firmen zu
+Radlader fährt auf zwei Rädern: Wie KI einem Baufahrzeug Tricks beibringt
+Stellenanzeigen verraten Apples Pläne für KI-Brillen
+Weiterbildungslücke: KI überfordert Betriebe
+Dax-Konzern: SAP will französischen KI-Spezialisten Pigment übernehmen
+Anthropic ends discounts for heavy users
+Google Flow: Was der KI-Agent jetzt für dich erledigen kann
+KI-Experten warnen vor Kontrollverlust
+KI-Expertin: KI ersetzt keine Ärzte"""
+# 标题里没有 AI 两个字，说的却是 AI 圈的大事：一条都不许漏
+BIG = """Wettbewerb: EU-Kommission prüft Nvidias Milliardenübernahme von Hugging Face
+EU prüft Nvidias Übernahme von Hugging Face
+Hugging Face gehackt: Millionen Zugangsdaten offen
+Autonomes Fahren: Robotaxis rollen bald durch Berlin
+Robotaxis: Autonome Testfahrten in Berlin ab Frühjahr geplant
+Audi darf autonome Systeme auf Autobahn testen
+Digitaler Omnibus: EU-Parlament stimmt für Aufschub
+EU verschiebt Hochrisiko-Regeln um zwei Jahre
+EU fördert fünf Gigafactories
+Bundesregierung plant Kooperation mit US-Chiphersteller Nvidia
+Nvidia-Chef Jensen Huang tritt ab
+Rätsel um Jensen Huangs Nachfolge: Nvidia schweigt
+ASML darf keine Maschinen mehr nach China liefern
+Niederlande: Verkaufsverbot für Meta-Brillen, Verarbeitungsverbot für Bilddaten
+Schwarz-Gruppe baut Rechenzentrum für elf Milliarden Euro in Lübbenau
+Lovable verdreifacht Bewertung auf sechs Milliarden Dollar
+Neura Robotics sammelt eine Milliarde Euro ein
+Nscale takes its $1B loss to Wall Street
+Yoshua Bengio warnt vor Kontrollverlust
+Trainingsdaten: Verlage verklagen Meta
+Muse speichert intime Details über Familie und Freunde seiner Nutzer
+OpenCode 2.1: Ein Coding-Agent, viele Modelle
+Oops, our agents hacked someone"""
 NO = """广告|Anzeige: KI-Kurse für Einsteiger
 广告|[Sponsored] AI for your warehouse, explained
 广告|AI Summit brings adoption to Brussels [Sponsored]
@@ -123,6 +154,10 @@ NO = """广告|Anzeige: KI-Kurse für Einsteiger
 活动或课程|German Web Awards 2026: Welche Agenturen prägen das KI-Zeitalter
 招聘|KI-Entwickler (m/w/d) in Berlin gesucht
 招聘|OpenAI is hiring a head of preparedness
+活动或课程|betterCode() Agentic AI Summit: Jetzt noch Vortrag für München einreichen
+活动或课程|Minds Mastering Machines: Programm zur KI-Konferenz ist da
+活动或课程|Google hosts AI hackathon in Zurich
+活动或课程|Das sind die Gewinner beim Hamburg AI Creators Award
 招聘|KI-Jobmesse: Stellenangebote für Entwickler
 博彩|KI-Tipps für Sportwetten: So gewinnen Sie öfter
 博彩|Online-Casino setzt auf KI-Croupiers
@@ -132,12 +167,52 @@ NO = """广告|Anzeige: KI-Kurse für Einsteiger
 优惠|KI-Smartphone jetzt 40 Prozent günstiger
 优惠|Black Friday: Diese KI-Gadgets sind im Angebot
 荐股|KI-Aktien dieser drei Versicherer: Aktien dieser Firmen steigen
+优惠|Perplexity offers big discounts on its AI plan
 荐股|Wie Anleger vom KI-Boom profitieren
+荐股|Aktien: KI-Werte geben zum Handelsstart nach
+荐股|Nikkei und Kospi: KI-Sorgen drücken Asiens Börsen
 汇总，不是一条新闻|KI-Update kompakt: Kill Switch, neue Modelle, Mobilfunk
 汇总，不是一条新闻|KI-Podcast: Die Woche im Rückblick
 汇总，不是一条新闻|Passkeys schlagen KI: Was Entwickler 2026 am liebsten gelesen haben
 汇总，不是一条新闻|Dienstag: OpenAI beschränkt Zugang, AT&T zahlt Millionen
-汇总，不是一条新闻|5 Dinge, die du diese Woche wissen musst: KI und mehr
+攻略或清单，不是新闻|5 Dinge, die du diese Woche wissen musst: KI und mehr
+汇总，不是一条新闻|Business-Ticker: Trump will „KI-Zar“ ernennen
+汇总，不是一条新闻|Neue KI-Werkzeuge im Dezember: Das ist wichtig
+汇总，不是一条新闻|Die Lage am Morgen: KI, Krieg und Koalition
+汇总，不是一条新闻|c’t 3003: Diese KI läuft auf dem Toaster
+汇总，不是一条新闻|KI-Briefing: Was heute wichtig ist
+汇总，不是一条新闻|All the latest news on Meta’s AI agent
+汇总，不是一条新闻|The Download: AI that lies, and cheaper batteries
+攻略或清单，不是新闻|So nutzen Sie KI im Büro richtig
+攻略或清单，不是新闻|Coding, Quiz und Reiseplanung: Googles KI-Modus kann mehr als du glaubst
+攻略或清单，不是新闻|Wie du mit KI jeden Tag eine Stunde sparst
+攻略或清单，不是新闻|Wie solltest du deinen Kaffeebecher halten? Diese KI-Simulation zeigt es dir
+攻略或清单，不是新闻|KI-Agenten bauen: Schritt für Schritt zum ersten Bot
+攻略或清单，不是新闻|Fünf Gründe, warum KI-Projekte scheitern
+攻略或清单，不是新闻|KI-Trends: Prognosen für 2027 aus der Branche
+攻略或清单，不是新闻|10 AI startups to watch in 2027
+攻略或清单，不是新闻|How to build an AI agent that lasts
+攻略或清单，不是新闻|I tried the new AI browser for a week
+攻略或清单，不是新闻|Comment utiliser l’IA pour ses devoirs
+攻略或清单，不是新闻|Cómo usar la IA en casa sin gastar
+攻略或清单，不是新闻|Vom Skill zum Plugin: KI mit Werkzeugen und Daten verbinden
+攻略或清单，不是新闻|Persönlicher KI-Agent aus Europa: everPal im Test
+攻略或清单，不是新闻|RTX Spark im Test: Nvidias erster Notebook-Chip für lokale KI
+软文|Musterfirma GmbH: KI-Erfolg braucht klare Regeln
+软文|Musterberatung: Regulierung fördert KI-Erfolg von Unternehmen / Studie: Zwei Drittel hängen fest
+软文|70 % weniger Aufwand: Wie ein KI-Agent Reklamationen bändigt
+没说 AI|KI-Expertin: Social Media ist wie eine Fliegenfalle
+没说 AI|Firewalls for the AI age: vendor raises prices again
+没说 AI|Microsoft: Copilot-Taste lässt sich künftig umbelegen
+没说 AI|Nvidia-Aktie: Jetzt einsteigen, solange China kauft?
+没说 AI|Nvidia GeForce Now startet in Europa mit 50 neuen Spielen
+没说 AI|Jensen Huang trägt wieder Lederjacke
+没说 AI|ASML sponsert Radrennen in Eindhoven
+没说 AI|Robotaxi blockiert Kreuzung in San Francisco
+没说 AI|Neues Rechenzentrum für 40 Millionen Euro: Frankfurt streitet
+没说 AI|Muse kündigen Tour an: Rockband kommt nach Berlin
+没说 AI|Stargate-Serie bei Amazon: Neuer Darsteller steht fest
+没说 AI|Kimi Räikkönen kehrt in die Formel 1 zurück
 没说 AI|Bundestag beschließt Rentenpaket
 没说 AI|Spionage: Mutmaßliche russische Agenten in Leipzig festgenommen
 没说 AI|Mähroboter: Städte verbieten nächtliches Mähen
@@ -153,6 +228,9 @@ NO = """广告|Anzeige: KI-Kurse für Einsteiger
 def test_gates():
     section("把关：该放的")
     for t in YES.splitlines():
+        check(t, why(t) == "", why(t))
+    section("把关：标题没写 AI 的大新闻，放得进来")
+    for t in BIG.splitlines():
         check(t, why(t) == "", why(t))
     section("把关：不该放的，理由也要对")
     for line in NO.splitlines():
@@ -173,6 +251,12 @@ def test_gates():
     check("来源自己标了广告，或者导语里写着", why(ok, paid=True) == "广告" and why(ok, lead="Anzeige: Dieser Text") == "广告" and why(ok, lead="Werbung wird teurer, sagt die Studie") == "")
     check("欧盟的活动预告、招标", why("Apply AI Summit in Brussels opens", K.BY_FEED["EU数字战略"], "https://digital-strategy.ec.europa.eu/en/events/apply-ai-summit") == "活动或课程"
           and why("Study on AI and online markets announced", K.BY_FEED["EU数字战略"], "https://digital-strategy.ec.europa.eu/en/funding/study-ai") == "这家不要的栏目")
+    skip = {"https://www.heise.de/blog/x-1.html": "heise", "https://www.handelsblatt.com/unternehmen/management/x/1.html": "Handelsblatt-Schlagzeilen", "https://www.faz.net/aktuell/finanzen/x-1.html": "FAZ财经", "https://onlinemarketing.de/cases/x": "onlinemarketing.de"}
+    check("程序员博客、管理栏目、理财栏目、客户案例不要", {u: why(ok, K.BY_FEED[f], u) for u, f in skip.items()} == dict.fromkeys(skip, "这家不要的栏目"))
+    check("测评、攻略、学院这类栏目不要", [why(ok, url="https://www.heise.de/" + x) for x in ("ratgeber/x-1.html", "tests/x-1.html", "tipps/x-1.html", "musterfirma-akademie/x-1.html")] == ["攻略或测评"] * 3 + ["活动或课程"])
+    long = "https://www.heise.de/hintergrund/x-1.html"
+    check("heise 的 hintergrund 栏：写给程序员的长文不要，讲欧洲的和大事照放", [why(t, url=long) for t in ("Agentische Systeme: KI-Muster für den Betrieb", "Die EU und ihre KI-Regeln", "Trainingsdaten: Verlage verklagen Meta")] == ["专业长文，不是新闻", "", ""])
+    check("DER STANDARD 的读者来稿不要", why(ok, K.BY_FEED["DerStandard-Web"], lead="Mein Forum. Was ich mir wünsche") == "读者来稿，不是新闻")
     brand = base64.b64decode("YWlob3Q=").decode()
     check("产物闸拦的字样，这里先拦", why(f"KI-Portal {brand} startet in Berlin") == "不能往外写的字样" and why("KI liest " + "/Us" + "ers/max heimlich aus") == "不能往外写的字样")
 
@@ -180,18 +264,27 @@ def test_gates():
     dec, tn, oa, ms, mit = (K.BY_FEED[f] for f in ("The Decoder", "t3n", "OpenAI", "微软AI", "MIT科技评论AI"))
     check("专讲 AI 的那几家，机器人、智能体也算；芯片单独出现还是不算", why("Coding agents can pause their own work", dec) == "" and why("Chip crunch expected to worsen in 2027", dec) == "没说 AI")
     check("这家自己归在 AI 栏的，放宽一点", why("300 Kilogramm pro Arm: Der stärkste humanoide Roboter der Welt", tn, filed=True) == "" and why("300 Kilogramm pro Arm: Der stärkste humanoide Roboter der Welt", tn) == "没说 AI")
-    check("大厂的 AI 博客，标题没写 AI 也算", why("A milestone in expanding access", oa) == "")
+    check("大厂的 AI 博客，标题没写 AI 也算", why("OpenAI opens an office in Munich", oa) == "")
     check("大厂博客里的客户故事不要", [why(t, oa) for t in ("How a law firm governs its work", "Playbox cut manual fixes 50% in its games", "Big Air Tour turned 3 days of work into 3 hours with Assistant",
-          "10 things to try this winter")] == ["软文"] * 4)
+          "10 things to try this winter")] == ["软文"] * 3 + ["攻略或清单，不是新闻"])
     check("说自家的要", [why(t, s) for t, s in (("OpenAI supports California’s youth safety bill", oa), ("OpenAI builds a new office with Arup", oa), ("Introducing our next assistant with Live Avatar", oa),
           ("Microsoft expands its AI infrastructure with AMD", ms))] == [""] * 4)
-    check("动名词起头的软文只在媒体里拦", why("Modernizing enterprise infrastructure for AI", mit) == "软文" and why("Expanding access to AI for governments", oa) == "")
+    check("动名词起头的软文：媒体里的拦", why("Modernizing enterprise infrastructure for AI", mit) == "软文")
+    check("大厂博客里的口号不要：全句没有一样具体的东西", [why(t, oa) for t in ("A milestone in expanding access", "Expanding access to AI for governments", "The next chapter of AI for everyone", "Building the Future of Work Together",
+          "Advancing science together", "Reimagining creativity with AI")] == ["软文"] * 6)
+    check("有数字、有名字、有新闻字眼的不算口号", [why(t, oa) for t in ("Special Projects (2016)", "A new office in Munich", "Disrupting a coordinated campaign", "Strengthening safety with external testing", "Our approach to alignment research")] == [""] * 5)
+    tnw = K.BY_FEED["TNW"]
+    check("TNW 的投稿、管理鸡汤不要，有数字、有名字的照放", [why(t, tnw) for t in ("Why every AI strategy needs a kill switch", "AI agents are joining your workforce. Your workforce isn’t ready", "The AI race is becoming a test of strategy, not just software",
+          "AI agents stole 600,000 credit cards for about $25 a target", "The AI race is becoming a test for Brussels")] == ["软文"] * 3 + [""] * 2)
+    check("法语、西班牙语的照样认", why("En Corée du Sud, bientôt des droits d’auteur pour des chansons créées avec l’IA", K.BY_FEED["LeMonde-Pixels"]) == why("La inteligencia artificial llega a los bancos", K.BY_FEED["ElPais-Tecnologia"]) == "")
     check("法语里跟着姓的是人名，不是产品", why("La mort de " + "Clau" + "de Dupont, pionnier du web", K.BY_FEED["LeMonde-Pixels"]) == "没说 AI")
 
     section("题材、语言、欧洲")
     topics = {"EU einigt sich auf Regeln: KI-Verordnung gilt ab Januar": "recht", "KI-Agenten täuschen Entwickler häufiger als gedacht": "sicherheit", "Robots build solar farms with AI": "robotik",
               "Nvidia ausgebremst: Neue KI-Chips aus China": "infrastruktur", "KI-Studie: Forscher lassen Modelle Matheaufgaben lösen": "forschung", "AI companies are raising billions for products few want": "unternehmen",
               "KI im Alltag: Was Kinder wirklich lernen": "gesellschaft", "KI und Arbeit: Wer umlernen muss": "gesellschaft", "OpenAI: Mitarbeiter löste KI-Verhalten aus": "sonstiges", "KI und so weiter und so fort": "sonstiges"}
+    check("「营销」不认错字眼：AI models、Bewerbung 都不是广告", [K.topic_of(t) for t in ("AI models crack old puzzles", "KI schreibt die Bewerbung um", "KI-Werbung wird teurer", "Google expands AI Mode ads")] == ["modelle", "sonstiges", "marketing", "marketing"],
+          [K.topic_of(t) for t in ("AI models crack old puzzles", "KI schreibt die Bewerbung um", "KI-Werbung wird teurer", "Google expands AI Mode ads")])
     check("题材按标题归", {t: K.topic_of(t) for t in topics} == topics, {t: K.topic_of(t) for t in topics if K.topic_of(t) != topics[t]})
     check("每个题材都有三种语言的名字", all(len(v[:3]) == 3 and all(v[:3]) for v in (*K.TOPICS.values(), K.OTHER)))
     aw = K.BY_FEED["AlgorithmWatch"]
@@ -199,10 +292,91 @@ def test_gates():
     check("点到欧洲的才算欧洲；英国不算", [bool(K.EUROPE.search(t)) for t in ("EU delays AI rules", "Mistral opens an office", "German court rules on AI", "UK judge suggests better prompts", "Eureka moment for AI")] == [True] * 3 + [False] * 2)
 
 
+# ---------- 同一件事 ----------
+def piles(*rows):
+    """[(标题, 语言, 几小时前, 导语)]，后三样可以不写 → (同一种语言里算几件事, 不分语言算几件事)。"""
+    rows = [(*r, *("", "de", 1, "")[len(r):]) if isinstance(r, tuple) else (r, "de", 1, "") for r in rows]
+    return tuple(map(len, K.same.bundle([K.same.Head(t, lang, NOW - H(h), K.same.bag(lead, lang) if lead else ()) for t, lang, h, lead in rows])))
+
+
+SAME = """de|Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden|Niederlande: Verkaufsverbot für Meta-Brillen, Verarbeitungsverbot für Bilddaten
+de|Robotaxis: Autonome Testfahrten in Berlin ab Frühjahr geplant|Fahrerlose Taxis: Autonome Testfahrten in Berlin ab Frühjahr geplant
+de|Fahrerlose Taxis: Autonome Testfahrten in Berlin ab Frühjahr geplant|Autonomes Fahren: Robotaxis rollen bald durch Berlin
+de|US-Parlament einstimmig: Exportverbot für KI-Chips wird verschärft|US-Kongress billigt verschärfte Chipexporte: Protest aus EU und China
+de|Nach der Spionageaffäre plant Jensen Huang seine Nachfolge, aber nur für den Notfall|Jensen Huang und Nvidia: Nun gibt es eine Notfalllösung - statt fixer Nachfolgeregelung
+de|Google Home: KI-Agenten wie Claude dürfen jetzt das Smart Home steuern|Smart Home: Externe KI-Agenten dürfen Google Home steuern und Daten auslesen
+en|AI hallucination nearly triggers US military operation|U.S. military nearly boarded a Chinese ship over a hallucinated AI intelligence report
+en|Amazon blocks Meta's AI agent Muse from online shopping|Amazon shows Meta's Muse AI shopping agent the door
+en|The FAA’s plan to fix air traffic? $875M worth of AI|FAA tees up $875M AI tool to help manage air traffic congestion
+en|Microsoft’s new Copilot app adds coding and an always-on Autopilot agent|Microsoft gives Copilot another makeover, adding an Autopilot agent and usage-based billing
+en|An OpenAI safety employee has quit and is sounding the alarm|OpenAI safety employee resigns, claiming the company’s ‘culture is broken’
+en|White House tells OpenAI and Anthropic to let U.S. review new models before sharing them with British testers|White House asks OpenAI and Anthropic to hold AI models from UK testers"""
+CROSS = """en|SAP to buy agentic AI platform Pigment in reported $3bn deal|de|SAP und Pigment: SAP will französisches KI-Start-up Pigment übernehmen
+en|Mozilla's new Smart Window assistant runs on Mistral's models|de|Mistral wird KI-Anbieter für Firefox Smart Window
+en|U.S. military nearly boarded a Chinese ship over a hallucinated AI intelligence report|de|Zwischen USA und China: KI-Halluzination hätte beinahe militärischen Konflikt ausgelöst
+de|US-Kongress billigt verschärfte Chipexporte: Protest aus EU und China|fr|Les Etats-Unis veulent restreindre les exportations de puces, l’Europe dénonce une atteinte majeure"""
+APART = """KI-Agenten täuschen Entwickler|OpenAI eröffnet Büro in München
+OpenAI eröffnet Büro in München|OpenAI streicht Stellen in München
+OpenAI eröffnet Büro in München|Anthropic eröffnet Büro in München
+Google stellt neues KI-Modell für Roboter vor|Meta stellt neues KI-Modell für Roboter vor
+Österreich reguliert KI – mit vielen Behörden|OpenAI-Chef will US-Behörde zur KI-Regulierung
+KI-Modell 5 kommt im Januar nach Europa|KI-Modell 6 kommt im Januar nach Europa
+Mistral sammelt 2 Milliarden Euro ein|Mistral sammelt 3 Milliarden Euro ein
+Zalando führt KI-Agenten im Kundenservice ein|Otto führt KI-Agenten im Kundenservice ein
+Otto Group: KI-Agent übernimmt Retouren|Zalando: KI-Agent übernimmt Retouren
+Siemens und Nvidia bauen KI-Fabrik in Erlangen|Siemens und Nvidia bauen KI-Fabrik in Amberg
+Berlin will KI in Schulen einführen|Hamburg will KI in Schulen einführen
+Lidl testet KI-Kassen in 40 Filialen|Lidl testet KI-Kassen in 50 Filialen
+Frankreich verbietet KI-Spielzeug|Italien verbietet KI-Spielzeug
+Mistral Large 4 ist da: offenes Modell aus Paris kostet weniger Geld|Offenes Modell aus Paris kostet weniger Geld: Mistral Large 3 ist da
+Android 17: Google baut Gemini fest ins Betriebssystem ein|Google baut Gemini in Android 16 nachträglich fest ein"""
+# 共有的只是「据某某报道、告诉、白宫、同一样产品、同一个国家」，说的是两件事
+LOOSE = """Google, OpenAI and Anthropic plan AI safety body, The Information reports|Anthropic ends discounts once tokens run out, The Information reports
+Trump tells Axios that Jay Clayton would make a good AI czar|Trump tells TIME the US might take stakes in OpenAI and Anthropic
+Nvidia’s Huang questioned Amodei’s AI warnings at White House, WSJ reports|It’s not AI anymore, it’s ‘super intelligence’ (according to the White House)
+Microsoft is killing off the ‘Copilot Plus PC’ brand|Microsoft thinks its new Copilot ‘super app’ will be as influential as Office
+Silicon Valley’s AI wunderkind launches Underdog, the most private Instinct/Muse competitor yet|Meta’s Muse launches on iPad just a month after its mobile debut
+Primax and Foxconn Technology plan a Taiwan-made restaurant robot for Japan|Renesas will develop humanoid robot chips with Japanese startup Atom"""
+
+
+def test_same():
+    section("同一件事：换个说法也认得，只差名字、数字的不并")
+    for line in SAME.splitlines():
+        lang, a, b = line.split("|")
+        check(f"是：{a[:44]} ＝ {b[:44]}", piles((a, lang), (b, lang)) == (1, 1), piles((a, lang), (b, lang)))
+    for line in CROSS.splitlines():
+        la, a, lb, b = line.split("|")
+        check(f"是，两种语言：{a[:40]} ＝ {b[:40]}", piles((a, la), (b, lb)) == (2, 1), piles((a, la), (b, lb)))
+    for line in APART.splitlines():
+        a, b = line.split("|")
+        check(f"不是：{a[:44]} ≠ {b[:44]}", piles(a, b) == (2, 2), piles(a, b))
+    for line in LOOSE.splitlines():
+        a, b = line.split("|")
+        check(f"不是：{a[:44]} ≠ {b[:44]}", piles((a, "en"), (b, "en")) == (2, 2), piles((a, "en"), (b, "en")))
+    one, two = SAME.splitlines()[0].split("|")[1:]
+    check("隔了两天多的不算同一件事", (piles((one, "de", 1), (one, "de", 48)), piles((one, "de", 1), (one, "de", 50))) == ((1, 1), (2, 2)))
+    old, new = ("KI hilft bei alten Akten", "de", 1, "Ein Student aus Graz hat geschredderte Stasi-Dokumente mit einem Sprachmodell rekonstruiert."), ("Student setzt Zerrissenes wieder zusammen", "de", 2, "Der Student aus Graz fütterte ein Sprachmodell mit geschredderten Stasi-Dokumenten.")
+    check("标题不像，导语说的是一回事：也认得", (piles(old[:3], new[:3]), piles(old, new)) == ((2, 2), (1, 1)), (piles(old[:3], new[:3]), piles(old, new)))
+
+    margin, dot = K.same.margin, namedtuple("dot", "n lang")
+    within = {(a, b) for g in (range(4), range(4, 8)) for a in g for b in g if a < b}
+
+    def bunch(across):                                      # 两堆各四条，堆里两两都像；两堆之间只有 across 这几对像
+        K.same.margin = lambda a, b: 1 if (a.n, b.n) in within else 0.01 if (a.n, b.n) in across else None
+        try:
+            return len(K.same.bundle([dot(n, "de") for n in range(8)])[0])
+        finally:
+            K.same.margin = margin
+    check("一条擦边的，不把两件事串成一件；四分之一的配对都像，才并", (bunch({(3, 4)}), bunch({(0, 4), (1, 5), (2, 6), (3, 7)})) == (2, 1))
+    fresh = K.same.count(json.loads((REPO / "data/精选库.json").read_text(encoding="utf-8"))["items"][:300])
+    n, seen = K.same.load()
+    check("词频表读得到，还能重新数：常见的词轻，少见的词重", n > 2000 and len(seen) > 3000 and fresh["n"] > 300 and K.same.rare("#openai") < 3 < 7 < K.same.rare("graz"), (n, len(seen), fresh["n"]))
+
+
 # ---------- 去重、几家在报 ----------
 def feed_round(rows, now=NOW, store=None, bad=()):
-    """rows：{来源: [(标题, 网址, 几小时前)]} → 跑一轮 update。"""
-    replies = [K.Reply(K.BY_FEED[f], K.FEED_URL[f], [dict(title=t, url=u, pub=now - H(h), lead="", paid=False, filed=False) for t, u, h in r], None, None) for f, r in rows.items()]
+    """rows：{来源: [(标题, 网址, 几小时前, 导语)]}，导语可以不写 → 跑一轮 update。"""
+    replies = [K.Reply(K.BY_FEED[f], K.FEED_URL[f], [dict(title=t, url=u, pub=now - H(h), lead="".join(lead), paid=False, filed=False) for t, u, h, *lead in r], None, None) for f, r in rows.items()]
     replies += [K.Reply(K.BY_FEED[f], K.FEED_URL[f], None, None, e) for f, e in bad]
     return K.update(store or K.EMPTY._replace(on=True), replies, now)
 
@@ -227,10 +401,29 @@ def test_dedupe():
     st, _ = feed_round({"SZ-Digital": [("OpenAI-Chef fordert US-Behörde zur KI-Regulierung", "https://www.sueddeutsche.de/c", 0.1)]}, now, st)
     e = next(e for e in K.listed(st, now) if e["n_sources"] == 4)
     check("后来又有一家报：代表不换，网址和编号不变", e["source"]["name"] == "F.A.Z.", e)
-    pairs = [("KI-Agenten täuschen Entwickler", "OpenAI eröffnet Büro in München"), ("Mistral sammelt 2 Milliarden Euro ein", "Mistral sammelt 3 Milliarden Euro ein"), ("Österreich reguliert KI – mit vielen Behörden", "OpenAI-Chef will US-Behörde zur KI-Regulierung")]
-    check("像而不是：不并", all(len(K.same_story([(a, "de", "A", NOW), (b, "de", "B", NOW)])) == 2 for a, b in pairs))
-    same = "Anthropic and Nvidia back Basecamp Research"
-    check("语言不同、隔了两天、同一家：不并", [len(K.same_story([(same, "en", "A", NOW), (same, l, n, t)])) for l, n, t in (("de", "B", NOW), ("en", "B", NOW - H(49)), ("en", "A", NOW), ("en", "B", NOW))] == [2, 2, 2, 1])
+    a, b = ("Airbus signs AI deal with Mistral to speed up aircraft design across its European plants", "Airbus signs AI deal with Helsing to speed up aircraft design across its European plants")
+    st, r = feed_round({"Tech.eu": [(a, "https://tech.eu/a/", 1), (b, "https://tech.eu/b/", 2)]})
+    check("同一家的两条长标题只差一家公司：两件事，都收", len(K.listed(st, NOW)) == 2, r.dropped)
+
+    section("同一件事：谁当代表、几家算一家、几种语言")
+    sap, fr = CROSS.splitlines()[0].split("|"), CROSS.splitlines()[3].split("|")
+    st, _ = feed_round({"heise": [(sap[3], h + "sap.html", 5)], "Tech.eu": [(sap[1], "https://tech.eu/sap/", 2)], "ZEIT-Digital": [(fr[1], "https://www.zeit.de/a", 3)], "LeMonde-Pixels": [(fr[3], "https://www.lemonde.fr/a", 4)]})
+    out = {e["source"]["name"]: e for e in K.listed(st, NOW)}
+    check("两种语言各报一条：都留着，event 写成同一个；别的事另有一个", len(out) == 4 and out["heise online"]["event"] == out["Tech.eu"]["event"] and out["Le Monde"]["event"] == out["DIE ZEIT"]["event"] != out["Tech.eu"]["event"], [(e["title"], e["event"]) for e in out.values()])
+    check("event 是先放上网的那条的编号；别的语言不算进「几家在报」", {e["event"] for e in out.values()} <= {e["id"] for e in out.values()} and all(e["n_sources"] == 1 for e in out.values()))
+    st, _ = feed_round({"DeepMind": [("Lyria 4 turns music generation into a studio partner", "https://deepmind.google/blog/lyria-4/", 1)], "Google AI": [("Lyria 4: music generation turns into a studio partner with AI", "https://blog.google/lyria-4/", 2)]})
+    out = K.listed(st, NOW)
+    check("Google 和 Google DeepMind 是一家：并成一条，不写「2 家在报」", len(out) == 1 and out[0]["n_sources"] == 1 and out[0]["also_reported_by"] == [], out)
+    robo, taxi = SAME.splitlines()[1].split("|")[1:]
+    st, _ = feed_round({"heise": [(robo, h + "robo.html", 70)]})
+    st, _ = feed_round({"FAZ财经": [(taxi, "https://www.faz.net/taxi.html", 30)]}, NOW + H(1), st)
+    check("后来报的那家并在头一家名下", [(e["source"]["name"], e["n_sources"]) for e in K.listed(st, NOW + H(1))] == [("heise online", 2)])
+    check("头一条过了 72 小时，这件事整个下去，后来那家不会顶上来又挂一次", K.listed(st, NOW + H(3)) == [] and len(st.items) == 2, K.listed(st, NOW + H(3)))
+    lead = "Der Autobauer will im Frühjahr mit zwanzig Wagen starten. Dieser Artikel erschien zuerst bei uns."
+    st, _ = feed_round({"heise": [(robo, h + "robo.html", 1, lead)]})
+    words = st.items[0]["w"].split()
+    check("导语不存原文：只留打散的词头，标题里有的不重复，也不往外写", words == sorted(words) and all(len(w) <= 5 or w[0] in "#@" for w in words) and "zwanz" in words and "ersch" not in words and not set(words) & K.same.bag(robo, "de")
+          and '"w"' not in K.as_json(K.document(st, NOW)), words)
 
     section("一家占几条、旧文换时间、改标题")
     kinds = "Schule Klinik Museum Hafen Theater Kloster Zoo Brauerei Flughafen Rathaus Bibliothek Stadion Gärtnerei Mühle Sternwarte".split()
@@ -249,7 +442,7 @@ def test_dedupe():
 
 
 # ---------- 对外的样子 ----------
-FIELDS = ["id", "title", "lang", "url", "source", "published_utc", "topic", "europa", "n_sources", "also_reported_by"]
+FIELDS = ["id", "title", "lang", "url", "source", "published_utc", "topic", "europa", "about_europe", "n_sources", "also_reported_by", "event"]
 
 
 def test_output():
@@ -267,6 +460,7 @@ def test_output():
     times = [e["published_utc"] for e in back["items"]]
     check("新的在前，时间都是 UTC", times == sorted(times, reverse=True) and all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", t) for t in times))
     check("欧洲标记：德国媒体算，全球英文媒体看标题", [e["europa"] for e in back["items"] if e["source"]["name"] == "The Decoder"] == [False, True] and back["counts"] == {"items": 7, "europa": 6}, back["counts"])
+    check("标题真讲欧洲的另有一个标记：德国媒体讲别处的事不算", [e["title"] for e in back["items"] if e["about_europe"]] == ["EU delays AI rules again"], [e["title"] for e in back["items"] if e["about_europe"]])
     paused = K.document(st._replace(on=False), NOW)
     check("停着：status 是 paused，一条都没有", paused["status"] == "paused" and paused["items"] == [] and paused["generated_at_utc"] is None)
     check("仓里放的那份空的，和程序写出来的一样", (REPO / "api/v1/live.json").read_text(encoding="utf-8") == K.as_json(K.document(K.EMPTY, NOW)) and (REPO / "api/v1/live.xml").read_text(encoding="utf-8") == K.as_xml(K.document(K.EMPTY, NOW)))
@@ -277,6 +471,36 @@ def test_output():
         page = pathlib.Path(os.environ.pop("GITHUB_STEP_SUMMARY")).read_text(encoding="utf-8")
     check("别家的标题写进日志，变不成 Actions 的命令", "::" not in buf.getvalue() and "##[" not in buf.getvalue())
     check("写到运行页上，变不成网页代码和 Markdown", not re.search(r"[<>]|(?<!\\)[*_`#\[\]|~]", page), page)
+
+
+# ---------- 首页小块 ----------
+def front(items, lang="de"):
+    """页面上那个 pick() 现在会挑哪几条、什么次序。items：[{id, title, lang, name, h, europa, about, event}]，别的字段补上。"""
+    js = (REPO / "assets/live.js").read_text(encoding="utf-8")
+    body, nums = re.search(r"^  function pick\(doc\) \{\n.*?^  \}\n", js, re.S | re.M).group(0), re.search(r"^  var MAX = .*;$", js, re.M).group(0)
+    rows = [{"id": i["id"], "title": i.get("title", "KI"), "lang": i.get("lang", "de"), "url": "https://a.example/" + i["id"], "source": {"name": i.get("name", i["id"])}, "europa": i.get("europa", True),
+             "about_europe": i.get("about", False), "event": i.get("event", i["id"]), "published_utc": K.iso(K.utcnow() - H(i["h"]))} for i in sorted(items, key=lambda i: i["h"])]
+    code = f'{nums}\nfunction lang() {{ return "{lang}"; }}\n{body}\nconsole.log(JSON.stringify(pick(JSON.parse(require("fs").readFileSync(0, "utf8"))).map(e => e.id)))'
+    r = subprocess.run(["node", "-e", code], input=json.dumps({"status": "live", "items": rows}), capture_output=True, text=True, encoding="utf-8")
+    return json.loads(r.stdout) if r.returncode == 0 else r.stderr[-300:]
+
+
+def test_front():
+    section("首页小块挑哪几条")
+    js, css = ((REPO / "assets" / f).read_text(encoding="utf-8") for f in ("live.js", "style.css"))
+    names = set(re.findall(r'"class": "([\w-]+)"', js))
+    check("小块自己的类名，站里的样式表没用过：撞上了会穿上别人的样子", names and not [n for n in names if re.search(rf"\.{n}\b(?!-)", css)], names)
+    if not shutil.which("node"):
+        print("  （这台机器上没有 node，跳过）")
+        return
+    got = front([dict(id="us", h=1), dict(id="eu", h=9, about=True), dict(id="world", h=2, europa=False), dict(id="old", h=25, about=True), dict(id="us2", h=3)])
+    check("先放标题真讲欧洲的，再拿欧洲媒体的别的消息补；全球媒体的、超过 24 小时的不放", got == ["eu", "us", "us2"], got)
+    got = front([dict(id="de1", h=5, event="x"), dict(id="en1", h=1, event="x", lang="en"), dict(id="de2", h=2, event="x", name="b"), dict(id="y", h=7)])
+    check("同一件事只放一条，挑读者那种语言的，同语言里挑先报的", got == ["de1", "y"], got)
+    pair = [dict(id="de1", h=5, event="x"), dict(id="en1", h=6, event="x", lang="en", about=True)]
+    check("换成英文页，挑英文那条", (front(pair), front(pair, "en")) == (["de1"], ["en1"]), (front(pair), front(pair, "en")))
+    got = front([*(dict(id=f"a{n}", h=n + 1, name="a") for n in range(4)), *(dict(id=f"s{n}", h=n + 9) for n in range(9))])
+    check("一家最多两条，一共最多八条", len(got) == 8 and got[:2] == ["a0", "a1"] and not {"a2", "a3"} & set(got), got)
 
 
 # ---------- 对别人的网站客气 ----------
@@ -355,6 +579,14 @@ class Clock:
         self.now += timedelta(seconds=seconds)
 
 
+def word(n):
+    """第 n 个生造的词。头五个字母个个不同：不然「同一件事」会把假标题都当成一回事。"""
+    out = ""
+    for letters in ("bdfgklmnprtw", "aeiou", "bdfgklmnprtw", "aeiou", "bdfgklmnprtw"):
+        out, n = out + letters[n % len(letters)], n // len(letters)
+    return out.capitalize() + "en"
+
+
 class World:
     """一个假的 GitHub：裸仓当远端，clone 当工作目录，gh 是假的，网站就是上一次部署出来的那份。"""
     def __init__(self, tmp, site):
@@ -395,7 +627,7 @@ class World:
             rows = []
             for _ in range(n):
                 self.serial += 1
-                rows.append((f"KI Meldung Nummer{self.serial}wort aus Halle{self.serial}ort", f"https://www.{s.hosts[0]}/news/{self.serial}", 0.02 + (NOW - self.clock.now) / H(1)))
+                rows.append((f"KI Meldung: {word(self.serial)} trifft {word(20000 + self.serial * 7)}", f"https://www.{s.hosts[0]}/news/{self.serial}", 0.02 + (NOW - self.clock.now) / H(1)))
             if s.kind != "官":                               # 大厂自己的 AI 博客不看标题，别的都该把这条挡下
                 rows.append(("Wetter bleibt am Wochenende freundlich", f"https://www.{s.hosts[0]}/news/wetter", 1))
             self.site.pages[u] = rss(rows)
@@ -468,12 +700,12 @@ def test_flow(site):
         check("开了以后头一轮：条目进数据分支，叫一次部署，网上就有了", code == 0 and w.asked == 1 and len(w.store().items) == 111 == len(w.shown()["items"]) and w.shown()["status"] == "live", (w.asked, w.log[:300]))
         check("一家只问了一次", len(w.visits) == 37 and set(w.visits.values()) == {1}, w.visits.most_common(3))
         check("main 一个提交都没多", git(w.far, "rev-parse", "main") == main)
-        check("运行页上写着新的几条、没放的几条", "新 111 条" in w.page and "没说 AI 35" in w.page and "KI Meldung Nummer" in w.page, w.page[:200])
+        check("运行页上写着新的几条、没放的几条", "新 111 条" in w.page and "没说 AI 35" in w.page and "KI Meldung: " in w.page, w.page[:200])
         files = git(w.far, "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", "live-data").split()
         check("数据分支里就这四个文件", sorted(files) == sorted(["README.md", "开关.txt", "条目.json", "状态.json"]), files)
 
         before = git(w.far, "rev-parse", "live-data")
-        check("看：列出该在网上的和开关，什么都不写", w.go("看") == 0 and w.log.count("KI Meldung Nummer") == 111 and "开关：开" in w.log and not w.visits and git(w.far, "rev-parse", "live-data") == before, w.log[-200:])
+        check("看：列出该在网上的和开关，什么都不写", w.go("看") == 0 and w.log.count("KI Meldung: ") == 111 and "开关：开" in w.log and not w.visits and git(w.far, "rev-parse", "live-data") == before, w.log[-200:])
 
         section("之后每小时")
         code = w.go()
@@ -718,6 +950,13 @@ def test_real_commands(site):
         check("每天的正式稿照旧认得白名单，里头没有会变的 live.json", "assets/live.js" in listed and not {"api/v1/live.json", "api/v1/live.xml"} & (listed | set(chain.LIVE_FILES)))
 
 
+def test_repo():
+    section("仓里的文件")
+    files = ["快讯/" + f for f in ("快讯.py", "同一件事.py", "词频.json", "单元测试.py")] + ["assets/live.js", ".github/workflows/live.yml", "api/v1/live.json", "api/v1/live.xml"]
+    r = subprocess.run(["git", "-C", str(REPO), "-c", "core.quotePath=false", "check-ignore", "--no-index", *files], capture_output=True, text=True, encoding="utf-8")
+    check("程序用到的文件都在 .gitignore 的白名单里：不然提交不进去，线上一跑就缺文件", r.returncode in (1, 128) and all((REPO / f).exists() for f in files), r.stdout)
+
+
 def test_workflow():
     section("live.yml")
     yml = (REPO / ".github/workflows/live.yml").read_text(encoding="utf-8")
@@ -737,7 +976,7 @@ def main():
         return 0
     site = T.Site()
     T.use_fake(site.port)
-    test_sources(), test_parse(), test_gates(), test_dedupe(), test_output(), test_polite(site), test_flow(site), test_races(site), test_real_commands(site), test_workflow()
+    test_sources(), test_parse(), test_gates(), test_same(), test_dedupe(), test_output(), test_front(), test_polite(site), test_flow(site), test_races(site), test_real_commands(site), test_repo(), test_workflow()
     print(f"\n{'全过' if not T.bad else f'{len(T.bad)} 条没过：' + '；'.join(T.bad)}")
     return 1 if T.bad else 0
 

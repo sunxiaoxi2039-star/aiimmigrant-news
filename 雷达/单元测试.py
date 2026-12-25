@@ -542,6 +542,18 @@ def test_after(R):
     check("检索桥之间、和大报之间，同一篇并成一条，留直达原文的", got == [([0, 1, 2], 2), ([3], 3)], got)
     check("只有两条 Google 链接，同一篇也并", len(D.cluster(both[:2])) == 1 and len(D.cluster(both[1::2])) == 2)
     check("两家的同一个版本号不是一件事", len(D.cluster([story("[Kappa Release] v2.1", "https://a.example/1"), story("[Omega Updates] v2.1", "https://b.example/1")])) == 2)
+    two = lambda a, b, ha="https://www.wiwo.de/a", hb="https://www.handelsblatt.com/b", h=1: len(D.cluster([story(a, ha), story(b, hb, h)]))
+    swaps = [("Zalando führt KI-Agenten im Kundenservice ein", "Otto führt KI-Agenten im Kundenservice ein"), ("Otto Group: KI-Agent übernimmt Retouren", "Zalando: KI-Agent übernimmt Retouren"),
+             ("Lidl testet KI-Kassen in 40 Filialen", "Lidl testet KI-Kassen in 50 Filialen"), ("Airbus signs AI deal with Mistral to speed up aircraft design across its European plants", "Airbus signs AI deal with Helsing to speed up aircraft design across its European plants"),
+             ("腾讯发布新一代大模型，参数规模达到一万亿，推理成本下降七成", "百度发布新一代大模型，参数规模达到一万亿，推理成本下降七成")]
+    check("只换了公司名、数字：两件事，标题长短都一样，检索桥上也一样", not [a for n, (a, b) in enumerate(swaps) if (two(a, b), two(a + " - Horizont", b + " - iBusiness", f"{G}a{n}", f"{G}b{n}")) != (2, 2)])
+    same = [("Künstliche Intelligenz: OpenAI-Chef will US-Behörde zur KI-Regulierung", "OpenAI-Chef will US-Behörde zur KI-Regulierung"), ("Anthropic and Nvidia back Basecamp Research in $140M Series C", "Anthropic and Nvidia back Basecamp Research in $140m round"),
+            ("Datenschutz: Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden", "Smartglasses: Gericht verbietet Meta Verkauf von KI-Brillen in den Niederlanden"),
+            ("Amazon blocks Meta's AI agent Muse from online shopping", "Amazon blocks Meta’s new Muse AI agent from shopping on amazon.com"), ("打脸！Anthropic也开始「蒸馏」别家公司了", "打脸！Anthropic也开始“蒸馏”别家公司了")]
+    check("一条多几个词、挪了位置、只是冒号前的栏目词不同、换的不是名字：照旧并", not [a for a, b in same if two(a, b) != 1], [a for a, b in same if two(a, b) != 1])
+    hb, at = same[0][0], ("https://www.handelsblatt.com/technik/ki/75.html", "https://www.handelsblatt.com/technik/it-internet/76.html")
+    check("同一家网站、标题一字不差、48 小时内：一篇挂了两个网址，并；隔得更久、差一个字、标题太短：不并",
+          [two(hb, hb, *at), two(hb, hb, *at, 50), two(hb, hb + "?", *at), two("KI im Handel", "KI im Handel", *at)] == [1, 2, 2, 2])
 
     raw = {"id": "g1", "url": G + "1", "title_src": f"[{MARKETING}] KI-Agent berät jetzt Kunden - werbewoche", "source_name": "官方RSS", "source_tier": "T2", "selected": True,
            "published_utc": NOW.isoformat(), "clusters": [{"source_name": "官方RSS", "url": "https://www.spiegel.de/1"}, {"source_name": "官方RSS", "url": G + "2"}]}

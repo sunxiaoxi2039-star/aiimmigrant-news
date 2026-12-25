@@ -136,7 +136,7 @@ RSS_FEEDS = [
     ("SakanaAI", "https://sakana.ai/feed.xml", "AI"),
     # —— 综合大报、企业新闻室、营销媒体；什么都报的那些只收标题或导语带 AI 字眼的（见 GENERAL_NEWS_SOURCES） ——
     ("Handelsblatt-Schlagzeilen", "https://feeds.cms.handelsblatt.com/schlagzeilen", "欧洲"),
-    ("Handelsblatt-Unternehmen", "https://feeds.cms.handelsblatt.com/unternehmen", "Unternehmen"),
+    ("Handelsblatt-Unternehmen", "https://feeds.cms.handelsblatt.com/technologie", "Unternehmen"),      # 名字沿用；公司栏二十条里只有一条讲 AI，12-25 换成科技栏
     ("tagesschau", "https://www.tagesschau.de/index~rss2.xml", "欧洲"),
     ("tagesschau-Wirtschaft", "https://www.tagesschau.de/wirtschaft/index~rss2.xml", "Unternehmen"),
     ("Spiegel-Netzwelt", "https://www.spiegel.de/netzwelt/index.rss", "欧洲"),

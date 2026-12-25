@@ -72,8 +72,10 @@ curl -s https://news.aiimmigrant.de/feed.xml | head -40</pre>
     <tr><td><code>n_sources</code> / <code>also_reported_by</code></td><td>同一事件有几家在报、分别是谁。</td></tr>
     <tr><td><code>published_utc</code> / <code>first_seen_utc</code></td><td>原文发布时间 / 我们首次捕获时间，均为 UTC。</td></tr>
     <tr><td><code>source.tier</code></td><td>信源等级：T1 一手官方 / T2 专业媒体 / T3 聚合。</td></tr>
-    <tr><td><code>europa</code> / <code>topic</code> / <code>lang</code>（live.json）</td>
-        <td>是不是欧洲的消息（欧洲媒体和机构发的，或者标题点到欧洲） / 题材的键，三语名称在 <code>topics</code> 里 / 标题的语言。</td></tr>
+    <tr><td><code>europa</code> / <code>about_europe</code>（live.json）</td>
+        <td>是不是欧洲的消息（欧洲媒体和机构发的，或者标题点到欧洲） / 标题讲的就是欧洲的事。</td></tr>
+    <tr><td><code>event</code>（live.json）</td><td>同一件事的编号：几种语言各报一条的，写的是同一个。只在当前这一份里有效。</td></tr>
+    <tr><td><code>topic</code> / <code>lang</code>（live.json）</td><td>题材的键，三语名称在 <code>topics</code> 里 / 标题的语言。</td></tr>
     <tr><td><code>rubriken</code>（archive.json）</td><td>栏目键：marketing / unternehmen / china / modelle / robotik / forschung，一条可属多个。</td></tr>
   </table>
 
