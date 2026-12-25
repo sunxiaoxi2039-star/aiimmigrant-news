@@ -1,8 +1,10 @@
-# 每小时快讯：抓「快的那一批」来源 → 把关 → 并进数据分支 live-data → 有新的才叫 pages-deploy 部署一次。
-# 不往 main 提交，不用任何密钥。开关是 live-data 分支里的 开关.txt，没有就当「停」。说明见 README「每小时快讯」。
-#   停：    gh workflow run live.yml -f action=停        不再抓，网上那一块清空
-#   退回：  gh workflow run live.yml -f action=退回      撤下最近一批，开关不动
-# 或者在网页上点：Actions → live → Run workflow。
+# 快讯：抓「快的那一批」来源 → 把关 → 并进数据分支 live-data → 网上该变了才叫 pages-deploy 部署一次。
+# 不往 main 提交，不用任何密钥。开关是 live-data 分支里的 开关.txt，没有就当「停」。说明见 README「快讯」。
+# 排的是每小时一次，GitHub 常常晚到、漏跑，实际一天多次。
+#   停：    gh workflow run live.yml -f action=停                       不再抓，网上那一块清空
+#   退回：  gh workflow run live.yml -f action=退回                     撤下最近一批，开关不动
+#   撤下：  gh workflow run live.yml -f action=撤下 -f url=原文网址     撤下一条，以后也不收
+# 或者在网页上点：Actions → live → Run workflow。这三样都守到网上真的变了才算完，变绿就是成了，变红就照运行页上写的做。
 name: live
 
 on:
@@ -11,27 +13,27 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 做什么
+        description: 做什么。填了下面的网址，这里就要选「撤下」
         type: choice
         default: 跑一次
-        options: [跑一次, 开, 停, 退回, 撤下]
+        options: [跑一次, 开, 停, 退回, 撤下, 清空]
       url:
-        description: 撤下哪一条：填原文网址。别的不用填
+        description: 只有「撤下」要填：原文网址，或者 live.json 里那条的 id
         required: false
 
 permissions:
   contents: write     # 推数据分支 live-data
   actions: write      # 叫 pages-deploy 部署
 
-concurrency:          # 每小时那条一次只跑一个；人下的命令不排队，说停就停
-  group: ${{ contains(fromJSON('["开", "停", "退回", "撤下"]'), inputs.action) && format('live-{0}', github.run_id) || 'live' }}
+concurrency:          # 定时那条一次只跑一个；人下的命令不排队，说停就停
+  group: ${{ contains(fromJSON('["开", "停", "退回", "撤下", "清空"]'), inputs.action) && format('live-{0}', github.run_id) || 'live' }}
   cancel-in-progress: false
 
 jobs:
   live:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45     # 平常一两分钟；要守着网上看它变了没有的时候，最多多等 12 分钟
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,5 +43,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ACTION: ${{ inputs.action || '跑一次' }}
-          URL: ${{ inputs.url }}
-        run: python3 快讯/快讯.py "$ACTION" "$URL"
+        # 网址从事件文件里读，不放进 env：env 会印在公开的运行记录里，要撤下的标题多半就写在网址里
+        run: python3 快讯/快讯.py "$ACTION" "$(jq -r '.inputs.url // empty' "$GITHUB_EVENT_PATH")"

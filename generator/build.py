@@ -1104,7 +1104,8 @@ INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 <p class="q-status" id="q-status" role="status" hidden></p>
 
 <main id="main">
-<script src="assets/live.js" async></script>
+<script src="assets/live-data.js"></script>
+<script src="assets/live.js"></script>
 <section class="front sec" id="front" aria-live="polite">
   <div class="blk-lead">
     <div class="sec-head"><h2 class="blk-h" data-i="hLead">Schlagzeile</h2></div>
@@ -1226,7 +1227,7 @@ ABOUT_TMPL = HEAD_TMPL + """
   </ul>
 
   <h2>版权与免责声明</h2>
-  <p>本站<strong>只收录「中文标题 + 一句话摘要 + 原文直链」</strong>，不翻译全文、不托管任何原文正文。所有内容的版权归原作者及原发布机构所有，请以原文链接所指页面为准。</p>
+  <p>本站<strong>只收录标题（原文和译文）、一句话摘要、一小段原文引句和原文直链</strong>，不翻译全文、不托管任何原文正文；首页最上面的「最新」只有原文标题和链接。所有内容的版权归原作者及原发布机构所有，请以原文链接所指页面为准。</p>
   <p><a href="/review/">Review</a> 栏目是例外：文章由本站自己写成（AI 辅助），讲我们读过、试过的一篇文章；只短引原句并附链接，同样不转载、不翻译全文。</p>
   <p>摘要由机器辅助生成，可能存在偏差；点击标题即可跳回原始出处。若您是权利人并认为某条收录不妥，请通过下方纠错通道提出，确认后我们会立即移除。</p>
 
@@ -1234,8 +1235,22 @@ ABOUT_TMPL = HEAD_TMPL + """
   <p>发现事实错误、失效链接或分类不当，请到 GitHub 仓库的 issue 区留言：</p>
   <p><a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">{{ISSUES_URL}}</a></p>
 
+  <section id="live">
+  <h2>「最新 · 欧洲」：自动收集</h2>
+  <p>首页最上面那一块和<a href="agents/">快讯接口</a>是程序自己做的：一天多次去几十家媒体和机构公开的订阅源里取标题，按写死的规则挑，<strong>上网之前没有人过目</strong>，会有错，题材和「欧洲」的归类也会有错。里面只有原文标题、来源、时间和原文链接，不写摘要，不翻译，不转载正文。标题和文章归各来源所有。</p>
+  <p><strong>报错、要求撤下</strong>：把那条的原文网址写邮件寄来（地址在下面的 <a href="#impressum">Impressum</a>），或者到 <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">GitHub 的 issue 区</a>留言，issue 谁都看得到。我们收到就尽快看，但没法承诺几小时以内。确认以后就撤：一般一刻钟内从网站上消失，同一篇以后也不会再收进来。</p>
+
+  <h2 lang="de" id="live-de">„Neueste Meldungen · Europa“: automatisch gesammelt</h2>
+  <p lang="de">Der oberste Block der Startseite und die <a href="agents/">zugehörige Schnittstelle</a> entstehen automatisch: Ein Programm holt mehrmals täglich Überschriften aus den öffentlichen Feeds von einigen Dutzend Medien und Institutionen und wählt nach festen Regeln aus. <strong>Vor der Veröffentlichung prüft das niemand</strong>; Fehler kommen vor, auch bei der Zuordnung zu Themen und zu Europa. Gezeigt werden nur Originalüberschrift, Quelle, Zeitpunkt und Link zum Original, keine Zusammenfassung, keine Übersetzung, kein Artikeltext. Überschriften und Artikel gehören den jeweiligen Quellen.</p>
+  <p lang="de"><strong>Fehler melden oder Entfernung verlangen:</strong> Schicken Sie uns die Adresse des Originalartikels per E-Mail (siehe <a href="#impressum">Impressum</a>) oder schreiben Sie ein <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">Issue auf GitHub</a>, das ist öffentlich sichtbar. Wir sehen es uns so bald wie möglich an, können aber keine Frist in Stunden zusagen. Ist der Fall bestätigt, entfernen wir den Eintrag: Er verschwindet in der Regel innerhalb einer Viertelstunde von der Website und wird nicht wieder aufgenommen.</p>
+
+  <h2 lang="en" id="live-en">“Latest · Europe”: collected automatically</h2>
+  <p lang="en">The block at the top of the home page and the <a href="agents/">matching API</a> are produced by a program: several times a day it reads headlines from the public feeds of a few dozen media outlets and institutions and picks by fixed rules. <strong>Nobody reviews them before they appear</strong>; there will be mistakes, including in the topic and “Europe” labels. It shows only the original headline, the source, the time and a link to the original: no summary, no translation, no article text. Headlines and articles belong to their sources.</p>
+  <p lang="en"><strong>Report an error or ask for removal:</strong> send us the address of the original article by e-mail (see <a href="#impressum">Impressum</a>) or open an <a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">issue on GitHub</a>, which is publicly visible. We look at it as soon as we can but cannot promise a deadline in hours. Once confirmed, we remove the entry: it normally disappears from the site within a quarter of an hour and is not collected again.</p>
+  </section>
+
   <h2>AI 辅助标注</h2>
-  <p>本站的<strong>筛选、摘要与翻译由 AI 辅助完成</strong>，人工复核正在进行中。每条卡片附带的英文原文引句用于降低机器转述失真，也欢迎你监督。</p>
+  <p>本站的<strong>筛选、摘要与翻译由 AI 辅助完成</strong>，可能有误，不保证每一条都有人逐条核对过。卡片附带的原文引句是给你自己核对用的，也欢迎你监督。首页的「最新」不用 AI 写任何东西，只按规则挑原文标题，<a href="#live">没有人过目</a>。</p>
 
   <h2 id="impressum">Impressum</h2>
   <p lang="de">Angaben gemäß § 5 DDG<br>Xiaoxi Sun<br>Beilstein, Deutschland<br>E-Mail: <a href="mailto:sun.xiaoxi2039@gmail.com">sun.xiaoxi2039@gmail.com</a><br>Verantwortlich für den Inhalt: Xiaoxi Sun</p>
@@ -1256,7 +1271,7 @@ ABOUT_TMPL = HEAD_TMPL + """
 
 <footer>
   <div class="container">
-    <div class="links">{{SITE_NAME}} · <a href="index.html">时间线</a> · AI 辅助筛选，人工复核中</div>
+    <div class="links">{{SITE_NAME}} · <a href="index.html">时间线</a> · AI 辅助筛选，可能有误</div>
   </div>
 </footer>
 </body>
@@ -1878,10 +1893,11 @@ def build_llms_txt(seed, items, sources):
   日期新→旧、同日内新→旧；条目字段同 latest.json，另含 `rubriken`（栏目键列表）；`selected=true` 表示曾进过精选，营销栏目里没进精选的条目为 false。
 - [%(site)s/feed.xml](%(site)s/feed.xml)：RSS 2.0，中文标题 + 原文链接，三语摘要在 content:encoded；
   `<category>` 分「精选」与「24h」两档。
-- [%(site)s/api/%(v)s/live.json](%(site)s/api/%(v)s/live.json)：快讯，最近 72 小时的 AI 新闻标题，新→旧，每小时自动更新一次。
+- [%(site)s/api/%(v)s/live.json](%(site)s/api/%(v)s/live.json)：快讯，最近 72 小时的 AI 新闻标题，新→旧，一天多次自动更新。
   和上面的精选是两回事：只有标题（原文语言）、来源、时间、题材和原文链接，不写摘要、不翻译，按规则挑、没有人工过目。
-  结构 `{api_version, status, generated_at_utc, window_hours, counts.{items,europa}, topics, items[]}`；
-  `status` 是 `live`（在更新）或 `paused`（停着，`items` 为空）；没有新条目就不更新，`generated_at_utc` 会早几个小时。
+  结构 `{api_version, status, generated_at_utc, built_at_utc, window_hours, counts.{items,europa}, topics, items[]}`；
+  `status` 是 `live`（在更新）或 `paused`（停着，`items` 为空）；没有新条目就不更新，`generated_at_utc`（上次收新闻）会早几个小时；
+  `built_at_utc` 是这份文件拼出来的时间。标题归各来源所有；报错、要求撤下见 [关于页](%(site)s/about.html#live)，撤下的条目会从文件里消失，存了副本的请跟着删。
   每条含 id、title、lang、url、source.{name,domain,country}、published_utc、topic（键，三语名称在 `topics` 里）、
   europa（欧洲媒体和机构发的，或者标题点到欧洲）、about_europe（标题讲的就是欧洲的事）、n_sources 与 also_reported_by（几家在报，只认同一种语言的）、
   event（同一件事的编号：几种语言各报一条的，写的是同一个；只在当前这一份里有效）。一家来源最多 10 条。
@@ -1937,7 +1953,7 @@ AGENTS_TMPL = """<!doctype html>
 </header>
 
 <main class="container api" id="main">
-  <p>{{SITE_NAME}} 首先是给机器读的。下面的地址，两个 <code>live</code> 每小时自动更新，其余随每次发布更新，直接 <code>curl</code> 即可，
+  <p>{{SITE_NAME}} 首先是给机器读的。下面的地址，两个 <code>live</code> 一天多次自动更新，其余随每次发布更新，直接 <code>curl</code> 即可，
   不需要 key、不需要 UA 伪装。<strong>接口一旦公布就不破坏</strong>：只增字段，要改就开 <code>/api/v2/</code>。</p>
 
   <h2>八个地址</h2>
@@ -1954,7 +1970,7 @@ AGENTS_TMPL = """<!doctype html>
     <tr><td><a href="/feed.xml"><code>/feed.xml</code></a></td>
         <td>RSS 2.0，中文标题 + 原文链接，三语摘要在 <code>content:encoded</code></td><td>XML</td></tr>
     <tr><td><a href="/api/v1/live.json"><code>/api/v1/live.json</code></a></td>
-        <td>快讯：最近 72 小时的 AI 新闻标题，每小时自动更新。只有原文标题、来源、时间、题材和链接，按规则挑、没有人工过目；<code>status</code> 为 <code>paused</code> 表示停着</td><td>JSON</td></tr>
+        <td>快讯：最近 72 小时的 AI 新闻标题，一天多次自动更新。只有原文标题、来源、时间、题材和链接，按规则挑、没有人工过目；<code>status</code> 为 <code>paused</code> 表示停着。报错、要求撤下见<a href="/about.html#live">关于页</a>，撤下的会从文件里消失</td><td>JSON</td></tr>
     <tr><td><a href="/api/v1/live.xml"><code>/api/v1/live.xml</code></a></td>
         <td>同一份快讯的 RSS 2.0</td><td>XML</td></tr>
     <tr><td><a href="/llms.txt"><code>/llms.txt</code></a></td>
@@ -1986,6 +2002,7 @@ curl -s https://{{DOMAIN}}/feed.xml | head -40</pre>
     <tr><td><code>europa</code> / <code>about_europe</code>（live.json）</td>
         <td>是不是欧洲的消息（欧洲媒体和机构发的，或者标题点到欧洲） / 标题讲的就是欧洲的事。</td></tr>
     <tr><td><code>event</code>（live.json）</td><td>同一件事的编号：几种语言各报一条的，写的是同一个。只在当前这一份里有效。</td></tr>
+    <tr><td><code>generated_at_utc</code> / <code>built_at_utc</code>（live.json）</td><td>上次收新闻的时间 / 这份文件拼出来的时间。</td></tr>
     <tr><td><code>topic</code> / <code>lang</code>（live.json）</td><td>题材的键，三语名称在 <code>topics</code> 里 / 标题的语言。</td></tr>
     <tr><td><code>rubriken</code>（archive.json）</td><td>栏目键：marketing / unternehmen / china / modelle / robotik / forschung，一条可属多个。</td></tr>
   </table>

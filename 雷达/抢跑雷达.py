@@ -9,7 +9,7 @@
 #   AI_RADAR_OUT   换输出目录，缺省放在数据目录里，不弄脏仓根
 #   AI_RADAR_CI=1  云端定时任务用：先接上一轮的台账（见 last_round），末尾不刷新本机面板
 # 改完跑一遍：python3 雷达/单元测试.py
-import collections, itertools, json, os, queue, re, time, hashlib, subprocess, sys, threading, urllib.error, urllib.request, urllib.parse
+import collections, itertools, json, os, queue, re, time, hashlib, subprocess, sys, threading, urllib.error, urllib.request, urllib.parse, zlib
 import html as _html
 from datetime import datetime, timezone, timedelta
 
@@ -43,7 +43,7 @@ RSS_FEEDS = [
     ("HuggingFace博客", "https://huggingface.co/blog/feed.xml", "AI"),
     ("通义Qwen博客", "https://qwenlm.github.io/blog/index.xml", "AI"),
     ("DeepMind", "https://deepmind.google/blog/rss.xml", "AI"),
-    ("Google AI", "https://blog.google/technology/ai/rss/", "AI"),
+    ("Google AI", "https://blog.google/innovation-and-ai/technology/ai/rss/", "AI"),
     ("微软AI", "https://news.microsoft.com/source/topics/ai/feed/", "AI"),
     ("GitHub官方博客", "https://github.blog/ai-and-ml/feed/", "AI"),
     ("NVIDIA生成式AI", "https://developer.nvidia.com/blog/category/generative-ai/feed/", "AI"),
@@ -59,7 +59,7 @@ RSS_FEEDS = [
     ("Golem", "https://www.golem.de/rss.php", "欧洲"),
     ("Tech.eu", "https://tech.eu/feed/", "欧洲"),
     ("TheRegister", "https://www.theregister.com/headlines.atom", "欧洲"),
-    ("Sifted", "https://sifted.eu/feed/", "欧洲·创投"),
+    ("Sifted", "https://sifted.eu/feed", "欧洲·创投"),
     ("欧洲央行ECB", "https://www.ecb.europa.eu/rss/press.html", "金融"),
     ("SAP新闻室", "https://news.sap.com/feed/", "德企"),
     ("Bosch新闻室", "https://www.bosch-presse.de/pressblog/de/rss.xml", "德企"),
@@ -400,11 +400,60 @@ def site_of(url):
     return ".".join((urllib.parse.urlsplit(url).hostname or "").split(".")[-2:])
 
 
-def _get(url, headers, timeout, end):
+HOSTNAME = re.compile(r"(?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9])?\.)+[a-z](?:[a-z0-9-]*[a-z0-9])")
+_INSIDE = re.compile(r"\.(?:localhost|local|localdomain|internal|intranet|lan|home|corp|private|test|invalid|example|arpa|onion)$")
+
+
+def may_follow(url, own=None):
+    """对方让我们转去这个网址，跟不跟。只看地址，不发请求。
+    跟的：http(s)、平常那两个端口、公网上的域名；own 给了，还得在这几个域名底下。直接写 IP 的、本机和内网的名字、带用户名的，都不跟。"""
+    try:
+        p = urllib.parse.urlsplit(url)
+        host, port = (p.hostname or "").rstrip("."), p.port
+    except ValueError:
+        return False
+    if p.scheme not in ("http", "https") or p.username is not None or p.password is not None or port not in (None, 80, 443):
+        return False
+    if not HOSTNAME.fullmatch(host) or _INSIDE.search(host):
+        return False
+    return own is None or any(host == h or host.endswith("." + h) for h in own)
+
+
+class _Follow(urllib.request.HTTPRedirectHandler):
+    """跟过去之前先看地址。不该跟的，当对方回了个错，这一路这一轮算没抓到。"""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        own = getattr(req, "own", None)
+        if not may_follow(newurl, own):
+            raise urllib.error.HTTPError(req.full_url, code, "要转到别处去，没跟", headers, fp)
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            new.own = own
+        return new
+
+
+_opener = urllib.request.build_opener(_Follow)
+
+
+def unzip(raw):
+    """对方压缩过的内容 → 原文。拆开以后太大的不收，拆到一半就没了的算没收完。"""
+    d = zlib.decompressobj(31)
+    try:
+        out = d.decompress(raw, MAX_BYTES + 1)
+    except zlib.error as e:
+        raise ValueError(f"压缩包拆不开：{e}")
+    if len(out) > MAX_BYTES:
+        raise ValueError(f"超过 {MAX_BYTES // 2 ** 20} MB，不收")
+    if not d.eof:
+        raise ConnectionError("没收完就断了")
+    return out
+
+
+def _get(url, headers, timeout, end, own=None):
     """请求一次。边收边看时间和大小：有的服务器隔几秒才吐几个字节，光靠连接超时拦不住。"""
     until = min(end, time.monotonic() + timeout)
     req = urllib.request.Request(url, headers={**UA, **headers})
-    with urllib.request.urlopen(req, timeout=max(0.1, until - time.monotonic())) as r:
+    req.own = own
+    with _opener.open(req, timeout=max(0.1, until - time.monotonic())) as r:
         raw, want = bytearray(), r.length          # want：对方报的长度，没报就是 None
         while len(raw) != want:
             part = r.read1(65536)
@@ -417,10 +466,12 @@ def _get(url, headers, timeout, end):
                 raise TimeoutError(f"{timeout} 秒没收完")
         if want and len(raw) < want:
             raise ConnectionError("没收完就断了")
+        if (r.headers.get("Content-Encoding") or "").lower() in ("gzip", "x-gzip"):
+            raw = unzip(raw)
         return Page(r.status, decode_feed(bytes(raw), r.headers.get("Content-Type")), r.headers.get("ETag"), r.headers.get("Last-Modified"))
 
 
-def _get_patiently(url, headers, timeout, end):
+def _get_patiently(url, headers, timeout, end, own=None):
     """抓一个网址，出错就歇一下再试。403、404 不再试：再敲一次也不会给，只会招人烦。
     对方说来得太勤（429），或者让过一阵再来（503 带 Retry-After），这一轮就不再找这家网站，它剩下的网址也不抓了。"""
     site = site_of(url)
@@ -428,7 +479,7 @@ def _get_patiently(url, headers, timeout, end):
         raise ConnectionError(f"{site} 刚回了 {_told_off[site]}，这一轮不再找它")
     for n in range(TRIES):
         try:
-            return _get(url, headers, timeout, end)
+            return _get(url, headers, timeout, end, own)
         except urllib.error.HTTPError as e:
             e.close()
             if e.code == 304:                      # 带着 ETag 问的，对方说没变
@@ -447,8 +498,9 @@ def _get_patiently(url, headers, timeout, end):
     raise err
 
 
-def fetch_all(urls, limit, timeout=25, headers=None):
+def fetch_all(urls, limit, timeout=25, headers=None, own=None):
     """一起抓一批网址，返回同样长、同样顺序的结果：抓到的是 Page，没抓到的是异常。headers：{网址: 额外的请求头}。
+    own：{网址: 它自己的几个域名}，给了的，对方让转到别家去就不跟。
     最多等 limit 秒。还卡着的那几个不等了，它们在后台线程里，程序结束时一起停。"""
     end = time.monotonic() + limit
     out = [TimeoutError("时间用完，没抓到")] * len(urls)
@@ -472,7 +524,7 @@ def fetch_all(urls, limit, timeout=25, headers=None):
                 if time.monotonic() >= end:
                     return
                 try:
-                    out[i] = _get_patiently(urls[i], (headers or {}).get(urls[i], {}), timeout, end)
+                    out[i] = _get_patiently(urls[i], (headers or {}).get(urls[i], {}), timeout, end, (own or {}).get(urls[i]))
                 except Exception as e:
                     out[i] = e
 

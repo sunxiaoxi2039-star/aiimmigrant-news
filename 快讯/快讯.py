@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-# 快讯 —— 每小时把新消息的标题放上网。只放原文标题、来源、时间、链接；不写摘要，不翻译，不用模型，不用钥匙
+# 快讯 —— 一天多次，自动把新消息的标题放上网。只放原文标题、来源、时间、链接；不写摘要，不翻译，不用模型，不用钥匙
 #
 # 一条消息怎么走：
-#   跑一次  live.yml 每小时做：抓「快的那一批」来源 → 把关 → 并进数据分支 live-data → 有新的才叫 pages-deploy 部署一次
-#   拼      pages-deploy.yml 每次部署都做：把 main 的页面和数据分支里最新的快讯拼在一起，写出 api/v1/live.json 和 live.xml
+#   跑一次  live.yml 定时做（排的是每小时，GitHub 常常晚到）：抓「快的那一批」来源 → 把关 → 并进数据分支 live-data → 网上该变了才叫 pages-deploy 部署一次
+#   拼      pages-deploy.yml 每次部署都做：把 main 的页面和数据分支里最新的快讯拼在一起，写出 api/v1/live.json、live.xml 和首页小块的 assets/live-data.js
 # 数据和开关都在 live-data 分支，不往 main 提交，所以挡不住每天的正式稿。
 # 开关是那个分支里的 开关.txt，第一行写「开」或「停」。没有这个分支、没有这个文件，都当「停」。
 #
-#   python3 快讯/快讯.py 开 | 停 | 退回 | 撤下 网址      在 GitHub 网页上点也一样：Actions → live → Run workflow
-#   python3 快讯/快讯.py 看                              列出现在该在网上的条目，什么都不写
+#   python3 快讯/快讯.py 开 | 停 | 退回 | 撤下 网址 | 清空      在 GitHub 网页上点也一样：Actions → live → Run workflow
+#   python3 快讯/快讯.py 看                                     列出现在该在网上的条目，什么都不写
 # 出错宁可少放，不许放错。改完跑一遍：python3 快讯/单元测试.py
-import collections, contextlib, email.utils, hashlib, html, json, os, random, re, subprocess, sys, time
+import collections, contextlib, email.utils, hashlib, html, json, os, random, re, signal, subprocess, sys, time
 import unicodedata, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -31,10 +31,14 @@ FETCH_LIMIT = 240           # 全部来源一共最多抓几秒
 TIMEOUT = 25                # 一个网址最多等几秒
 GOOD_SHARE = 0.5            # 答得上来的不到这个比例，这一轮不算数
 PER_SITE = 10               # 72 小时里，一家最多占几条
-FLOOD = (25, 5)             # 一次新来的多过 25 + 5 × 距上次成功的小时数，就是不对劲（最忙的时候一小时十来条）
-FAILS_MAX = 3               # 连着几小时没更新成就停下来
+PARSE_LIMIT = 10            # 一家的订阅源最多读几秒（真的最多 0.04 秒）
+FLOOD = 25                  # 一家一次新来的多过这么多条，就是它自己不对劲：只丢这一家的（真数据里，一家 72 小时最多 19 条）
+FLOOD_ALL = (30, 12)        # 别家加起来多过 30 + 12 × 距上次成功的小时数：整个停下（最忙的两天，隔 4 小时最多新 38 条，隔 12 小时 60 条；来源齐了估计再多七成）
+FAILS_MAX = 3               # 连着几次没更新成就停下来
+QUIET_H = 12                # 开着，却这么多小时没更新过：部署的时候提醒一句
 DEPLOY_EVERY = 3600         # 两次部署至少隔几秒
-KEEP_DAYS = 14              # 见过的、撤下的记几天，免得旧文换个时间又冒出来
+SETTLE = 720                # 停、撤下、退回以后，守着网上看它变了没有，最多几秒
+KEEP_DAYS = 14              # 见过的记几天，免得旧文换个时间又冒出来。人撤下的不在此列，一直记着
 TITLE = (12, 220)           # 标题太短、太长都不放
 
 
@@ -152,7 +156,8 @@ def sure_date(raw):
 
 
 # ---------- 解析 ----------
-_ENTRY = re.compile(r"<(item|entry)\b[^>]*>.*?</\1\s*>", re.S)
+_ENTRY = re.compile(r"<(item|entry)\b[^>]*>|</(item|entry)\s*>")
+_KNOWN = re.compile(r"<(?:title|link|guid|category|dc:creator|dc:type|author|name|prefix|description|summary|(?:\w+:)?(?:pubDate|published|issued|date|updated|modified))\b")
 _END = re.compile(r"</(?:rss|feed|(?:\w+:)?RDF)\s*>", re.I)
 _DATES = [re.compile(rf"<(?:\w+:)?(?:{tag})\b[^>]*>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</", re.S)
           for tag in ("pubDate", "published|issued", "date", "updated|modified")]
@@ -186,11 +191,33 @@ def tidy(entry):
     return body[:end] + more + body[end:]
 
 
+def entries(text):
+    """订阅源里的一条一条。一个开头配一个结尾，配不上的抛 ValueError。
+    同一条里标签开了几百次、注释只开不关的也不收：后面是一个开头找一遍结尾，找不到就越读越慢，一家就能拖死整轮。"""
+    out, start = [], None
+    if text.count("<!--") > text.count("-->") + 20:
+        raise ValueError("注释没闭合")
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    for m in _ENTRY.finditer(text):
+        if bool(m.group(1)) == (start is not None):
+            raise ValueError("标签没闭合")
+        if m.group(1):
+            start = m.start()
+        else:
+            out.append(text[start:m.end()])
+            start = None
+            if len(_KNOWN.findall(out[-1])) > 300:          # 真的最多几十个
+                raise ValueError("标签没闭合")
+    if start is not None:
+        raise ValueError("标签没闭合")
+    return out
+
+
 def read_feed(feed, text):
     """订阅源 → [{title, url, pub（UTC 时刻或 None）, lead, paid, filed}]。半截的、不是订阅源的，抛 ValueError：这一家这一轮不算。"""
     if not _END.search(text[-3000:]):
         raise ValueError("没收全，或者不是订阅源")
-    found = [m.group(0) for m in _ENTRY.finditer(re.sub(r"<!--.*?-->", "", text, flags=re.S))][:radar.ENTRIES_MAX]
+    found = entries(re.sub(r"\s+", " ", text))[:radar.ENTRIES_MAX]      # 一长串空白也会越读越慢，先收成一个
     if not found:
         raise ValueError("一条都没有")
     rows = radar.parse_feed(feed, "\n".join(map(tidy, found)))
@@ -220,7 +247,7 @@ def words(s):
         marks = marks + 1 if kind in ("Mn", "Me") else 0
         if c.isspace():
             out.append(" ")
-        elif kind not in ("Cc", "Cf", "Cs", "Co") and marks < 3:           # 叠一串音标的，只留头两个
+        elif kind not in ("Cc", "Cf", "Cs", "Co", "Cn") and marks < 3:     # 叠一串音标的，只留头两个；Cn 里的 U+FFFF 会弄坏整份 XML
             out.append(c)
     return " ".join("".join(out).split())
 
@@ -514,11 +541,32 @@ def twin(a, b):
     return versions_of(a["title"]) == versions_of(b["title"]) and len(ga & gb) >= 0.8 * max(1, len(ga | gb)) and not same.renamed(a["title"], b["title"])
 
 
+_UUID = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")
+_SERIAL = re.compile(r"(?<![^/_.-])\d{6,}(?![^/_.])")
+_DAY = re.compile(r"(?:20\d\d|2[4-9])(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])")
+
+
+def number(url):
+    """网址里那串文章编号，写成「哪家|编号」：来源改了标题，网址常跟着变，这串不变（t3n、heise、Golem、F.A.Z. 都这样）。没有的返回空的。
+    只认六位以上、前后都有分隔的；日期和整千的数不认，那多半是标题里的字。"""
+    path = urllib.parse.urlsplit(url).path
+    found = _UUID.findall(path) or [n for n in _SERIAL.findall(path) if not n.endswith("000") and not _DAY.fullmatch(n)]
+    return "|".join([radar.site_of(url), *found]) if found else ""
+
+
+def prints(url, title=""):
+    """一条消息的几个指纹，都是哈希：网址；哪家＋文章编号；标题（只看字母和数字）。撤下名单里记的就是它们，对上一个就算。"""
+    key = radar.story_key(title, url)
+    return [url_id(url)] + [hashlib.sha256(f"{kind}|{x}".encode()).hexdigest()[:16] for kind, x in (("编号", number(url)), ("标题", key)) if x]
+
+
 # ---------- 数据分支里存的东西 ----------
 # items  放过的条目：id、title、url、feed（雷达里的名字）、pub（发布时间）、at（哪一轮收的）、filed（这家自己归在 AI 栏）、w（导语里的词，见 stems）
-# state  ok 上次成功的时间；fails 连着没成的几次；sites 每家网站上次什么时候问的、歇到几点；feeds 每路的 ETag；
-#        seen 放过的条目最早的发布时间；blocked 撤下的，不许再回来；deploy 上次叫部署是什么时候、数据新到几点；rules 规则的指纹
-Store = collections.namedtuple("Store", "tip on note items state")
+# state  ok 上次成功的时间；fails 连着没成的几次；sites 每家网站上次什么时候问的、歇到几点；feeds 每路的 ETag；rules 规则的指纹；
+#        seen 放过的条目最早的发布时间；blocked 一家刷屏时挡下的，记 14 天；deploy 上次叫部署是什么时候、数据新到几点、网上该有哪几条
+# book   人撤下过的，{指纹: 哪一天}，见 prints。不过期，停了、清空了也留着
+# mended 坏了、从历史里换回来的是哪几个文件，只有人下命令的时候才修，见 load
+Store = collections.namedtuple("Store", "tip on note items state book mended", defaults=({}, ()))
 EMPTY = Store("", False, "", [], {})
 Reply = collections.namedtuple("Reply", "src url rows page error")       # rows：读出来的条目；None＝对方说没变，或者没成
 
@@ -551,22 +599,42 @@ def due(state, now):
     return [(src, url) for _, src, url in turn.values()], list(wait.values()), rest
 
 
+# 报上网址，对方有事找得到人；要压缩过的，十家一轮从六百多 KB 降到一百多
+WHO = {"User-Agent": f"Mozilla/5.0 (compatible; FeedReader/1.0; +{SITE}/about.html)", "Accept-Encoding": "gzip"}
+
+
+@contextlib.contextmanager
+def at_most(seconds):
+    """里头的事最多做这么久，到点就打断。"""
+    def ring(*_):
+        raise TimeoutError(f"读了 {seconds} 秒还没读完")
+    was = signal.signal(signal.SIGALRM, ring)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, was)
+
+
 def ask(turn, state):
-    """把该问的问一遍，返回 [Reply]。带上次的 ETag；一家一次，失败不重试。"""
+    """把该问的问一遍，返回 [Reply]。带上次的 ETag；一家一次，失败不重试；让转到别家网站去的不跟。"""
     radar.TRIES = 1
     known = state.get("feeds", {}) if state.get("rules") == rules_id() else {}
     heads = {}
     for _, url in turn:
         rec = known.get(url, {})
-        heads[url] = {k: v for k, v in (("If-None-Match", rec.get("etag")), ("If-Modified-Since", rec.get("modified"))) if v}
+        heads[url] = {**WHO, **{k: v for k, v in (("If-None-Match", rec.get("etag")), ("If-Modified-Since", rec.get("modified"))) if v}}
+    own = {url: (*src.hosts, radar.site_of(url)) for src, url in turn}
     out = []
-    for (src, url), page in zip(turn, radar.fetch_all([u for _, u in turn], FETCH_LIMIT, TIMEOUT, heads)):
+    for (src, url), page in zip(turn, radar.fetch_all([u for _, u in turn], FETCH_LIMIT, TIMEOUT, heads, own)):
         rows, error = None, None
         if isinstance(page, Exception):
             error, page = page, None
         elif page.status != 304:
             try:
-                rows = read_feed(src.feed, page.text)
+                with at_most(PARSE_LIMIT):
+                    rows = read_feed(src.feed, page.text)
             except Exception as e:                          # 一家的内容怪，只丢这一家
                 error, page = e, None
         out.append(Reply(src, url, rows, page, error))
@@ -594,13 +662,19 @@ def rest_until(error, n, now):
 def blame(error):
     """一句话说清一家为什么没成。"""
     code = getattr(error, "code", None)
-    return f"HTTP {code}" if code else str(getattr(error, "reason", "") or error or type(error).__name__)[:60]
+    return f"HTTP {code}" + ("，要转到别处去，没跟" if 300 <= code < 400 else "") if code else str(getattr(error, "reason", "") or error or type(error).__name__)[:60]
 
 
 class Round:
     """一轮的结果，写运行页用。trouble：这一轮不算数的原因；halt：得停下来的原因。"""
     def __init__(self):
-        self.new, self.dropped, self.bad, self.asked, self.good, self.trouble, self.halt = [], collections.Counter(), [], 0, 0, "", ""
+        self.new, self.dropped, self.bad, self.flood, self.asked, self.good, self.trouble, self.halt = [], collections.Counter(), [], [], 0, 0, "", ""
+
+
+def banned(store, id_, url, title=""):
+    """不许上网的：人撤下过的，或者那一家刷屏时挡下的。是就说出为什么，不是就是空的。"""
+    mine, blocked = (id_, *prints(url, title)), store.state.get("blocked", {})
+    return "撤下过的" if any(k in store.book for k in mine) else "刷屏时挡下的" if any(k in blocked for k in mine) else ""
 
 
 def update(store, replies, now, resting=0):
@@ -610,6 +684,7 @@ def update(store, replies, now, resting=0):
     sites, feeds = state.setdefault("sites", {}), state.setdefault("feeds", {})
     seen, blocked = state.setdefault("seen", {}), state.setdefault("blocked", {})
     items = {i["id"]: dict(i) for i in store.items}
+    numbered = {number(i["url"]): k for k, i in items.items()}
     r.asked, r.good = len(replies), sum(1 for x in replies if not x.error)
     r.bad = [f"{x.src.name}（{blame(x.error)}）" for x in replies if x.error]
     for x in replies:                                       # 谁答了、谁没答，不管这一轮算不算数都记下
@@ -622,7 +697,7 @@ def update(store, replies, now, resting=0):
         r.trouble = f"问了 {r.asked} 家，{r.good} 家答上来，另有 {resting} 家在歇着，这一轮不算数"
         return store._replace(state=state), r
 
-    fresh, marks = {}, {}
+    fresh, marks, done = {}, {}, set()
     for x in replies:
         if x.error:
             continue
@@ -632,20 +707,26 @@ def update(store, replies, now, resting=0):
             if not (title and url):
                 r.dropped["网址不对"] += 1
                 continue
-            id_ = url_id(url)
-            first = when(items.get(id_, {}).get("pub")) or when(seen.get(id_))
+            id_, no = url_id(url), number(url)
+            if id_ not in items and no:
+                id_ = numbered.setdefault(no, id_)          # 标题改了、网址跟着变的，还是那一条
+            if id_ in done:                                 # 一份订阅源里列了两遍的，听头一遍的，不然标题会来回变
+                r.dropped["同一家重复"] += 1
+                continue
+            first = min((t for t in (when(items.get(id_, {}).get("pub")), *(when(seen.get(k)) for k in prints(url))) if t), default=None)
             pub = min(pub, first) if pub and first else pub or first
-            why = "撤下过的" if id_ in blocked else why_not(x.src, title, url, pub, now, row["lead"], row["paid"], row["filed"])
+            why = banned(store, id_, url, title) or why_not(x.src, title, url, pub, now, row["lead"], row["paid"], row["filed"])
             early |= why == "时间比现在晚"
             if why:
                 if why != f"超过 {WINDOW_H} 小时":
                     items.pop(id_, None)                    # 放过的标题改了，改完不合规矩：撤
                 r.dropped[why] += 1
                 continue
+            done.add(id_)
             item = {"id": id_, "title": title, "url": url, "feed": x.src.feed, "pub": iso(pub), "at": iso(now), "filed": row["filed"], "w": stems(x.src, title, url, row["lead"])}
             if id_ in items:
-                items[id_].update(title=title, pub=item["pub"], filed=item["filed"], w=item["w"])
-            elif id_ not in fresh:
+                items[id_].update(title=title, url=url, pub=item["pub"], filed=item["filed"], w=item["w"])
+            else:
                 near = (i for i in (*items.values(), *fresh.values()) if radar.site_of(i["url"]) == radar.site_of(url))
                 if any(twin(i, item) for i in near):
                     r.dropped["同一家重复"] += 1
@@ -654,20 +735,26 @@ def update(store, replies, now, resting=0):
         if x.page and x.page.status != 304:
             marks[x.url] = {} if early else {"etag": x.page.etag, "modified": x.page.modified}      # 有提前写了时间的，下一轮要整份重读
 
+    for feed, n in collections.Counter(i["feed"] for i in fresh.values()).items():      # 先一家一家看：谁刷屏只丢谁的，别家照收
+        if n > FLOOD:
+            r.flood.append(f"{BY_FEED[feed].name} {n} 条")
+            r.dropped["一家刷屏"] += n
+            for k in [k for k, i in fresh.items() if i["feed"] == feed]:
+                blocked.update(dict.fromkeys((k, *prints(fresh.pop(k)["url"])), iso(now)))
     last = when(state.get("ok"))
-    known = last and state.get("rules") == rules_id()       # 第一次跑、改过规则：新条目本来就多
+    known = last and state.get("rules") == rules_id()       # 第一次跑、改过规则、人刚点了「开」：新条目本来就多
     hours = min(WINDOW_H, max(1.0, (now - last).total_seconds() / 3600)) if known else WINDOW_H
-    limit = FLOOD[0] + FLOOD[1] * hours
+    limit = FLOOD_ALL[0] + FLOOD_ALL[1] * hours
     if len(fresh) > limit:
         most = collections.Counter(BY_FEED[i["feed"]].name for i in fresh.values()).most_common(5)
-        r.halt = (f"一次多出 {len(fresh)} 条新的，{'按距上次成功 %.0f 小时算，' % hours if known else ''}最多该有 {limit:.0f} 条。"
-                  f"这一批一条都没放，也不会再收。最多的几家：{'、'.join(f'{n} {c} 条' for n, c in most)}")
-        blocked.update({k: iso(now) for k in fresh})
+        r.halt = (f"一次多出 {len(fresh)} 条新的，按距上次成功 {hours:.0f} 小时算，最多该有 {limit:.0f} 条。这一批一条都没放，也没记进哪本名单："
+                  f"看过没问题，再点「开」就会重新收。最多的几家：{'、'.join(f'{n} {c} 条' for n, c in most)}")
         return store._replace(state=state), r
 
     r.new = sorted(fresh.values(), key=lambda i: i["pub"], reverse=True)
     items.update(fresh)
-    seen.update({k: i["pub"] for k, i in items.items()})
+    for k, i in items.items():
+        seen.update(dict.fromkeys((k, *prints(i["url"])), i["pub"]))
     for url, mark in marks.items():
         feeds[url] = {"asked": feeds[url]["asked"], **{k: v for k, v in mark.items() if v}}
     state.update(ok=iso(now), rules=rules_id())
@@ -680,23 +767,30 @@ def update(store, replies, now, resting=0):
 
 
 # ---------- 对外的样子 ----------
-UPDATE = ("每小时自动更新一次，只有标题和链接，按规则挑，没有人工过目，可能有误；没有新条目就不更新。请别超过 1 次/分钟。"
-          " / DE: Stündlich automatisch aktualisiert, nur Überschriften und Links, nach festen Regeln und ohne redaktionelle Prüfung; ohne neue Einträge keine Aktualisierung. Bitte höchstens 1 Abruf pro Minute."
-          " / EN: Updated automatically every hour: headlines and links only, picked by fixed rules, not reviewed by a person; no update when there is nothing new. Please keep to at most 1 request per minute.")
-LICENSE = "标题和文章归各来源所有；这里只列标题和原文链接。 / DE: Überschriften und Artikel gehören den jeweiligen Quellen. / EN: Headlines and articles belong to their sources."
+UPDATE = ("一天多次自动更新，只有标题和链接，按规则挑，没有人工过目，可能有误；没有新条目就不更新。请别超过 1 次/分钟。"
+          " / DE: Mehrmals täglich automatisch aktualisiert, nur Überschriften und Links, nach festen Regeln und ohne redaktionelle Prüfung; ohne neue Einträge keine Aktualisierung. Bitte höchstens 1 Abruf pro Minute."
+          " / EN: Updated automatically several times a day: headlines and links only, picked by fixed rules, not reviewed by a person; no update when there is nothing new. Please keep to at most 1 request per minute.")
+LICENSE = (f"标题和文章归各来源所有；这里只列标题和原文链接。报错、要求撤下：{SITE}/about.html#live"
+           f" / DE: Überschriften und Artikel gehören den jeweiligen Quellen. Fehler melden, Entfernung verlangen: {SITE}/about.html#live-de"
+           f" / EN: Headlines and articles belong to their sources. Report an error or ask for removal: {SITE}/about.html#live-en")
 
 
-def listed(store, now):
-    """现在该在网上的条目，新的在前。存着的每条都按现在的规则再过一遍：规则收紧了，旧的跟着下来。
-    同一件事、同一种语言只出一条，别家记在 also_reported_by 里；不同语言的各出一条，event 相同。"""
+def grouped(store, now):
+    """存着的条目按现在的规则再过一遍（规则收紧了，旧的跟着下来），同一件事的归到一起。
+    返回：[(条目, 来源, 发布时间, 语言, 标题)]；同一种语言的一组组；几种语言合起来的一组组。组里写的是前面那张单子的第几条，先放上网的在前。"""
     ok = []
     for i in store.items:
         src, pub = BY_FEED.get(i["feed"]), when(i["pub"])
-        if src and pub and i["id"] not in store.state.get("blocked", {}) and not why_not(src, i["title"], i["url"], pub, min(now, pub), filed=i.get("filed", False)):
+        if src and pub and not banned(store, i["id"], i["url"], i["title"]) and not why_not(src, i["title"], i["url"], pub, min(now, pub), filed=i.get("filed", False)):
             lang = lang_of(src, i["url"])
             ok.append((i, src, pub, lang, same.Head(i["title"], lang, pub, i.get("w", "").split())))
     ok.sort(key=lambda x: (x[0]["at"], x[0]["pub"], x[0]["id"]))        # 先放上网的那家当代表，不随后来的变
-    story, event = same.bundle([x[-1] for x in ok])
+    return ok, *same.bundle([x[-1] for x in ok])
+
+
+def listed(store, now):
+    """现在该在网上的条目，新的在前。同一件事、同一种语言只出一条，别家记在 also_reported_by 里；不同语言的各出一条，event 相同。"""
+    ok, story, event = grouped(store, now)
     first = {x: ok[group[0]][0]["id"] for group in event for x in group}
     rows = []
     for group in story:
@@ -721,10 +815,11 @@ def listed(store, now):
 
 
 def document(store, now):
-    """live.json 的内容。停着的时候 status 是 paused，一条都没有。"""
+    """live.json 的内容。停着的时候 status 是 paused，一条都没有。
+    generated_at_utc 是上次收新闻的时间；built_at_utc 是这份文件跟着部署拼出来的时间，由 splice 填，好认出网上是不是新的那一份。"""
     items = listed(store, now) if store.on else []
     return {"api_version": "v1", "status": "live" if store.on else "paused",
-            "generated_at_utc": store.state.get("ok") if store.on else None, "window_hours": WINDOW_H,
+            "generated_at_utc": store.state.get("ok") if store.on else None, "built_at_utc": None, "window_hours": WINDOW_H,
             "counts": {"items": len(items), "europa": sum(e["europa"] for e in items)}, "update": UPDATE, "license": LICENSE,
             "topics": {k: dict(zip(("zh", "de", "en"), v)) for k, v in (*TOPICS.items(), ("sonstiges", OTHER))}, "items": items}
 
@@ -741,7 +836,7 @@ def as_xml(doc):
     stamp = lambda s: email.utils.format_datetime(when(s), usegmt=True)
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">', "<channel>",
-           "<title>KI-Nachrichten · Gerade eben</title>", f"<link>{SITE}/</link>", f"<description>{esc(UPDATE)}</description>",
+           "<title>KI-Nachrichten · Neueste Meldungen</title>", f"<link>{SITE}/</link>", f"<description>{esc(UPDATE)}</description>",
            f'<atom:link href="{SITE}/api/v1/live.xml" rel="self" type="application/rss+xml"/>', f"<copyright>{esc(LICENSE)}</copyright>"]
     if doc["generated_at_utc"]:
         out.append(f"<lastBuildDate>{stamp(doc['generated_at_utc'])}</lastBuildDate>")
@@ -751,6 +846,18 @@ def as_xml(doc):
                    f'<pubDate>{stamp(e["published_utc"])}</pubDate><dc:creator>{esc(e["source"]["name"])}</dc:creator><dc:language>{esc(e["lang"])}</dc:language>'
                    + "".join(f"<category>{esc(x)}</category>" for x in labels) + "</item>")
     return "\n".join(out + ["</channel>", "</rss>"]) + "\n"
+
+
+FRONT_H = 24                # 首页小块只放这么多小时以内的
+
+
+def as_script(doc, now):
+    """首页小块的底稿 assets/live-data.js：欧洲的、一天以内的那些，只带小块用得着的几项。
+    跟着每次部署写好，页面读到 <main> 开头就有，小块先占好地方，下面的头条不会被顶得跳一下。没有可放的就是 null。"""
+    rows = [{k: e[k] for k in ("id", "title", "lang", "url", "source", "published_utc", "europa", "about_europe", "n_sources", "event")}
+            for e in doc["items"] if e["europa"] and now - when(e["published_utc"]) < timedelta(hours=FRONT_H)]
+    text = "{\"status\": \"live\", \"items\": [\n" + ",\n".join(json.dumps(e, ensure_ascii=False) for e in rows) + "\n]}" if rows else "null"
+    return f"window.LIVE_NOW = {text};\n".replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
 # ---------- 数据分支 ----------
@@ -769,50 +876,106 @@ def git(*args, data=None, check=True, env=None):
     return r.stdout.decode("utf-8", "replace") if check else r
 
 
-ABOUT = """这个分支只放每小时快讯的数据，由 live.yml 写，不和 main 合并。
+ABOUT = """这个分支只放快讯的数据，由 live.yml 写，不和 main 合并。
 
 - `开关.txt`：第一行「开」或「停」，后面是谁、什么时候、为什么
 - `条目.json`：最近几天放上网的条目
-- `状态.json`：每家来源上次什么时候问的、歇到几点，撤下过哪些
+- `状态.json`：每家来源上次什么时候问的、歇到几点，上次叫部署是什么时候
+- `撤下.json`：人撤下过哪些。只有指纹和日期，没有标题和网址；不过期
+
+别手动删这个分支：撤下的名单只存在这儿，删了，撤下过的会重新上网。要去掉历史里的旧标题，用 live 的「清空」。
 
 说明在 main 分支的 README，「快讯」一节。
 """
 
 
-def load():
-    """数据分支现在的样子。分支还不存在：空的，开关当「停」。读不到、文件坏了：抛 Lost。"""
+def sound(name, text):
+    """数据分支里一个文件的内容 → 里面的东西。没有这个文件、内容不对，抛 ValueError。"""
+    def texts(d):
+        return isinstance(d, dict) and all(isinstance(v, str) for v in d.values())
+    if text is None:
+        raise ValueError("没有这个文件")
+    try:
+        x = json.loads(text)
+    except RecursionError:
+        raise ValueError("套得太深")
+    if name == "条目.json":
+        good = isinstance(x, list) and all(isinstance(i, dict) and all(isinstance(i.get(k), str) for k in ("id", "title", "url", "feed"))
+                                           and when(i.get("pub")) and when(i.get("at")) and isinstance(i.get("w", ""), str) for i in x)
+    elif name == "撤下.json":
+        good = texts(x)
+    else:
+        part = x.get if isinstance(x, dict) else {}.get
+        good = isinstance(x, dict) and texts(part("seen", {})) and texts(part("blocked", {})) and isinstance(part("deploy", {}), dict) \
+            and all(isinstance(part(k, {}), dict) and all(isinstance(v, dict) for v in part(k, {}).values()) for k in ("sites", "feeds")) \
+            and isinstance(part("fails", []), list) and all(texts(f) and when(f.get("at")) and "why" in f for f in part("fails", []))
+    if not good:
+        raise ValueError("内容不对")
+    return x
+
+
+def blob(rev, name):
+    r = git("cat-file", "blob", f"{rev}:{name}", check=False)
+    return r.stdout.decode("utf-8") if r.returncode == 0 else None
+
+
+def rescue(name, tip):
+    """坏了的文件，从这个分支的历史里找回最后一份好的。一份好的都没有就是 None。"""
+    with contextlib.suppress(Lost):
+        if os.environ.get("GITHUB_ACTIONS"):                # 云端拉下来的只有最新一个提交，历史要另外要
+            git("fetch", "-q", "--no-tags", "--depth=500", "origin", f"refs/heads/{BRANCH}", check=False)
+        for rev in git("log", "-n", "500", "--format=%H", tip, "--", name, check=False).stdout.decode().split():
+            with contextlib.suppress(ValueError):
+                return sound(name, blob(rev, name))
+    return None
+
+
+def load(mend=False):
+    """数据分支现在的样子。分支还不存在：空的，开关当「停」。
+    文件坏了、少了：停着就当空的；开着就抛 Lost，宁可一条不放，也不能把撤下过的又放回去。
+    人下命令的时候 mend=True：坏的从历史里换回最后一份好的，换不回来就当空的，命令照样办得成，见 Store.mended。"""
     if not git("ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}").split():
         return EMPTY
     shallow = ["--depth=1"] if os.environ.get("GITHUB_ACTIONS") else []       # 本机的完整克隆不要弄成浅的
     git("fetch", "-q", "--no-tags", *shallow, "origin", f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}")
-    tip = git("rev-parse", f"refs/remotes/origin/{BRANCH}").strip()
-
-    def show(name):
-        r = git("cat-file", "blob", f"{tip}:{name}", check=False)
-        return r.stdout.decode("utf-8") if r.returncode == 0 else ""
+    tip, mended, got = git("rev-parse", f"refs/remotes/origin/{BRANCH}").strip(), [], {}
     try:
-        first, _, note = show("开关.txt").partition("\n")
-        items, state = json.loads(show("条目.json") or "[]"), json.loads(show("状态.json") or "{}")
-        if not isinstance(state, dict) or not all(isinstance(i, dict) and {"id", "title", "url", "feed", "pub", "at"} <= set(i) for i in items):
-            raise ValueError("内容不对")
-    except (ValueError, TypeError) as e:
-        raise Lost(f"数据分支里的文件坏了：{e}")
-    return Store(tip, first.strip() == "开", note.strip(), items, state)
+        first, _, note = (blob(tip, "开关.txt") or "").partition("\n")
+    except ValueError as e:
+        if not mend:
+            raise Lost(f"数据分支里的 开关.txt 坏了：{e}。点一次「停」或者「开」就会修好")
+        first, note = "停", ""
+        mended.append("开关.txt（当它是「停」）")
+    on = first.strip() == "开"
+    for name, none in (("条目.json", []), ("状态.json", {}), ("撤下.json", {})):
+        try:
+            got[name] = sound(name, blob(tip, name))
+        except ValueError as e:
+            if mend:
+                old = rescue(name, tip)
+                got[name] = none if old is None else old
+                mended.append(f"{name}（{'换回了历史里最后一份好的' if old is not None else '历史里没有好的，从空的重来' + ('，以前撤下过的请再撤一次' if name == '撤下.json' else '')}）")
+            elif on:
+                raise Lost(f"数据分支里的 {name} 坏了：{e}。点一次「停」或者「开」就会修好")
+            else:
+                got[name] = none
+    return Store(tip, on, note.strip(), got["条目.json"], got["状态.json"], got["撤下.json"], tuple(mended))
 
 
-def push(store, message):
-    """在 store.tip 上接一个提交推上去。推得上去返回 True；别的任务抢先推了返回 False。不强推。"""
+def push(store, message, afresh=False):
+    """在 store.tip 上接一个提交推上去。推得上去返回 True；别的任务抢先推了返回 False。不强推。
+    afresh 只有「清空」用：起一个没有来历的提交，换掉整个数据分支。只在分支还停在 store.tip 的时候才换得动，别的分支碰不到。"""
     rows = "[\n" + ",\n".join(json.dumps(i, ensure_ascii=False) for i in store.items) + "\n]\n"
     files = {"README.md": ABOUT, "开关.txt": f"{'开' if store.on else '停'}\n{store.note}\n", "条目.json": rows,
-             "状态.json": json.dumps(store.state, ensure_ascii=False, indent=1, sort_keys=True) + "\n"}
+             **{name: json.dumps(x, ensure_ascii=False, indent=1, sort_keys=True) + "\n" for name, x in (("状态.json", store.state), ("撤下.json", store.book))}}
     tree = "".join(f"100644 blob {git('hash-object', '-w', '--stdin', data=text.encode()).strip()}\t{name}\0" for name, text in files.items())
-    # 云端任务署 Actions 自己的机器人；本机有 git 身份就用本机的
-    bot = {} if not os.environ.get("GITHUB_ACTIONS") and git("config", "user.email", check=False).returncode == 0 else \
-        {f"GIT_{who}_{what}": v for who in ("AUTHOR", "COMMITTER") for what, v in (("NAME", CI_BOT_NAME), ("EMAIL", CI_BOT_EMAIL))}
+    # 一律署 Actions 的机器人：这个分支是公开的，在自己电脑上下命令，也不该把自己的名字和邮箱写进去
+    bot = {f"GIT_{who}_{what}": v for who in ("AUTHOR", "COMMITTER") for what, v in (("NAME", CI_BOT_NAME), ("EMAIL", CI_BOT_EMAIL))}
     # 末尾那串随机的字不能省：两个任务同一秒写出一模一样的提交，git 会说「已经是最新的」，两边都以为自己抢到了
-    made = git("commit-tree", git("mktree", "-z", data=tree.encode()).strip(), *(["-p", store.tip] if store.tip else []),
+    made = git("commit-tree", git("mktree", "-z", data=tree.encode()).strip(), *(["-p", store.tip] if store.tip and not afresh else []),
                "-m", message, "-m", os.urandom(4).hex(), env=bot).strip()
-    r = git("push", "-q", "origin", f"{made}:refs/heads/{BRANCH}", check=False)
+    lease = [f"--force-with-lease=refs/heads/{BRANCH}:{store.tip}"] if afresh else []
+    r = git("push", "-q", *lease, "origin", f"{made}:refs/heads/{BRANCH}", check=False)
     if r.returncode == 0:
         return True
     now_at = git("ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}").split()
@@ -821,32 +984,37 @@ def push(store, message):
     raise Lost(f"推不上去：{r.stderr.decode('utf-8', 'replace').strip()[-300:]}")
 
 
-def save(change, message):
+def save(change, message, mend=False, afresh=False):
     """读最新的 → change(store) 改 → 推。别人抢先推了就从头再来。change 返回 None 表示不用改。返回最后的 Store。"""
     for n in range(8):
-        base = load()
+        base = load(mend)
         new = change(base)
         if new is None:
             return base
-        if push(new, message(new) if callable(message) else message):
+        if push(new, message(new) if callable(message) else message, afresh):
             return new
         time.sleep(random.uniform(0.3, 1.5) * (n + 1))
     raise Lost("一直有别的任务抢先，推了 8 次都没推上去")
 
 
 # ---------- 部署 ----------
-def online():
-    """网上现在的 live.json；三次都读不到就是 None。带个时间参数绕开缓存。"""
+def gap():
+    """两次读网站之间歇几秒。"""
+    return float(os.environ.get("LIVE_GAP", "10"))
+
+
+def online(tries=3):
+    """网上现在的 live.json；读不到就是 None。带个时间参数绕开缓存。"""
     site = os.environ.get("LIVE_SITE", SITE)
-    for n in range(3):
+    for n in range(tries):
         with contextlib.suppress(OSError, ValueError):
-            req = urllib.request.Request(f"{site}/api/v1/live.json?t={int(time.time())}", headers={**radar.UA, "Cache-Control": "no-cache"})
+            req = urllib.request.Request(f"{site}/api/v1/live.json?t={time.time():.0f}", headers={**radar.UA, "Cache-Control": "no-cache"})
             with urllib.request.urlopen(req, timeout=20) as f:
                 doc = json.loads(f.read(5 * 2 ** 20))
-            if isinstance(doc, dict) and isinstance(doc.get("items"), list):
+            if isinstance(doc, dict) and isinstance(doc.get("items"), list) and all(isinstance(e, dict) for e in doc["items"]):
                 return doc
-        if n < 2:
-            time.sleep(float(os.environ.get("LIVE_GAP", "10")))
+        if n < tries - 1:
+            time.sleep(gap())
     return None
 
 
@@ -880,19 +1048,25 @@ def late(state, shown, now):
         return ""
     if shown is None:
         return "读不到网站上的 live.json"
-    if d.get("data") and (shown.get("generated_at_utc") or "") < d["data"] or not d.get("data") and shown["items"]:
-        return f"{d['at']} 叫的部署没有生效，网上还是旧的。看 pages-deploy 的运行记录"
+    if d.get("data") and str(shown.get("generated_at_utc") or "") < str(d["data"]):
+        return f"{d['at']} 叫的部署没有生效，网上的和该有的不一样。看 pages-deploy 的运行记录"
     return ""
+
+
+def face(title, url):
+    """一条在网上的样子：标题、网址改了一个字，它就变。"""
+    return hashlib.sha256(f"{title}|{url}".encode()).hexdigest()[:8]
 
 
 # ---------- 说给人听 ----------
 def tame(s):
-    """别家的标题写进日志之前：不能让它变成 Actions 的命令，也不能换行。"""
+    """别家的字写进日志之前：不能让它变成 Actions 的命令，也不能换行。"""
     return re.sub(r"[\r\n]+", " ", str(s)).replace("::", ": :").replace("##[", "# [")
 
 
 def say(*lines):
-    """打进日志，也写到 GitHub 的运行页上。运行页认 Markdown，标题里的记号先转义。"""
+    """打进日志，也写到 GitHub 的运行页上。运行页认 Markdown，记号先转义。
+    运行页谁都看得到，一放就是几个月，撤下也够不着：所以标题不写进去，只写编号、哪家、几点。"""
     print("\n".join(map(tame, lines)), flush=True)
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
@@ -906,8 +1080,12 @@ def flag(kind, line):
         print(f"::{kind}::{tame(line)}", flush=True)
 
 
+def named_by(i):
+    return BY_FEED[i["feed"]].name if i["feed"] in BY_FEED else i["feed"]
+
+
 def told(i):
-    return f"· {i['pub'][5:16].replace('T', ' ')} {i['title']}（{BY_FEED[i['feed']].name if i['feed'] in BY_FEED else i['feed']}）"
+    return f"· {i['id']}　{i['pub'][5:16].replace('T', ' ')}　{named_by(i)}"
 
 
 CUT = "跑到一半就断了"
@@ -921,51 +1099,68 @@ def strike(state, started, why):
 
 
 def enough(state):
-    """连着三小时没更新成了没有：满了返回一句话，没满就是空的。每小时一次，三次就是三小时；
-    GitHub 的定时常常晚到，所以只有两次、中间隔了两小时以上的，也算满。"""
+    """连着几次没更新成，该停了没有：满了返回一句话，没满就是空的。"""
     fails = state.get("fails", [])
-    if len(fails) < FAILS_MAX and not (len(fails) == FAILS_MAX - 1 and when(fails[-1]["at"]) - when(fails[0]["at"]) >= timedelta(hours=FAILS_MAX - 1)):
-        return ""
-    return f"连着 {FAILS_MAX} 小时没更新成：" + "；".join(f"{f['at']} {f['why']}" for f in fails[-FAILS_MAX:])
+    return f"连着 {FAILS_MAX} 次没更新成：" + "；".join(f"{f['at']} {f['why']}" for f in fails[-FAILS_MAX:]) if len(fails) >= FAILS_MAX else ""
 
 
 def halted(store, why, now):
     """开关拨到「停」以后的那一份。"""
-    return store._replace(on=False, note=f"{iso(now)} 看门停的：{why}", state={**store.state, "deploy": {"at": iso(now), "data": None}})
+    return store._replace(on=False, note=f"{iso(now)} 看门停的：{why}")
 
 
 RESUME = "弄清原因以后再开：Actions → live → Run workflow → 选「开」，或者 gh workflow run live.yml -f action=开"
+BACKUP = (f"备用办法：GitHub 上打开 {BRANCH} 分支的 开关.txt，把第一行改成「停」，存下；再点 Actions → pages-deploy → Run workflow。"
+          f"跑完打开 {SITE}/api/v1/live.json，里面 status 是 paused 就是停住了")
+
+
+def carry_out(clean, done):
+    """叫一次部署，再守着网上看，直到看见这之后拼出来的那一份、而且 clean(那一份) 说对了。
+    看见了才说生效，返回 0；等满 SETTLE 秒还没有，写上备用办法、变红，返回 1。"""
+    since, began, polls, asked, trouble, shown = iso(utcnow()), time.monotonic(), SETTLE // 20, False, "", None
+    for n in range(polls):
+        if not asked or n == polls // 2:                    # 没叫成就接着叫；等了一半还没动静，再叫一次
+            try:
+                ask_deploy()
+                asked, trouble = True, ""
+            except Lost as e:
+                trouble = f"部署没叫成：{e}。"
+        time.sleep(2 * gap())
+        shown = online(1)
+        if shown and (shown.get("built_at_utc") or "9") >= since and clean(shown):      # 仓里那份空的没有这个时间，也是干净的
+            say(f"生效了，等了 {(time.monotonic() - began) / 60:.0f} 分钟：{done}")
+            return 0
+        if time.monotonic() - began > SETTLE:
+            break
+    why = f"还没有生效。守了 {(time.monotonic() - began) / 60:.0f} 分钟，{'网上还是旧的' if shown else '网上的 live.json 读不到'}。{trouble}"
+    say(why, BACKUP)
+    flag("error", f"{why}{BACKUP}")
+    return 1
+
+
+def empty(doc):
+    return not doc["items"]
 
 
 def stopped(why):
     """看门停下来的：写在运行页上，网上清空，这一次运行变红。"""
     say("快讯停下来了", why, RESUME)
     flag("error", f"快讯停下来了：{why[:400]}")
-    clear("网上的快讯清掉。")
+    carry_out(empty, "网上的快讯清掉了。")
     return 1
 
 
-def clear(why):
-    """叫一次部署。开关是「停」的时候，拼上去的是空的一份。"""
-    try:
-        ask_deploy()
-        say(why + "已经叫了部署，一两分钟后生效。")
-    except Lost as e:
-        say(f"{why}部署没叫成：{e}。下一个整点会再叫；着急就在 GitHub 上点 Actions → pages-deploy → Run workflow。")
-        flag("warning", f"部署没叫成：{e}")
-
-
-# ---------- 每小时一次 ----------
+# ---------- 定时跑一次 ----------
 def run(started):
-    """返回 0＝正常，或者只是这一次没成；1＝停下来了，运行页变红。"""
-    store = load()
-    shown = online() if store.tip else None                 # 还没开过，网上那份一定是空的
+    """返回 0＝正常，或者只是这一次没成；1＝停下来了，或者该下网的没下来，运行页变红。"""
+    store, shown = load(), online()
+    hung = shown["items"] if shown else []
     if not store.on:
         say("快讯开关是「停」，什么都没抓。" + (f"上次的记录：{store.note}" if store.note else ""))
-        asked = when((store.state.get("deploy") or {}).get("at"))
-        if shown and shown["items"] and not (asked and utcnow() - asked < timedelta(seconds=DEPLOY_EVERY - 300)):      # 停了，网上还挂着
-            clear("网上还有，清掉。")
-        return 0
+        if shown is None:
+            say("网站上的 live.json 读不到，没法确认那一块是不是空的。")
+            flag("warning", "快讯停着，网站上的 live.json 读不到，没法确认那一块是不是空的")
+        return carry_out(empty, f"停着，网上却还挂着 {len(hung)} 条，清掉了。") if hung else 0
     turn, wait, _ = due(store.state, utcnow())
     soon = [w for w in wait if w <= WAIT_MAX]
     if len(soon) > len(turn):
@@ -999,32 +1194,38 @@ def run(started):
 
     def merge(s):
         """并进去；够不够格部署、该不该停，都在最新的底子上算。"""
-        box.update(off=not s.on, ask=None, held="")
+        box.update(off=not s.on, ask=None, held="", out=0)
         if not s.on:
             return None
         new, r = update(s, replies, now, len(rest)) if replies or rest and not early else (s, Round())
         box["round"], state = r, json.loads(json.dumps(new.state))
-        why = r.halt or "；".join(x for x in (r.trouble, slow) if x)
+        deploy = state.get("deploy") or {}
+        why = r.halt or "；".join(x for x in (r.trouble, slow if deploy.get("again") else "") if x)      # 部署没生效：先重叫一次，再没生效才算一次没成
         if why or replies:
             strike(state, started, why)
         box.update(why=why, n=len(state.get("fails", [])), halt=r.halt or why and enough(state))
         new = new._replace(state=state)
         if box["halt"]:
             return halted(new, box["halt"], now)
-        ids = {e["id"] for e in listed(new, now)}
-        up = {str(e.get("id")) for e in shown["items"]} if shown else set(state.get("deploy", {}).get("ids", []))
-        box["count"] = len(ids)
-        if ids - up or up & set(state.get("blocked", {})) or up and not ids:       # 有新的，或者还挂着撤下的；旧的自然过期不算
-            before = max((t for t in (last, when(state.get("deploy", {}).get("at"))) if t), default=None)
+        want = {e["id"]: face(e["title"], e["url"]) for e in listed(new, now)}
+        ids = deploy.get("ids")                             # 读不到网站，就当上次叫的部署生效了
+        up = {str(e.get("id")): face(e.get("title"), e.get("url")) for e in hung} if shown else ids if isinstance(ids, dict) else {}
+        box.update(count=len(want), out=len(still(new, hung)))
+        gone = [e for e in hung if str(e.get("id")) not in want and now - (when(e.get("published_utc")) or now) <= timedelta(hours=WINDOW_H)]
+        if box["out"] or want and shown and shown.get("status") == "paused":      # 撤下过的还挂在网上；刚点了「开」，网上还写着停：不管一小时一次的规矩，马上叫
+            box["ask"] = 0
+        elif slow or gone or up and not want or any(up.get(k) != f for k, f in want.items()):      # 有新的、改了标题的、不该再挂的；自然过期的不算
+            before = max((t for t in (last, when(deploy.get("at"))) if t), default=None)
             left = DEPLOY_EVERY - (now - before).total_seconds() if before else 0
             if left > 300:
                 box["held"] = iso(before)
             else:
                 box["ask"] = max(0, left)
-                state["deploy"] = {"at": iso(now + timedelta(seconds=box["ask"])), "data": state.get("ok"), "ids": sorted(ids)}
+        if box["ask"] is not None:
+            state["deploy"] = {"at": iso(now + timedelta(seconds=box["ask"])), "data": state.get("ok"), "ids": want, **({"again": True} if slow else {})}
         return new if replies or why or box["ask"] is not None else None
 
-    save(merge, lambda s: f"快讯 {iso(now)}：新 {len(box['round'].new)} 条" + ("" if s.on else "，停"))
+    store = save(merge, lambda s: f"快讯 {iso(now)}：新 {len(box['round'].new)} 条" + ("" if s.on else "，停"))
     if box["off"]:
         say("跑到一半开关被关了，这一轮不放。")
         return 0
@@ -1035,87 +1236,175 @@ def run(started):
         lines.append(f"新 {len(r.new)} 条，网上该有 {box['count']} 条。问了 {r.asked} 家，{r.good} 家答上来，用了 {took:.0f} 秒。" + (f"没成：{'、'.join(r.bad)}。" if r.bad else ""))
     elif early:
         lines.append("离上次问还没满一小时，这一轮不抓。")
+    if r.new:
+        lines.append("新的来自：" + "、".join(f"{k} {v}" for k, v in collections.Counter(map(named_by, r.new)).most_common()) + "。")
     if rest:
         lines.append(f"在歇着、这一轮没问的：{'、'.join(rest.values())}。")
     if r.dropped:
         lines.append("没放的：" + "、".join(f"{k} {v}" for k, v in r.dropped.most_common()) + "。")
+    if r.flood:
+        lines.append(f"一家一次来得太多，超过 {FLOOD} 条，这家的这一批没放，{KEEP_DAYS} 天内不收；别家照常：{'、'.join(r.flood)}。")
+        flag("warning", f"快讯有来源一次来得太多，这家的这一批没放：{'、'.join(r.flood)}")
     if box["why"]:
-        lines.append(f"这一次没更新成，连着第 {box['n']} 次，满 {FAILS_MAX} 小时就停：{box['why']}。")
+        lines.append(f"这一次没更新成，连着第 {box['n']} 次，满 {FAILS_MAX} 次就停：{box['why']}。")
         flag("warning", f"快讯这一次没更新成（连着第 {box['n']} 次）：{box['why']}")
+    elif slow:
+        lines.append(f"{slow}。{'一小时内刚部署过，下一轮再叫' if box['held'] else '再叫一次'}。")
     if box["held"]:
         lines.append(f"网站 {box['held']} 刚部署过，一小时最多一次，这批新的下一轮再上。")
     elif box["ask"] is None:
         lines.append("没有新东西，不部署。")
-    say(*lines, *map(told, r.new[:40]))
+    say(*lines)
+    if box["out"]:
+        return carry_out(lambda doc: not still(store, doc["items"]), f"撤下过的 {box['out']} 条还挂在网上，清掉了。")
     if box["ask"] is not None:
         time.sleep(box["ask"])
         newest = last_deploy()
         if newest and newest > now:
             say("正好有别的部署刚开始，这批跟着它一起上。")
         else:
-            clear("有新的。")
+            try:
+                ask_deploy()
+                say("叫了部署，生效没有下一轮看。")
+            except Lost as e:
+                say(f"部署没叫成：{e}。下一轮再叫。")
+                flag("warning", f"快讯的部署没叫成：{e}")
     return 0
+
+
+def still(store, rows):
+    """网上的这些条目里，哪些是撤下过的。"""
+    return [e for e in rows if banned(store, *(str(e.get(k) or "") for k in ("id", "url", "title")))]
 
 
 # ---------- 人下的命令 ----------
+OURS = {radar.site_of(f"https://{h}") for s in SOURCES for h in s.hosts}
+
+
+def aim(arg):
+    """人贴进来的网址或者编号 → (它可能的几个指纹, 哪家网站)；看不懂的，指纹是空的。填的是编号，网站就是空的。
+    认 http 和 https、没写 https://、外头包着尖括号引号、末尾带句号、从地址栏抄来没转码的、大写的编号；带不带 www、末尾有没有斜杠，url_id 本来就不分。"""
+    s = re.sub(r"\s+", "", arg).strip("<>()[]\"'`“”„«»‹›.,;:!?。，；：！？、")
+    if re.fullmatch(r"[0-9a-f]{12}", s, re.I):
+        return {s.lower()}, ""
+    s = urllib.parse.quote(re.sub(r"^https?://|^//", "", s, flags=re.I), safe="%/:?#@!$&()*+,;=~-._[]")
+    host = re.split(r"[/?#]", s)[0].lower()
+    urls = [u for u in (clean_url(f"{scheme}://{s}") for scheme in ("https", "http")) if u]
+    if not radar.HOSTNAME.fullmatch(host) or not urls or not urllib.parse.urlsplit(urls[0]).path.strip("/"):      # 只有网站、没有哪一篇的也不算
+        return set(), ""
+    return {p for u in urls for p in prints(u)}, radar.site_of(f"https://{host}")
+
+
+def refused(why):
+    """人点错了、贴错了：说清楚什么都没动，变红。"""
+    say("什么都没动。" + why)
+    flag("error", "什么都没动。" + why)
+    return 2
+
+
 def command(name, arg="", who=""):
-    now, gone = utcnow(), []
+    now = utcnow()
     stamp = f"{iso(now)} {who or os.environ.get('GITHUB_ACTOR') or '手动'} {name}"
+    hit, site = aim(arg) if name == "撤下" else (set(), "")
+    if name == "撤下" and not hit:
+        return refused("看不出是哪个网址。把原文的网址整个复制过来，或者填 live.json 里那条的 id，再选「撤下」。")
+    hung = (online() or {"items": []})["items"] if name == "撤下" else []
+    stray = [{k: str(e.get(k) or "") for k in ("id", "url", "title")} for e in hung if str(e.get("id")) in hit or hit & set(prints(str(e.get("url") or "")))]
+    box = {}
 
     def change(s):
-        gone.clear()
-        if name == "开":
-            return s._replace(on=True, note=stamp, state={**s.state, "fails": []})
+        box.update(gone=[], kin=[], noted=False, fresh=not s.tip)
+        same_as_now = s if s.mended else None                                 # 没什么要改的，也把修好的写回去
+        if name == "开":                                                      # 前面的账一笔勾销：下一轮当第一次跑，每家整份重读
+            return s._replace(on=True, note=stamp, state={**s.state, "fails": [], "deploy": {}, "rules": ""})
         if name == "停":
-            return s._replace(on=False, note=stamp, state={**s.state, "deploy": {"at": iso(now), "data": None}})
+            return s._replace(on=False, note=stamp) if s.tip else None
+        if name == "清空":
+            return s._replace(items=[], state={k: s.state[k] for k in ("sites", "seen", "blocked") if k in s.state}) if s.tip else None
+        ok, story, event = grouped(s, now)
         if name == "退回":
-            last = max((i["at"] for i in s.items), default=None)
-            gone.extend(i for i in s.items if i["at"] == last)
+            last = max((i["at"] for i in s.items), default="")
+            take = {i["id"] for i in s.items if i["at"] == last}
         else:
-            target = arg if re.fullmatch(r"[0-9a-f]{12}", arg) else url_id(clean_url(arg)) if clean_url(arg) else ""
-            gone.extend(i for i in s.items if i["id"] == target)
-        if not gone:
-            return None
-        out = {i["id"] for i in gone}
-        return s._replace(items=[i for i in s.items if i["id"] not in out],
-                          state={**s.state, "blocked": {**s.state.get("blocked", {}), **{k: iso(now) for k in out}}, "deploy": {"at": iso(now), "data": s.state.get("ok") if s.on else None}})
+            take = {i["id"] for i in s.items if i["id"] in hit or hit & set(prints(i["url"]))}
+        for group in story:                                                   # 撤的是挂在外头的那一条：同一件事别家的也撤，不然马上顶上来
+            if ok[group[0]][0]["id"] in take:
+                take |= {ok[x][0]["id"] for x in group}
+        box["gone"] = [i for i in s.items if i["id"] in take]
+        heads = {group[0] for group in story}
+        box["kin"] = [ok[x][0] for group in event if any(ok[x][0]["id"] in take for x in group) for x in group if x in heads and ok[x][0]["id"] not in take]
+        left = [i for i in s.items if i["id"] not in take]
+        out = [*box["gone"], *(e for e in stray if e["id"] not in take)]
+        box["noted"] = not out and site in OURS                                # 没找到，网站却是我们收的那几家：先记进名单，免得以后收进来
+        if not out and not box["noted"]:
+            return same_as_now
+        keep = {p for i in left for p in prints(i["url"], i["title"])}        # 留着的里头有标题一模一样的：标题就不记，不然它也跟着没了
+        book = {p for i in out for p in (i["id"], *prints(i["url"], i["title"])) if p not in keep} if out else hit
+        return s._replace(items=left, book={**s.book, **dict.fromkeys(sorted(book), iso(now))}, state={**s.state, "deploy": {**(s.state.get("deploy") or {}), "at": iso(now)}})
 
-    store = save(change, f"快讯：{name}")
+    for n in range(3):
+        try:
+            store = save(change, f"快讯：{name}", mend=True, afresh=name == "清空")
+            break
+        except Lost:                                        # 网络打个嗝就停不下来可不行，多试两次
+            if n == 2:
+                raise
+            time.sleep(3 * gap())
+    if store.mended:
+        say("数据分支里有文件坏了，这次一起修好了：" + "；".join(store.mended))
+        flag("warning", "快讯的数据分支里有文件坏了，这次一起修好了：" + "；".join(store.mended))
     if name == "开":
-        say("快讯开了，每小时自动跑一次。")
-        with contextlib.suppress(Lost):                     # 排进每小时那一队里跑，不和正在跑的撞上
+        say("快讯开了，定时自动跑。排的是每小时一次，GitHub 常常晚到，实际一天多次。")
+        if box["fresh"]:
+            say("数据分支是新建的，撤下的名单从空的开始。要是以前撤下过什么，请再撤一次。")
+        with contextlib.suppress(Lost):                     # 排进定时那一队里跑，不和正在跑的撞上
             gh("workflow", "run", "live.yml", "-f", "action=跑一次")
             say("马上先跑一次。")
         return 0
-    if name != "停" and not gone:
-        say("没有可退的。" if name == "退回" else f"没找到这一条：{arg}。要给原文网址，或者 live.json 里的 id。")
-        return 1
     if name == "停":
-        say("快讯停了：不再抓，网上的也清空。")
-    else:
-        say(f"撤下 {len(gone)} 条，以后也不会再收进来。快讯{'照常每小时跑' if store.on else '还停着'}。", *map(told, gone[:40]))
-    clear("")
-    return 0
+        say("开关拨到「停」了，不再抓。" + ("填的网址没用上：要单独撤下它，再点一次，动作选「撤下」。" if arg else ""))
+        return carry_out(empty, "网上的快讯清空了。")
+    if name == "清空":
+        if box["fresh"]:
+            return refused("还没有数据分支，没什么可清的。")
+        say("数据分支从头开始了：旧提交里的标题都不在这个分支上了，开关、撤下的名单照旧。"
+            + ("网上那一块先空着，下一轮重新收。" if store.on else ""))
+        return carry_out(lambda doc: True, "网上已经是清空以后拼的那一份。")
+    if not box["gone"] and not stray:
+        why = "没有可退的。" if name == "退回" else "没找到这一条：数据里没有，网上也没有，没东西可撤。" \
+            + ("网址先记进撤下的名单了，以后也不会收。" if box["noted"] else "这个网站不是快讯的来源。" if site else "") + "看看是不是抄错了。"
+        say(why)
+        flag("error", why)
+        return 1
+    say(f"撤下 {len(box['gone']) or len(stray)} 条，以后也不会再收进来。快讯{'照常跑' if store.on else '还停着'}。", *map(told, box["gone"][:40]))
+    if box["kin"]:
+        say(f"同一件事，网上还有别的语言的 {len(box['kin'])} 条，没有动。要撤，就把编号填进网址那一格，再选「撤下」：", *map(told, box["kin"][:10]))
+    return carry_out(lambda doc: not still(store, doc["items"]), "网上已经没有了。")
 
 
 def splice(site_dir):
-    """部署的时候用：往 _site 里写 live.json 和 live.xml。停着、没有数据、出了错，都写空的那一份，不影响别的页面。"""
-    now, why = utcnow(), ""
-    try:
-        store = load()
-    except (Lost, OSError) as e:
-        store, why = EMPTY, f"读不到快讯数据，这次先空着：{e}"
+    """部署的时候用：往 _site 里写 live.json、live.xml 和首页小块的底稿。停着、没有数据、出了错，都写空的那一份，不影响别的页面。"""
+    now, why, store = utcnow(), "", EMPTY
+    for n in range(3):
+        try:
+            store, why = load(), ""
+            break
+        except (Lost, OSError) as e:
+            why = f"读不到快讯数据，这次先空着：{e}"
+            if n < 2:
+                time.sleep(gap() / 2)
     doc = document(store, now)
     if not fit(as_json(doc) + as_xml(doc)):
         doc, why = document(EMPTY, now), "快讯里有不能往外写的字样，这次先空着"
-    os.makedirs(os.path.join(site_dir, "api", "v1"), exist_ok=True)
-    for name, text in (("live.json", as_json(doc)), ("live.xml", as_xml(doc))):
-        path = os.path.join(site_dir, "api", "v1", name)
+    doc["built_at_utc"] = iso(now)
+    for name, text in (("api/v1/live.json", as_json(doc)), ("api/v1/live.xml", as_xml(doc)), ("assets/live-data.js", as_script(doc, now))):
+        path = os.path.join(site_dir, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path + ".tmp", "w", encoding="utf-8") as f:
             f.write(text)
         os.replace(path + ".tmp", path)
     ok = when(store.state.get("ok"))
-    if store.on and ok and now - ok > timedelta(hours=FAILS_MAX + 1):      # 每小时那条自己没起来，它没法报，只好在这儿说
+    if store.on and ok and now - ok > timedelta(hours=QUIET_H):      # 定时那条自己没起来，它没法报，只好在这儿说
         flag("warning", f"快讯从 {iso(ok)} 起就没更新过。看 live 的运行记录")
     if why:
         flag("warning", why)
@@ -1124,7 +1413,7 @@ def splice(site_dir):
 
 
 def broke(error, started):
-    """跑到一半出错也算没更新成：记一笔，满三小时就停。连这一笔都记不上，运行页直接变红。"""
+    """跑到一半出错也算没更新成：记一笔，满三次就停。连这一笔都记不上，运行页直接变红。"""
     why, box = tame(error)[:300] if isinstance(error, Lost) else f"程序出错 {type(error).__name__}: {tame(error)[:200]}", {}
 
     def change(s):
@@ -1141,21 +1430,31 @@ def broke(error, started):
         return 1
     if box["halt"]:
         return stopped(box["halt"])
-    say(f"这一次没更新成，连着第 {box['n']} 次，满 {FAILS_MAX} 小时就停：{why}")
+    say(f"这一次没更新成，连着第 {box['n']} 次，满 {FAILS_MAX} 次就停：{why}")
     flag("warning", f"快讯这一次没更新成（连着第 {box['n']} 次）：{why}")
     return 0
 
 
 def main(argv):
     name, arg = (argv + ["", ""])[:2]
+    arg = arg.strip()
+    if name in ("跑一次", "开", "退回", "清空") and arg:        # 「撤下」要在单子里往下找，很容易忘了改；这时候照做就是把别的事做了
+        return refused(f"填了网址，选的却是「{name}」。要撤下这一条，动作选「撤下」再点一次；真要「{name}」，就把网址那一格空着。")
+    if name == "撤下" and not arg:
+        return refused("选了「撤下」，网址那一格却是空的。把要撤的那条的原文网址填进去，再点一次。")
     if name == "跑一次":
         started = iso(utcnow())
         try:
             return run(started)
         except Exception as e:
             return broke(e, started)
-    if name in ("开", "停", "退回") or name == "撤下" and arg:
-        return command(name, arg)
+    if name in ("开", "停", "退回", "撤下", "清空"):
+        try:
+            return command(name, arg)
+        except Lost as e:
+            say(f"「{name}」没办成：{e}", BACKUP)
+            flag("error", f"「{name}」没办成：{e}。{BACKUP}")
+            return 1
     if name == "拼" and arg:
         return splice(arg)
     if name == "看":
@@ -1165,7 +1464,7 @@ def main(argv):
             print(tame(f"{e['published_utc'][5:16].replace('T', ' ')} {'欧' if e['europa'] else '　'} {e['title']}（{e['source']['name']}，{TOPICS.get(e['topic'], OTHER)[0]}{more}）{e['id']}"))
         print(f"开关：{'开' if store.on else '停'}　{store.note}")
         return 0
-    print("用法：python3 快讯/快讯.py 跑一次 | 拼 目录 | 看 | 开 | 停 | 退回 | 撤下 网址")
+    print("用法：python3 快讯/快讯.py 跑一次 | 拼 目录 | 看 | 开 | 停 | 退回 | 撤下 网址 | 清空")
     return 2
 
 

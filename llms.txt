@@ -19,10 +19,11 @@
   日期新→旧、同日内新→旧；条目字段同 latest.json，另含 `rubriken`（栏目键列表）；`selected=true` 表示曾进过精选，营销栏目里没进精选的条目为 false。
 - [https://news.aiimmigrant.de/feed.xml](https://news.aiimmigrant.de/feed.xml)：RSS 2.0，中文标题 + 原文链接，三语摘要在 content:encoded；
   `<category>` 分「精选」与「24h」两档。
-- [https://news.aiimmigrant.de/api/v1/live.json](https://news.aiimmigrant.de/api/v1/live.json)：快讯，最近 72 小时的 AI 新闻标题，新→旧，每小时自动更新一次。
+- [https://news.aiimmigrant.de/api/v1/live.json](https://news.aiimmigrant.de/api/v1/live.json)：快讯，最近 72 小时的 AI 新闻标题，新→旧，一天多次自动更新。
   和上面的精选是两回事：只有标题（原文语言）、来源、时间、题材和原文链接，不写摘要、不翻译，按规则挑、没有人工过目。
-  结构 `{api_version, status, generated_at_utc, window_hours, counts.{items,europa}, topics, items[]}`；
-  `status` 是 `live`（在更新）或 `paused`（停着，`items` 为空）；没有新条目就不更新，`generated_at_utc` 会早几个小时。
+  结构 `{api_version, status, generated_at_utc, built_at_utc, window_hours, counts.{items,europa}, topics, items[]}`；
+  `status` 是 `live`（在更新）或 `paused`（停着，`items` 为空）；没有新条目就不更新，`generated_at_utc`（上次收新闻）会早几个小时；
+  `built_at_utc` 是这份文件拼出来的时间。标题归各来源所有；报错、要求撤下见 [关于页](https://news.aiimmigrant.de/about.html#live)，撤下的条目会从文件里消失，存了副本的请跟着删。
   每条含 id、title、lang、url、source.{name,domain,country}、published_utc、topic（键，三语名称在 `topics` 里）、
   europa（欧洲媒体和机构发的，或者标题点到欧洲）、about_europe（标题讲的就是欧洲的事）、n_sources 与 also_reported_by（几家在报，只认同一种语言的）、
   event（同一件事的编号：几种语言各报一条的，写的是同一个；只在当前这一份里有效）。一家来源最多 10 条。

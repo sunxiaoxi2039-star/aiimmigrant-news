@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# 每小时快讯的单元测试。假网站、假 gh、本机起的假远端，不连外网，不碰真的数据分支。
-# 跑法：python3 快讯/单元测试.py      一分钟左右
-import base64, contextlib, importlib.util, io, json, os, pathlib, re, runpy, shutil, stat, subprocess, sys, tempfile, time, types
+# 快讯的单元测试。假网站、假 gh、本机起的假远端，不连外网，不碰真的数据分支。
+# 跑法：python3 快讯/单元测试.py      三四分钟
+import base64, contextlib, gzip, importlib.util, io, json, os, pathlib, re, runpy, shutil, signal, stat, subprocess, sys, tempfile, time, types
 import xml.etree.ElementTree as ET
 from collections import Counter, namedtuple
 from datetime import timedelta
@@ -42,6 +42,8 @@ def test_sources():
     check("欧洲的打头", all(s.europa for s in K.SOURCES[:32]) and {"DE", "AT", "CH", "FR", "EU"} <= {s.country for s in K.SOURCES if s.europa})
     check("一家网站最多两路，轮着问", max(Counter(K.radar.site_of(u) for _, u in lanes).values()) == 2)
     check("Handelsblatt 的第二路是科技版，不是满是管理文章的企业版", K.FEED_URL["Handelsblatt-Unternehmen"].endswith("/technologie"), K.FEED_URL["Handelsblatt-Unternehmen"])
+    check("搬过家的两路直接写新网址，不靠跳转", (K.FEED_URL["Google AI"], K.FEED_URL["Sifted"]) == ("https://blog.google/innovation-and-ai/technology/ai/rss/", "https://sifted.eu/feed"))
+    check("都走 https", not [u for _, u in lanes if not u.startswith("https://")])
 
 
 # ---------- 解析 ----------
@@ -63,6 +65,7 @@ def test_parse():
         "KI <script>alert(1)</script> greift an": "KI <script>alert(1)</script> greift an", "KI &lt;img src=x onerror=alert(1)&gt;": "KI <img src=x onerror=alert(1)>",
         "Künst\u00adliche In\u200btelli\u200dgenz": "Künstliche Intelligenz", "KI \u202egnp.exe\u202c kommt": "KI gnp.exe kommt", "  KI\n\tund\u00a0 Schule ": "KI und Schule",
         "K" + "\u0336" * 9 + "I ist da": "K\u0336\u0336I ist da", "KI\x00\x08 im Kino": "KI im Kino", "Ku\u0308nstliche Intelligenz": "Künstliche Intelligenz",
+        "KI\uffff im \ufffeNetz &#xFFFF;&#xFFFE;\ufdd0\U0001fffeda": "KI im Netz da",
     }.items():
         check(f"{want[:40]}", K.words(raw) == want, K.words(raw))
 
@@ -89,12 +92,31 @@ def test_parse():
     check("这家自己标了是广告的，看得出来", paid["paid"] and not row["paid"])
     check("付费墙记号不算标题", K.read_feed("Golem", rss([("(g+) KI im Büro: Was sich ändert", at(K.BY_FEED["Golem"]), 1)]))[0]["title"] == "KI im Büro: Was sich ändert")
     full = rss([(f"KI Meldung {i}", f"https://www.heise.de/news/{i}.html", i) for i in range(5)])
-    for name, text in {"半截": full[:len(full) // 2], "一条都没有": rss([]), "打开是网页": "<!doctype html><html><body>Bitte Cookies akzeptieren</body></html>", "空的": "", "是 JSON": '{"error": 1}'}.items():
+    for name, text in {"半截": full[:len(full) // 2], "正好断在两条中间": full[:full.index("</item>") + 7], "一条都没有": rss([]), "打开是网页": "<!doctype html><html><body>Bitte Cookies akzeptieren</body></html>", "空的": "", "是 JSON": '{"error": 1}'}.items():
         try:
             got = K.read_feed("heise", text)
         except ValueError as e:
             got = e
         check(f"{name}：这一家这一轮不算", isinstance(got, ValueError), got)
+    date = (NOW - H(1)).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    item = lambda x: f"<rss><channel><item><title>KI greift alle an</title><link>https://www.heise.de/news/a.html</link><pubDate>{date}</pubDate>{x}</item></channel></rss>"
+    mess = {"条目只开不关": "<rss><channel>" + "<item>" * 20000 + "</channel></rss>", "条目套着条目": item("<item>"), "条目只关不开": item("</item>"), "注释只开不关": item("<!--" * 20000),
+            **{f"{t} 只开不关": item(f"<{t}>" * 20000) for t in ("description", "title", "link", "pubDate", "dc:date", "guid")}, "半个标签开两万次": item("<category " * 20000)}
+    blank = {f"{t} 里两万个空格": item(f"<{t}>" + " " * 20000 + f"x</{t}>") for t in ("category", "dc:date", "description")}
+    began, bad = time.monotonic(), []
+    for name, text in {**mess, **blank}.items():
+        try:
+            with K.at_most(3):                              # 真读不完的，三秒就打断，免得测试自己挂在这儿
+                got = K.read_feed("heise", text)
+        except (ValueError, TimeoutError) as e:
+            got = e
+        if type(got) is not (ValueError if name in mess else list):
+            bad.append((name, got))
+    took = time.monotonic() - began
+    check("标签乱成一团的：当场不收；一大串空格的照读。十几份一共用不了两秒", not bad and took < 2, (round(took, 1), bad))
+    many = item("".join(f"<category>Thema {n}</category><media:title>Bild {n}</media:title>" for n in range(90)) + "<description><![CDATA[" + "<p>Absatz <b>fett</b><br></p>" * 500 + "]]></description>")
+    check("正常的长条目不误伤：九十个栏目、五百段正文", len(K.read_feed("heise", many)) == 1)
+    check("注释里的条目不算", [r["title"] for r in K.read_feed("heise", rss([("KI eins im Land", "https://www.heise.de/news/1.html", 1)]).replace("<item>", "<!-- <item><title>KI null</title></item> --><item>", 1))] == ["KI eins im Land"])
 
 
 # ---------- 把关 ----------
@@ -382,6 +404,18 @@ def feed_round(rows, now=NOW, store=None, bad=()):
 
 
 def test_dedupe():
+    section("认出同一篇：网址里的编号")
+    same_ = {"t3n.de|1763999": ("https://t3n.de/news/ki-skandal-1763999/", "https://t3n.de/news/ganz-anders-1763999/", "https://www.t3n.de/news/x-1763999"), "heise.de|11123456": ("https://www.heise.de/news/KI-greift-an-11123456.html", "https://www.heise.de/-11123456"),
+             "golem.de|200001": ("https://www.golem.de/news/openai-neu-2612-200001.html",), "derstandard.at|3000000300001": ("https://www.derstandard.at/story/3000000300001/gericht-verbietet",),
+             "zeit.de|0a1b2c3d-1111-2222-3333-444455556666": ("https://www.zeit.de/x/0a1b2c3d-1111-2222-3333-444455556666",)}
+    check("t3n、heise、Golem、DER STANDARD、带 UUID 的：标题改了，编号还是那个", all(K.number(u) == want for want, urls in same_.items() for u in urls), {u: K.number(u) for urls in same_.values() for u in urls})
+    none = ["https://www.heise.de/news/KI-greift-an.html", "https://techcrunch.com/2026/12/24/openai-raises/", "https://x.example/20261224/ki", "https://x.example/ki-261224-heute", "https://x.example/100000-stellen-weg", "https://x.example/ki-schafft-250000-jobs",
+            "https://x.example/ki-12345.html", "https://x.example/abc1234567", "https://x.example/ki?id=1234567", ""]
+    check("日期、整千的数、太短的、连着字母的、问号后面的：不当编号，免得把不相干的当成一篇", not [u for u in none if K.number(u)], [K.number(u) for u in none])
+    a, b, c = (K.prints(*x) for x in (("https://t3n.de/news/eins-1763999/", "KI-Skandal: Chef soll weg"), ("https://t3n.de/news/zwei-1763999/", "Etwas ganz anderes mit KI"), ("https://www.heise.de/news/drei-1763999.html", "KI-Skandal – Chef soll weg!")))
+    check("换了网址、标题，编号没变：对得上；别家同一个号码：对不上；别家一模一样的标题：对得上", len(set(a) & set(b)) == 1 and not set(b) & set(c) and len(set(a) & set(c)) == 1 and len(set(a) | set(b) | set(c)) == 7, (a, b, c))
+    check("记的都是哈希，看不出原来的字", all(re.fullmatch(r"[0-9a-f]{12}|[0-9a-f]{16}", x) for x in (*a, *b, *c)))
+
     section("去重")
     h = "https://www.heise.de/news/"
     st, r = feed_round({"heise": [("Gericht stoppt KI-Brillen in den Niederlanden", h + "a-1.html", 1), ("Gericht stoppt KI-Brillen in den Niederlanden", h + "a-2.html", 2), ("Gericht stoppt KI-Brillen in Niederlanden", h + "a-3.html", 3)]})
@@ -437,6 +471,9 @@ def test_dedupe():
     check("来源改了标题：跟着改", K.listed(fixed, NOW + H(1))[0]["title"] == "KI hört zu: Wie Arztpraxen protokollieren")
     gone, _ = feed_round({"heise": [("Anzeige: KI hört zu", h + "old.html", 61)]}, NOW + H(1), old)
     check("改完不合规矩了：撤掉", not gone.items)
+    book = {str(d): K.iso(NOW - timedelta(days=d)) for d in (13, 15, 400)}
+    st, _ = feed_round({"heise": []}, NOW, old._replace(state={**old.state, "seen": book, "blocked": book}, book=book))
+    check("见过的、刷屏时挡下的只记 14 天；人撤下的一直记着", set(st.state["blocked"]) == {"13"} == set(st.state["seen"]) & set(book) and st.book == book, (st.state["blocked"], st.book))
     st = old._replace(items=[{**old.items[0], "title": "Webinar: KI hört zu in der Praxis"}])
     check("规则收紧以后，存着的旧条目也再过一遍", not K.listed(st, NOW))
 
@@ -463,14 +500,34 @@ def test_output():
     check("标题真讲欧洲的另有一个标记：德国媒体讲别处的事不算", [e["title"] for e in back["items"] if e["about_europe"]] == ["EU delays AI rules again"], [e["title"] for e in back["items"] if e["about_europe"]])
     paused = K.document(st._replace(on=False), NOW)
     check("停着：status 是 paused，一条都没有", paused["status"] == "paused" and paused["items"] == [] and paused["generated_at_utc"] is None)
-    check("仓里放的那份空的，和程序写出来的一样", (REPO / "api/v1/live.json").read_text(encoding="utf-8") == K.as_json(K.document(K.EMPTY, NOW)) and (REPO / "api/v1/live.xml").read_text(encoding="utf-8") == K.as_xml(K.document(K.EMPTY, NOW)))
+    none = K.document(K.EMPTY, NOW)
+    check("仓里放的那三份空的，和程序写出来的一样", [(REPO / f).read_text(encoding="utf-8") for f in ("api/v1/live.json", "api/v1/live.xml", "assets/live-data.js")] == [K.as_json(none), K.as_xml(none), K.as_script(none, NOW)])
+    said = [K.UPDATE, K.LICENSE, xml, *((REPO / f).read_text(encoding="utf-8") for f in ("assets/live.js", "llms.txt", "agents/index.html", "about.html"))]
+    big = [w for w in ("每小时自动", "每小时更新", "刚刚 · ", "Stündlich", "stündlich", "every hour", "hourly", "Gerade eben", "Just now ·") for text in said if w in text]
+    check("给人看的地方不说大话：没有「每小时」「刚刚」", not big and "一天多次" in K.UPDATE and "Mehrmals täglich" in K.UPDATE and "several times a day" in K.UPDATE, big)
+    part = said[6].split('<section id="live">')[1].split("</section>")[0]
+    zh, de, en = re.split(r'<h2 lang="(?:de|en)" id="live-(?:de|en)">', part)
+    check("报错、要求撤下找谁：接口里、小块上都指向关于页那一节里自己语言的那一段，三段都真的在", re.findall(r"/about\.html(#live[-\w]*)", K.LICENSE) == ["#live", "#live-de", "#live-en"]
+          and '"about.html#live" + (k === "zh" ? "" : "-" + k)' in said[3] and part.index('lang="de" id="live-de"') < part.index('lang="en" id="live-en"')
+          and "上网之前没有人过目" in zh and "Vor der Veröffentlichung prüft das niemand" in de and "Nobody reviews them" in en and "人工复核正在进行中" not in said[6])
     buf = io.StringIO()
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(buf):
         os.environ["GITHUB_STEP_SUMMARY"] = os.path.join(tmp, "页")
-        K.say(*(K.told(i) for i in st.items))
+        K.say(*(i["title"] for i in st.items))
         page = pathlib.Path(os.environ.pop("GITHUB_STEP_SUMMARY")).read_text(encoding="utf-8")
-    check("别家的标题写进日志，变不成 Actions 的命令", "::" not in buf.getvalue() and "##[" not in buf.getvalue())
+    told = [(i, K.told(i)) for i in st.items]
+    check("运行页上一条一条列的，只有编号、几点、哪家，没有标题", all(i["title"] not in t and i["id"] in t and ("heise online" if i["feed"] == "heise" else "The Decoder") in t for i, t in told), told[:2])
+    check("别家的字写进日志，变不成 Actions 的命令", "::" not in buf.getvalue() and "##[" not in buf.getvalue())
     check("写到运行页上，变不成网页代码和 Markdown", not re.search(r"[<>]|(?<!\\)[*_`#\[\]|~]", page), page)
+
+    code = K.as_script(doc, NOW)
+    ours = [e["id"] for e in doc["items"] if e["europa"]]
+    check("首页小块的底稿：只放欧洲的，没有裸的 <", "<" not in code and code.startswith("window.LIVE_NOW = {") and len(ours) == 6 and [k in code for k in ours] == [True] * 6 and "AI pen" not in code, code[:200])
+    check("超过 24 小时的不放；一条都没有、停着，写 null", K.as_script(doc, NOW + H(22.5)).count('"id"') == 1 and K.as_script(doc, NOW + H(40)) == K.as_script(paused, NOW) == "window.LIVE_NOW = null;\n")
+    if shutil.which("node"):
+        odd = {**doc, "items": [{**doc["items"][0], "title": "Zeile\u2028zwei\u2029 </script><!-- KI", "europa": True}]}
+        r = subprocess.run(["node", "-e", "globalThis.window = {}; eval(require('fs').readFileSync(0, 'utf8')); console.log(JSON.stringify(window.LIVE_NOW))"], input=K.as_script(odd, NOW), capture_output=True, text=True, encoding="utf-8")
+        check("浏览器读得懂，标题一个字不差", r.returncode == 0 and json.loads(r.stdout)["items"][0]["title"] == "Zeile\u2028zwei\u2029 </script><!-- KI" and json.loads(r.stdout)["status"] == "live", r.stderr[-200:])
 
 
 # ---------- 首页小块 ----------
@@ -490,6 +547,9 @@ def test_front():
     js, css = ((REPO / "assets" / f).read_text(encoding="utf-8") for f in ("live.js", "style.css"))
     names = set(re.findall(r'"class": "([\w-]+)"', js))
     check("小块自己的类名，站里的样式表没用过：撞上了会穿上别人的样子", names and not [n for n in names if re.search(rf"\.{n}\b(?!-)", css)], names)
+    page = (REPO / "index.html").read_text(encoding="utf-8")
+    check("底稿和脚本排在 <main> 最前头，不写 async：头条排版之前就画好了", '<main id="main">\n<script src="assets/live-data.js"></script>\n<script src="assets/live.js"></script>\n<section class="front' in page)
+    check("手机上三条；标题自己认左右方向", "PHONE = 3," in js and 'dir: "auto"' in js)
     if not shutil.which("node"):
         print("  （这台机器上没有 node，跳过）")
         return
@@ -499,6 +559,10 @@ def test_front():
     check("同一件事只放一条，挑读者那种语言的，同语言里挑先报的", got == ["de1", "y"], got)
     pair = [dict(id="de1", h=5, event="x"), dict(id="en1", h=6, event="x", lang="en", about=True)]
     check("换成英文页，挑英文那条", (front(pair), front(pair, "en")) == (["de1"], ["en1"]), (front(pair), front(pair, "en")))
+    got = front([dict(id="fr", h=1, lang="fr", about=True), dict(id="de", h=5, about=True), dict(id="es", h=2, lang="es"), dict(id="de2", h=6), dict(id="en", h=7, lang="en")])
+    check("读者多半看不懂的法语、西班牙语：同一类里排在德语、英语后面", got == ["de", "fr", "de2", "en", "es"], got)
+    pair = [dict(id="de1", h=5, event="x"), dict(id="fr1", h=1, event="x", lang="fr", about=True)]
+    check("英文页、中文页上，同一件事只有德语和法语的：放德语那条", (front(pair, "en"), front(pair, "zh")) == (["de1"], ["de1"]), (front(pair, "en"), front(pair, "zh")))
     got = front([*(dict(id=f"a{n}", h=n + 1, name="a") for n in range(4)), *(dict(id=f"s{n}", h=n + 9) for n in range(9))])
     check("一家最多两条，一共最多八条", len(got) == 8 and got[:2] == ["a0", "a1"] and not {"a2", "a3"} & set(got), got)
 
@@ -520,9 +584,18 @@ def test_polite(site):
         turn, wait, rest = K.due(st.state, clock)
         st, r = K.update(st, K.ask(turn, st.state), clock, len(rest))
         return r
+    small = K.FEED_URL["Sifted"]                             # 这一家回的是压缩过的
+    site.pages[small] = (200, {"Content-Encoding": "gzip", "ETag": '"v1"'}, gzip.compress(body[small].encode()))
     r = go(0)
     asked = [u for _, u, _ in site.hits]
     check("头一轮：37 家各问一路", len(asked) == 37 == len({K.radar.site_of(u) for u in asked}) and r.good == 37, (len(asked), r.bad))
+    check("报上本站网址，对方有事找得到人；要压缩过的，拆得开", all(f"+{K.SITE}/about.html" in h.get("User-Agent", "") and h.get("Accept-Encoding") == "gzip" for _, _, h in site.hits) and any(i["feed"] == "Sifted" for i in st.items), site.hits[0])
+    site.pages[small] = T.tagged(body[small])
+    took = {}
+    with swapped(radar=types.SimpleNamespace(**{**vars(K.radar), "fetch_all": lambda urls, *more: took.update(zip(urls, [more[3].get(u) for u in urls])) or [ValueError("只看给了什么")] * len(urls)})):
+        K.ask([(s, u) for s, u in K.lanes()], {})
+    check("每一路都带着自己的几个域名去问：让转到别家去的不跟", len(took) == len(lanes) and all(own and K.radar.site_of(u) in own and set(lanes[u].hosts) <= set(own) for u, own in took.items()), {u: o for u, o in took.items() if not o})
+    check("订阅源本来的网址，自己的规矩先过得去", not [u for u, own in took.items() if not K.radar.may_follow(u, own)], [u for u, own in took.items() if not K.radar.may_follow(u, own)])
     go(0.5)
     check("半小时后：一家都不问", not site.hits)
     go(0.5)
@@ -559,6 +632,21 @@ def test_polite(site):
     st = st._replace(state={**st.state, "feeds": {}, "sites": {}})
     r = go(0)
     check("时间比现在晚的不放，也不记这一路的 ETag：到点了要能重新读到", r.dropped["时间比现在晚"] == 1 and "etag" not in st.state["feeds"][heise], r.dropped)
+
+    section("一家的内容让程序读不完")
+    real, spun = K.read_feed, []
+
+    def spin(feed, text):                                    # 真的让正则去绕半分钟：试试掐不掐得断
+        if feed != "heise":
+            return real(feed, text)
+        spun.append(1)
+        return re.search(r"(?:x+x+)+y", "x" * 30)
+    st = K.EMPTY._replace(on=True)
+    with swapped(read_feed=spin, PARSE_LIMIT=0.5):
+        site.pages[heise] = T.tagged(body[heise])
+        began, r = time.monotonic(), go(1)
+    check("到点掐断，只丢这一家，别家照常", spun and time.monotonic() - began < 20 and [b for b in r.bad if b.startswith("heise online")] == ["heise online（读了 0.5 秒还没读完）"] and r.good >= 30 and len(st.items) >= 30, (r.bad, r.good, time.monotonic() - began))
+    check("掐完闹钟关了，不会过一会儿又响", signal.getitimer(signal.ITIMER_REAL)[0] == 0 and signal.getsignal(signal.SIGALRM) == signal.SIG_DFL)
 
     section("抓残了不算数")
     site.reset()
@@ -599,7 +687,7 @@ class World:
         os.environ.update(LIVE_SITE="https://news.example", LIVE_GAP="0", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
         site.reset()
         site.default = lambda url: (self.up / "api/v1/live.json").read_text(encoding="utf-8") if url.startswith("https://news.example/api/v1/live.json") and (self.up / "api").exists() else None
-        self.serial = 0
+        self.serial, self.stuck = 0, False
         self.publish(3)
 
     def gh(self, *args):
@@ -610,7 +698,8 @@ class World:
             return K.iso(self.deploys[-1]) if self.deploys else ""
         if args[2] == "pages-deploy.yml":
             self.deploys.append(self.clock.now)
-            self.quiet(K.splice, str(self.up))
+            if not self.stuck:                               # stuck：叫了部署，可网上一直没变
+                self.quiet(K.splice, str(self.up))
         return ""
 
     def quiet(self, f, *args):
@@ -627,10 +716,20 @@ class World:
             rows = []
             for _ in range(n):
                 self.serial += 1
-                rows.append((f"KI Meldung: {word(self.serial)} trifft {word(20000 + self.serial * 7)}", f"https://www.{s.hosts[0]}/news/{self.serial}", 0.02 + (NOW - self.clock.now) / H(1)))
+                rows.append((f"KI: {word(self.serial)} {word(20000 + self.serial * 7)}", f"https://www.{s.hosts[0]}/news/{self.serial}", self.fresh()))
             if s.kind != "官":                               # 大厂自己的 AI 博客不看标题，别的都该把这条挡下
                 rows.append(("Wetter bleibt am Wochenende freundlich", f"https://www.{s.hosts[0]}/news/wetter", 1))
             self.site.pages[u] = rss(rows)
+
+    def fresh(self, hours=0.02):
+        """现在往前这么多小时，换成 rss() 认的写法。"""
+        return hours + (NOW - self.clock.now) / H(1)
+
+    def feed(self, name, *rows):
+        """一家的几路都换成这几条：(标题, 网址, 几小时前)。"""
+        for s, u in K.lanes():
+            if s.feed == name or K.radar.site_of(u) == K.radar.site_of(K.FEED_URL[name]):
+                self.site.pages[u] = rss([(t, url, self.fresh(h)) for t, url, h in rows])
 
     def later(self, hours=1.0):
         self.clock.now += H(hours)
@@ -655,18 +754,27 @@ class World:
         return code
 
     def spoil(self, name, text):
-        """往数据分支上塞一个只有这一个文件的提交，返回它的编号。"""
-        blob = K.git("hash-object", "-w", "--stdin", data=text if isinstance(text, bytes) else text.encode()).strip()
-        tree = K.git("mktree", "-z", data=f"100644 blob {blob}\t{name}\0".encode()).strip()
-        new = git(self.root, "commit-tree", tree, "-p", git(self.far, "rev-parse", "live-data").strip(), "-m", "坏的").strip()
+        """数据分支上接一个提交，把这一个文件换成 text；None 是删掉它。返回新提交的编号。"""
+        tip = self.tip()
+        rows = {r.split("\t")[1]: r for r in K.git("ls-tree", "-z", tip).split("\0") if r}
+        rows.pop(name, None)
+        if text is not None:
+            rows[name] = f"100644 blob {K.git('hash-object', '-w', '--stdin', data=text if isinstance(text, bytes) else text.encode()).strip()}\t{name}"
+        new = git(self.root, "commit-tree", K.git("mktree", "-z", data="".join(r + "\0" for r in rows.values()).encode()).strip(), "-p", tip, "-m", "坏的").strip()
         git(self.root, "push", "-q", "origin", f"{new}:refs/heads/live-data")
         return new
+
+    def tip(self):
+        return git(self.far, "rev-parse", "live-data").strip()
 
     def store(self):
         return K.load()
 
     def shown(self):
         return json.loads((self.up / "api/v1/live.json").read_text(encoding="utf-8"))
+
+    def titles(self):
+        return {e["title"] for e in self.shown()["items"]}
 
     def heads(self):
         return git(self.far, "for-each-ref", "--format=%(refname:short)").split()
@@ -685,27 +793,42 @@ def world(site):
             os.environ.clear(), os.environ.update(env)
 
 
+@contextlib.contextmanager
+def swapped(**new):
+    """临时换掉程序里的几样东西。"""
+    old = {k: getattr(K, k) for k in new}
+    for k, v in new.items():
+        setattr(K, k, v)
+    try:
+        yield old
+    finally:
+        for k, v in old.items():
+            setattr(K, k, v)
+
+
 def test_flow(site):
     section("第一次跑：默认是停，数据分支还不存在")
     with world(site) as w:
         code = w.go()
         check("什么都不做：不问别人，不建分支，不部署", code == 0 and not w.visits and w.heads() == ["main"] and w.asked == 0 and "开关是「停」" in w.log, w.log)
         w.quiet(K.splice, str(w.up))
-        check("这时候部署：拼上空的那份", w.shown()["status"] == "paused" and not w.shown()["items"] and "停着" in w.said)
-        check("停着的时候退回、撤下：说没有，不建分支", w.go("退回") == 1 and w.go("撤下", "https://www.heise.de/news/1") == 1 and w.heads() == ["main"])
+        check("这时候部署：拼上空的那份", w.shown()["status"] == "paused" and not w.shown()["items"] and "停着" in w.said and (w.up / "assets/live-data.js").read_text(encoding="utf-8") == "window.LIVE_NOW = null;\n")
+        check("停着的时候退回、清空、停、撤下认不得的：说没有，不建分支", [w.go("退回"), w.go("清空"), w.go("停"), w.go("撤下", "https://example.org/news/1")] == [1, 2, 0, 1] and w.heads() == ["main"], w.log)
         w.go("开")
-        check("开：建数据分支，记下是谁开的，排一次马上跑", w.heads() == ["live-data", "main"] and w.store().on and "开" in w.store().note and w.calls[-1] == "workflow run live.yml -f action=跑一次", w.calls)
+        check("开：建数据分支，记下是谁开的，排一次马上跑，说清楚撤下的名单是空的", w.heads() == ["live-data", "main"] and w.store().on and "开" in w.store().note and w.calls[-1] == "workflow run live.yml -f action=跑一次" and "撤下的名单从空的开始" in w.page, w.calls)
         main = git(w.far, "rev-parse", "main")
         code = w.go()
         check("开了以后头一轮：条目进数据分支，叫一次部署，网上就有了", code == 0 and w.asked == 1 and len(w.store().items) == 111 == len(w.shown()["items"]) and w.shown()["status"] == "live", (w.asked, w.log[:300]))
         check("一家只问了一次", len(w.visits) == 37 and set(w.visits.values()) == {1}, w.visits.most_common(3))
         check("main 一个提交都没多", git(w.far, "rev-parse", "main") == main)
-        check("运行页上写着新的几条、没放的几条", "新 111 条" in w.page and "没说 AI 35" in w.page and "KI Meldung: " in w.page, w.page[:200])
+        check("运行页上写着新的几条、各是哪几家的、没放的几条，不写标题：运行页谁都看得到，撤下也够不着", "新 111 条" in w.page and "t3n 3" in w.page and "没说 AI 35" in w.page and "KI: " not in w.page + w.log, w.page[:200])
         files = git(w.far, "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", "live-data").split()
-        check("数据分支里就这四个文件", sorted(files) == sorted(["README.md", "开关.txt", "条目.json", "状态.json"]), files)
+        check("数据分支里就这五个文件", sorted(files) == sorted(["README.md", "开关.txt", "撤下.json", "条目.json", "状态.json"]), files)
+        who = set(git(w.far, "log", "--format=%an <%ae> %cn <%ce>", "live-data").strip().split("\n"))
+        check("提交都署机器人的名字", who == {" ".join([f"{K.CI_BOT_NAME} <{K.CI_BOT_EMAIL}>"] * 2)}, who)
 
-        before = git(w.far, "rev-parse", "live-data")
-        check("看：列出该在网上的和开关，什么都不写", w.go("看") == 0 and w.log.count("KI Meldung: ") == 111 and "开关：开" in w.log and not w.visits and git(w.far, "rev-parse", "live-data") == before, w.log[-200:])
+        before = w.tip()
+        check("看：列出该在网上的和开关，什么都不写", w.go("看") == 0 and w.log.count("KI: ") == 111 and "开关：开" in w.log and not w.visits and w.tip() == before, w.log[-200:])
 
         section("之后每小时")
         code = w.go()
@@ -720,27 +843,246 @@ def test_flow(site):
         w.go()
         check("别人（比如每天的正式稿）24 分钟前刚部署过：先攒着", w.asked == 0 and "一小时最多一次" in w.log and len(w.store().items) == 140 and len(w.shown()["items"]) == 138, w.log[:300])
         w.later().go()
-        check("下一轮一起上", w.asked == 1 and len(w.shown()["items"]) == 140 and all(b - a >= timedelta(minutes=55) for a, b in zip(w.deploys, w.deploys[1:])), w.log[:300])
+        check("下一轮一起上", w.asked == 1 and len(w.shown()["items"]) == 140 and all(b - a >= timedelta(minutes=55) for a, b in zip(w.deploys, w.deploys[1:]) if a > NOW), w.log[:300])
+
+        seen, real = [], K.ask
+
+        def look(turn, state):                              # 去问别人的那一刻，数据分支里该已经记着「这几家刚问过」
+            book = K.load().state
+            seen.append((K.iso(w.clock.now), [book["sites"].get(K.radar.site_of(u), {}).get("asked") for _, u in turn] + [book["feeds"].get(u, {}).get("asked") for _, u in turn], book["fails"][-1]["why"]))
+            return real(turn, state)
+        with swapped(ask=look):
+            w.later().go()
+        check("先记下要问谁、推上去了，才去问", len(seen) == 1 and len(seen[0][1]) == 74 and set(seen[0][1]) == {seen[0][0]} and seen[0][2] == K.CUT, str(seen)[:300])
 
         section("退回、撤下、停")
         w.later(), w.publish(1, {"heise", "t3n", "Sifted"})
         w.go()
         newest = [i for i in w.store().items if i["at"] == max(i["at"] for i in w.store().items)]
-        check("退回：最近一批撤下来，马上部署，开关不动", len(newest) == 3 and w.go("退回") == 0 and w.asked == 1 and len(w.shown()["items"]) == 140 and w.store().on and not {i["id"] for i in newest} & {e["id"] for e in w.shown()["items"]}, w.log)
+        check("退回：最近一批撤下来，马上部署，开关不动", len(newest) == 3 and w.go("退回") == 0 and w.asked == 1 and len(w.shown()["items"]) == 140 and w.store().on and not {i["id"] for i in newest} & {e["id"] for e in w.shown()["items"]} and "生效了" in w.page, w.log)
         w.later().go()
         check("下一轮又抓到它们：不放", len(w.store().items) == 140 and "撤下过的 3" in w.log and w.asked == 0, w.log[:300])
         one = w.shown()["items"][0]
-        check("撤下一条，给网址", w.go("撤下", one["url"] + "?utm_source=x") == 0 and one["id"] not in {e["id"] for e in w.shown()["items"]} and w.asked == 1)
+        check("撤下一条，给网址", w.go("撤下", one["url"] + "?utm_source=x") == 0 and one["id"] not in {e["id"] for e in w.shown()["items"]} and w.asked == 1 and one["id"] in w.page and one["title"] not in w.page and one["url"] not in w.page + w.log, w.page)
         check("撤下一条，给编号", w.go("撤下", w.shown()["items"][0]["id"]) == 0 and len(w.shown()["items"]) == 138)
-        check("撤下不存在的：说没找到，不部署", w.go("撤下", "https://www.heise.de/gibtsnicht") == 1 and w.asked == 0)
+        tip = w.tip()
+        check("撤下不存在的：说没找到，变红，不部署，一个字没写", w.go("撤下", "https://www.example.org/gibtsnicht") == 1 and w.asked == 0 and "没找到" in w.page and "::error::" in w.log and w.tip() == tip, w.log)
+        check("我们收的那几家的，没找到也先记进名单", w.go("撤下", "https://www.heise.de/news/Kommt-noch-11999999.html") == 1 and "先记进撤下的名单" in w.page and w.asked == 0 and len(w.store().book) > 6, w.log)
         w.go("停")
-        check("停：网上马上清空，条目还留在数据分支里", w.asked == 1 and w.shown()["status"] == "paused" and not w.shown()["items"] and not w.store().on and len(w.store().items) == 138)
+        check("停：网上马上清空，条目还留在数据分支里", w.asked == 1 and w.shown()["status"] == "paused" and not w.shown()["items"] and not w.store().on and len(w.store().items) == 138 and "生效了" in w.page)
         w.later().go()
         check("停着的每小时：不问，不部署", not w.visits and w.asked == 0)
         w.go("开"), w.later().go()
         check("再开：旧的还在，一次部署", w.shown()["status"] == "live" and len(w.shown()["items"]) == 138 and w.asked == 1, (w.asked, w.log[:300]))
+        last, had = w.shown()["items"][0], w.store()
+        w.quiet(K.push, had._replace(items=[i for i in had.items if i["id"] != last["id"]]), "少了一条")
+        check("数据里已经没有、网上还挂着的：照样撤得掉，标题的指纹也记下", w.go("撤下", last["url"]) == 0 and "撤下 1 条" in w.page and w.asked == 1 and last["id"] not in {e["id"] for e in w.shown()["items"]}
+              and set(K.prints(last["url"], last["title"])) <= set(w.store().book), w.page)
 
-    section("看门：连着三小时没更新成就停")
+
+def test_withdrawn(site):
+    section("撤下的不会自己回来")
+    with world(site) as w:
+        w.go("开"), w.go()
+        w.feed("t3n", ("KI-Agenten bei Zalando: Das steckt dahinter", "https://t3n.de/news/ki-agenten-zalando-1734567/", 0.1), ("OpenAI baut in Köln ein KI-Labor", "https://t3n.de/news/openai-koeln-1734999/", 0.1))
+        w.later().go()
+        check("（先有这两条）", {"KI-Agenten bei Zalando: Das steckt dahinter", "OpenAI baut in Köln ein KI-Labor"} <= w.titles(), w.log[:300])
+        w.go("撤下", "https://t3n.de/news/ki-agenten-zalando-1734567/")
+        w.feed("t3n", ("Zalando schickt KI-Agenten in den Kundendienst", "https://t3n.de/news/zalando-kundendienst-ki-1734567/", 0.1), ("OpenAI baut in Bonn ein KI-Labor", "https://t3n.de/news/openai-bonn-1734999/", 0.1))
+        was = {e["id"]: e["title"] for e in w.shown()["items"]}
+        w.later().go()
+        now = {e["id"]: e for e in w.shown()["items"]}
+        check("来源改了标题、网址跟着变、编号没变：撤下的照样不收", "Zalando schickt KI-Agenten in den Kundendienst" not in w.titles() and "撤下过的 1" in w.log, w.log[:300])
+        moved = [k for k, t in was.items() if t == "OpenAI baut in Köln ein KI-Labor"][0]
+        check("没撤的：还是原来那一条，标题和网址换成新的，网上也跟着换", moved in now and (now[moved]["title"], now[moved]["url"]) == ("OpenAI baut in Bonn ein KI-Labor", "https://t3n.de/news/openai-bonn-1734999/") and len(now) == len(was) and w.asked == 1, now.get(moved))
+        for days in (15, 60, 400):
+            w.later(24 * days - (w.clock.now - NOW) / H(1)), w.publish(1)
+            w.feed("t3n", ("KI-Agenten bei Zalando: Das steckt dahinter", "https://t3n.de/news/ki-agenten-zalando-1734567/", 0.1))
+            w.go()
+        check("过了十五天、两个月、一年多，来源换个时间又挂出来：不收", w.titles() and not any("Zalando" in t for t in w.titles()) and "撤下过的 1" in w.log, w.log[:300])
+        book = w.store().book
+        check("名单里只有指纹和日期，没有标题和网址", len(book) == 3 and all(re.fullmatch(r"[0-9a-f]{12}|[0-9a-f]{16}", k) and K.when(v) for k, v in book.items()), book)
+
+        section("撤下：几家在报的")
+        same_ = "Bundestag beschließt neues KI-Gesetz mit scharfen Auflagen"
+        w.feed("heise", (same_, "https://www.heise.de/news/KI-Gesetz-11200001.html", 0.3)), w.later().go()
+        w.feed("Golem", (same_, "https://www.golem.de/news/ki-gesetz-2612-300001.html", 0.2)), w.feed("Handelsblatt-Schlagzeilen", ("Bundestag beschließt neues KI-Gesetz mit scharfen Auflagen für Konzerne", "https://www.handelsblatt.com/politik/ki-gesetz/100200301.html", 0.2))
+        w.feed("The Decoder", ("Bundestag passes new AI law with strict requirements", "https://the-decoder.com/bundestag-ai-law/", 0.2)), w.later().go()
+        rows = [e for e in w.shown()["items"] if "Bundestag" in e["title"]]
+        head = next((e for e in rows if e["lang"] == "de"), {})
+        check("（三家德文的并成一条，英文另一条）", len(rows) == 2 and head.get("n_sources") == 3 and head["source"]["name"] == "heise online" and rows[0]["event"] == rows[1]["event"], rows)
+        w.go("撤下", "https://www.golem.de/news/ki-gesetz-2612-300001.html")
+        rows = [e for e in w.shown()["items"] if "Bundestag" in e["title"]]
+        check("撤的是「几家在报」里的一家：只少这一家，挂在外头的那条还在，标题一样也不连累", len(rows) == 2 and {e["n_sources"] for e in rows} == {1, 2} and "golem.de" not in json.dumps(rows), rows)
+        code = w.go("撤下", head["url"])
+        rows = [e for e in w.shown()["items"] if "Bundestag" in e["title"]]
+        check("撤的是挂在外头的那一条：别家的不会顶上来；别的语言那条只提一句，不动它", code == 0 and [e["lang"] for e in rows] == ["en"] and "撤下 2 条" in w.page and rows[0]["id"] in w.page and "别的语言的 1 条" in w.page, (rows, w.page))
+        w.feed("ZEIT-Digital", (same_, "https://www.zeit.de/digital/2026-12/ki-gesetz-bundestag", 0.1)), w.later().go()
+        check("后来又有一家用一模一样的标题：也不收", "撤下过的" in w.log and same_ not in w.titles(), w.log[:300])
+
+        section("撤下：贴进来的东西五花八门")
+        for n, paste in enumerate(("http://www.sifted.eu/articles/{}", "sifted.eu/articles/{}/", "<https://sifted.eu/articles/{}>.", " https://sifted.eu/articles/{}?utm_source=x#top ", "„https://sifted.eu/articles/{}“", "ID")):
+            slug = f"helsing-{word(n).lower()}"
+            w.feed("Sifted", (f"Helsing hires {word(n)} to build AI drones in {word(900 + n * 31)}", f"https://sifted.eu/articles/{slug}", 0.1)), w.later().go()
+            there = [e for e in w.shown()["items"] if word(n) in e["title"]]
+            code = w.go("撤下", there[0]["id"].upper() if paste == "ID" else paste.format(slug)) if there else "没先收进来"
+            check(f"认得：{paste.format('…')}", code == 0 and not [e for e in w.shown()["items"] if word(n) in e["title"]], (code, w.log[-300:]))
+        check("从地址栏抄来、没转码的也认得", K.aim("https://www.heise.de/news/Künstliche-Intelligenz-für-alle-11123456.html")[0] & set(K.prints("https://www.heise.de/news/K%C3%BCnstliche-Intelligenz-f%C3%BCr-alle-11123456.html")) != set())
+        tip = w.tip()
+        check("看不懂的：说清楚什么都没动，变红", [w.go("撤下", x) for x in ("die Meldung von gestern", "heise.de", "https://", "12345")] == [2] * 4 and "什么都没动" in w.page and "::error::什么都没动" in w.log and w.asked == 0 and w.tip() == tip, w.log)
+
+        section("清空：旧标题不留在数据分支的历史里")
+        gone, st, tip = "KI-Agenten bei Zalando: Das steckt dahinter", w.store(), w.tip()
+        old = lambda: any(gone in git(w.far, "cat-file", "blob", o) for o in {r.split()[2] for c in git(w.far, "rev-list", "live-data").split() for r in git(w.far, "ls-tree", c).splitlines()})
+        check("（清空之前，历史里翻得到撤下的标题）", old())
+        push, n = K.push, []
+
+        def beaten(store, message, afresh=False):           # 正要换掉的时候，别人先推了一条撤下
+            if afresh and not n:
+                n.append(1)
+                other = K.load()
+                push(other._replace(book={**other.book, "0" * 12: K.iso(w.clock.now)}), "别人")
+            return push(store, message, afresh)
+        with swapped(push=beaten):
+            code = w.go("清空")
+        new = w.store()
+        check("历史只剩一个提交，撤下的标题翻不到了；开关、名单照旧，别人刚推的也在", code == 0 and git(w.far, "rev-list", "--count", "live-data").strip() == "1" and not old() and new.on and new.note == st.note and {**new.book, **st.book} == new.book and set(new.book) - set(st.book) == {"0" * 12} and not new.items and w.tip() != tip,
+              (code, len(new.book), len(st.book), w.log[-300:]))
+        check("main 和别的分支没碰", w.heads() == ["live-data", "main"] and git(w.far, "rev-parse", "main") == git(w.root, "rev-parse", "main"))
+        w.go()
+        check("清空完马上又跑：一小时没满，不会再去问一遍", not w.visits, w.visits)
+        w.feed("t3n", (gone, "https://t3n.de/news/ki-agenten-zalando-1734567/", 0.1)), w.publish(1, {"heise"}), w.later().go()
+        check("下一轮重新收，撤下的还是不收", w.shown()["items"] and gone not in w.titles() and "撤下过的" in w.log and w.asked == 1, w.log[:300])
+
+
+def test_brakes(site):
+    section("点错了：什么都不动，变红")
+    with world(site) as w:
+        w.go("开"), w.go()
+        url, tip = w.shown()["items"][0]["url"], w.tip()
+        for name in ("跑一次", "开", "退回", "清空"):
+            code = w.later().go(name, url)
+            check(f"填了网址，动作是「{name}」", code == 2 and "::error::什么都没动" in w.log and "动作选「撤下」" in w.page and w.tip() == tip and w.asked == 0 and not w.visits, w.log)
+        check("选了「撤下」，没填网址：说得出少了什么", w.go("撤下") == 2 == w.go("撤下", "  ") and "什么都没动" in w.page and "网址那一格却是空的" in w.page and w.tip() == tip, w.page)
+        check("「停」带了网址：照样停", w.go("停", url) == 0 and not w.store().on and not w.shown()["items"] and "填的网址没用上" in w.page and url not in w.page)
+
+    section("网上真变了才说成了")
+    with world(site) as w:
+        w.go("开"), w.go()
+        w.later(), w.publish(1, {"heise", "t3n"}), w.deploys.append(w.clock.now - H(0.4)), w.go()
+        waiting = [i for i in w.store().items if i["id"] not in {e["id"] for e in w.shown()["items"]}]
+        w.stuck = True
+        code = w.go("撤下", waiting[0]["url"])
+        check("要撤的还没上网，部署又一直没动静：不能看一眼网上没有就说成了", waiting and code == 1 and "还没有生效" in w.page and "生效了" not in w.page, w.page)
+        red = [(w.go(*args), "::error::还没有生效" in w.log and "备用办法" in w.page and "开关.txt" in w.page and w.asked == 2) for args in (("撤下", w.shown()["items"][0]["url"]), ("退回",), ("清空",), ("停",))]
+        check("撤下、退回、清空、停：部署没生效就变红，写上备用办法，中间再叫一次部署", red == [(1, True)] * 4, (red, w.page[-300:]))
+        code = w.later().go()
+        check("停着，网上还挂着：每小时那条接着清，清不掉也变红", code == 1 and w.asked == 2 and "备用办法" in w.page and w.shown()["items"], w.log[:300])
+        w.stuck = False
+        code = w.later().go()
+        check("清掉了就变绿", code == 0 and not w.shown()["items"] and "生效了" in w.page and w.asked == 1, w.log[:300])
+
+        w.go("开"), w.later().go()
+        reads, real, there = [], K.online, len(w.shown()["items"])
+
+        def slow(tries=3):                                  # 部署要一阵子才好：读到第五次才变
+            reads.append(1)
+            if len(reads) == 5:
+                w.stuck = False
+                w.quiet(K.splice, str(w.up))
+            return real(tries)
+        w.stuck = True
+        with swapped(online=slow):
+            code = w.go("停")
+        check("要等一会儿才变：等到了才说成了", there > 100 and code == 0 and len(reads) == 5 and "生效了" in w.page and not w.shown()["items"], (code, len(reads), w.page))
+        w.go("开"), w.later().go()
+        calls, gh = [], K.gh
+
+        def moody(*args):                                   # 头两次叫部署都没叫成
+            calls.append(args)
+            if args[0] == "workflow" and args[2] == "pages-deploy.yml" and sum(a[2] == "pages-deploy.yml" for a in calls if a[0] == "workflow") <= 2:
+                raise K.Lost("gh workflow run：HTTP 502")
+            return gh(*args)
+        with swapped(gh=moody):
+            code = w.go("停")
+        check("叫部署一时叫不动：接着叫，叫成了、网上变了才算", code == 0 and w.asked == 1 and not w.shown()["items"], w.log)
+        w.go("开"), w.later().go()
+        w.broken = "HTTP 403: Resource not accessible"
+        code = w.go("停")
+        check("一直叫不动：变红，写明白是叫不动", code == 1 and "部署没叫成" in w.page and "备用办法" in w.page and not w.store().on, w.page)
+        w.broken = ""
+        real_git = K.git
+
+        def hiccup(*args, **more):                          # 网络打了个嗝
+            if args[0] == "ls-remote" and not calls[-1] == "嗝":
+                calls.append("嗝")
+                raise K.Lost("git ls-remote：Could not resolve host")
+            return real_git(*args, **more)
+        with swapped(git=hiccup):
+            code = w.go("停")
+        check("碰上网络打嗝：再试一次，照样停得下来", code == 0 and calls[-1] == "嗝" and not w.shown()["items"], w.log)
+
+        w.go("开"), w.later().go()
+        one = w.shown()["items"][0]
+        w.stuck = True
+        w.go("撤下", one["url"])
+        code = w.later(0.1).go()
+        check("撤下过的还挂在网上：每小时那条不等满一小时，马上再叫，没下来就变红", code == 1 and w.asked == 2 and "撤下过的" not in w.log.split("还没有生效")[0] and "备用办法" in w.page
+              and "刚部署过" not in w.page and w.store().state["deploy"]["at"] == K.iso(w.clock.now), w.log[:400])
+        w.stuck = False
+        code = w.later(0.1).go()
+        check("下来了就变绿", code == 0 and w.asked == 1 and one["id"] not in {e["id"] for e in w.shown()["items"]} and "撤下过的 1 条还挂在网上，清掉了" in w.page, w.log[:400])
+
+        git(w.root, "push", "-q", "origin", ":refs/heads/live-data")      # 有人手动删了数据分支
+        check("分支没了，网上还挂着：看得见，清掉", w.shown()["items"] and w.go() == 0 and w.asked == 1 and not w.shown()["items"] and "清掉了" in w.page, w.log[:300])
+
+
+def test_broken_data(site):
+    section("数据分支里的文件坏了，「停」也停得下来")
+    bad = {"条目.json": ("[{", "{}", '[{"id": 1}]', '[{"id": "a", "title": "KI", "url": "https://a.example", "feed": "heise", "pub": "gestern", "at": "2026-12-24T10:00:00Z"}]', b"\xff\xfe", None),
+           "状态.json": ("", "[]", '{"sites": []}', '{"sites": {"heise.de": 3}}', '{"fails": [1]}', '{"seen": {"a": 5}}', '{"deploy": 7}', "[" * 200000, None),
+           "撤下.json": ("{", "[]", '{"a": 1}', b"\x80", None), "开关.txt": (b"\xff\xfe",)}
+    with world(site) as w:
+        w.go("开"), w.go()
+        first = w.shown()["items"][0]
+        w.go("撤下", first["url"])
+        good, on = w.store(), w.shown()
+        for name, texts in bad.items():
+            wrong = []
+            for text in texts:
+                w.quiet(K.push, good._replace(tip=w.tip()), "好的")
+                w.quiet(K.splice, str(w.up))
+                assert len(w.shown()["items"]) == len(on["items"])
+                w.spoil(name, text)
+                red = w.later().go()
+                if not (red == 1 and "坏了" in w.page and "点一次「停」或者「开」" in w.page and not w.visits):
+                    wrong.append(("每小时那条", str(text)[:40], red, w.log[:200]))
+                if w.quiet(K.splice, str(w.up)) or w.shown()["items"] or "坏了" not in w.said:
+                    wrong.append(("部署", str(text)[:40], w.said))
+                (w.up / "api/v1/live.json").write_text(K.as_json(on), encoding="utf-8")      # 网上还是坏掉之前的样子
+                code, now = w.go("停"), w.store()
+                if code or now.on or w.shown()["items"] or w.asked != 1 or now.items != good.items or now.book != good.book or "修好了" not in w.page and name != "开关.txt":
+                    wrong.append(("停", str(text)[:40], code, now.on, len(now.items), len(now.book), w.log[:300]))
+            check(f"{name} 坏成 {len(texts)} 种样子：开着的变红、一条不放；点「停」都停得下来，条目和撤下的名单从历史里换回来", not wrong, wrong[:2])
+        w.quiet(K.push, good._replace(tip=w.tip()), "好的")
+        w.spoil("撤下.json", "{")
+        second = [i for i in good.items if i["id"] != first["id"]][0]
+        check("坏着的时候点「撤下」：照样撤，连名单一起修好", w.go("撤下", second["url"]) == 0 and set(good.book) < set(w.store().book) and second["id"] in w.store().book and "换回了历史里最后一份好的" in w.page, w.log[:300])
+        w.spoil("条目.json", "[")
+        check("点「开」也修得好", w.go("开") == 0 and len(w.store().items) == len(good.items) - 1 and w.later().go() == 0 and w.shown()["items"], w.log[:300])
+        w.spoil("状态.json", "x")
+        check("坏着的时候点「撤下」，那条却找不到：变红，坏的照样修好", w.go("撤下", "https://www.example.org/ki-gibt-es-nicht") == 1 and "没找到这一条" in w.page and "修好了" in w.page and w.later().go() == 0 and w.shown()["items"], w.log[:300])
+        w.go("停"), w.spoil("状态.json", "x")
+        check("停着的时候坏了：每小时那条安安静静，部署照常放空的", w.later().go() == 0 and "开关是「停」" in w.page and w.quiet(K.splice, str(w.up)) == 0 and not w.shown()["items"])
+        w.go("清空")
+        git(w.root, "push", "-q", "origin", ":refs/heads/live-data"), w.go("开")
+        tree = K.git("mktree", "-z", data=f"100644 blob {K.git('hash-object', '-w', '--stdin', data='开'.encode()).strip()}\t开关.txt\0".encode()).strip()
+        git(w.root, "push", "-qf", "origin", git(w.root, "commit-tree", tree, "-m", "从头就没有").strip() + ":refs/heads/live-data")
+        check("历史里一份好的都没有：照样停得下来，说清楚撤下的名单没了", w.go("停") == 0 and not w.store().on and "以前撤下过的请再撤一次" in w.page and w.later().go() == 0, w.log[:300])
+
+
+def test_watch(site):
+    section("看门：连着三次没更新成就停")
     with world(site) as w:
         w.go("开"), w.go()
         pages, site.pages = site.pages, {}
@@ -748,7 +1090,7 @@ def test_flow(site):
         check("头两次：记着，网上不动，运行页黄条", codes == [0, 0] and w.store().on and len(w.shown()["items"]) == 111 and "::warning::" in w.log and "连着第 2 次" in w.page, w.log[:300])
         code = w.later().go()
         check("第三次：停下来，运行变红，网上清空", code == 1 and not w.store().on and w.asked == 1 and not w.shown()["items"] and "::error::快讯停下来了" in w.log, w.log[:400])
-        check("运行页上写明白：为什么停、每次什么原因、怎么再开", all(x in w.page for x in ("快讯停下来了", "连着 3 小时没更新成", "这一轮不算数", "选「开」", "action=开")), w.page[:400])
+        check("运行页上写明白：为什么停、每次什么原因、怎么再开", all(x in w.page for x in ("快讯停下来了", "连着 3 次没更新成", "这一轮不算数", "选「开」", "action=开")), w.page[:400])
         check("数据分支的开关旁边也写着", "看门停的" in w.store().note)
         site.pages = pages
         w.later(9), w.publish(1)
@@ -761,10 +1103,10 @@ def test_flow(site):
         w.later(9).go()
         check("中间成了一次：前面两次勾销", w.store().on and not w.store().state["fails"], w.store().state["fails"])
         site.pages = {}
-        w.later().go()
-        check("定时晚到，两次隔了两个多小时：也是三小时没更新成，停", w.store().on and w.later(2.1).go() == 1 and not w.store().on and "连着 3 小时没更新成" in w.page, w.log[:300])
+        w.later(5).go()
+        check("定时晚到，两次隔了五个小时：还是只算两次，不停", w.later(5).go() == 0 and w.store().on and "连着第 2 次" in w.page, w.log[:300])
         site.pages = pages
-        w.go("开"), w.later(25).go()
+        w.later(12).go()
 
         section("看门：别的几种没更新成")
         ask, K.ask = K.ask, lambda *a: 1 / 0
@@ -783,24 +1125,62 @@ def test_flow(site):
         check("满三次，下一轮一上来就停，不去问别人", code == 1 and not w.store().on and not w.visits and not w.shown()["items"], w.log[:300])
 
         w.go("开"), w.later(9), w.publish(1)
-        splice, K.splice = K.splice, lambda d: 0              # 叫了部署，可网上没变
+        w.stuck = True                                       # 叫了部署，可网上没变
         w.go()
-        code = [w.later().go() for _ in range(3)]
-        check("叫了部署却没生效：也算，三次就停", code[-1] == 1 and not w.store().on and "没有生效" in w.page, w.log[:300])
-        K.splice = splice
+        code = w.later().go()
+        check("部署没生效：头一次不算没更新成，先重叫一次", code == 0 and w.asked == 1 and not w.store().state["fails"] and "没有生效" in w.page and "再叫一次" in w.page and "::warning::" not in w.log, w.log[:300])
+        codes = [w.later().go() for _ in range(3)]
+        check("重叫了还没好：才一次一次记，满三次就停", codes == [0, 0, 1] and not w.store().on and "没有生效" in w.page, (codes, w.log[:300]))
+        w.go("开")
+        w.stuck = False
+        w.later().go()
+        check("人再开：旧的部署账也勾销，不会一上来又记一笔", w.store().on and not w.store().state["fails"] and w.shown()["items"], (w.store().state["fails"], w.log[:300]))
+        w.later(), w.publish(1, {"heise"})
+        w.stuck = True
+        w.go()
+        w.stuck = False
+        w.later().go()
+        check("重叫一次就好了：什么都没记", w.asked == 1 and not w.store().state["fails"] and len(w.shown()["items"]) == len(K.listed(w.store(), w.clock.now)), w.log[:300])
 
-    section("看门：一次多出异常多")
+    section("防刷屏：先按家看，只丢刷屏的那一家")
     with world(site) as w:
-        w.go("开"), w.go()
+        w.go("开"), w.go(), w.later().go()                    # 两路的都问过一遍
+        base = len(w.store().items)
+        many = lambda k, n: [(f"KI: {word(5000 + k * 97 + i)} trifft {word(30000 + k * 89 + i * 7)}", f"https://www.heise.de/news/Meldung-{word(k + i).lower()}-{12000001 + k * 100 + i}.html", 0.1 + i / 100) for i in range(n)]
+        w.later(), w.publish(1, {"t3n", "Golem", "Sifted"}), w.feed("heise", *many(0, K.FLOOD + 1))
+        code, had = w.go(), {i["id"] for i in w.store().items}
+        check("一家一次来 26 条：只丢这一家的，别家三条照收，不停，黄条", code == 0 and w.store().on and len(had) == base + 3 and "heise online 26 条" in w.page and "::warning::快讯有来源一次来得太多" in w.log and "新 3 条" in w.page, w.log[:400])
+        renamed = [(t.replace("trifft", "besucht"), u.replace("Meldung-", "Neu-"), h) for t, u, h in many(0, 5)]
+        w.feed("heise", *renamed, ("KI-Pflege in Jena startet", "https://www.heise.de/news/KI-Pflege-12999991.html", 0.1)), w.later().go()
+        check("挡下的那一批以后也不收，改了标题也认得；这一家别的新消息照收", len(w.store().items) == base + 4 and "刷屏时挡下的 5" in w.page and "KI-Pflege in Jena startet" in w.titles(), w.log[:400])
+        w.feed("heise", *many(3, K.FLOOD)), w.later().go()
+        check("一家来 25 条：不算刷屏", len(w.store().items) == base + 29 and w.store().on, (len(w.store().items), w.log[:300]))
+
         w.later(), w.publish(3)
         code = w.go()
-        ids = {e["id"] for e in w.shown()["items"]}
-        check("一小时多出一百来条：一条不放，停下来，写明白是哪几家", code == 1 and not w.store().on and len(w.store().items) == 111 and not ids and "一次多出 111 条新的" in w.page and "最多该有 30 条" in w.page, w.page[:300])
+        check("各家都不超，合起来一小时多出一百来条：一条不放，停下来，写明白是哪几家", code == 1 and not w.store().on and len(w.store().items) == base + 29 and not w.shown()["items"] and "一次多出 111 条新的" in w.page and "最多该有 42 条" in w.page and "3 条" in w.page, w.page[:300])
+        check("这一批没记进哪本名单", len(w.store().state["blocked"]) == 52 and not w.store().book, len(w.store().state["blocked"]))
         w.go("开"), w.later().go()
-        check("人再开：那一批不会再进来，旧的回来", len(w.store().items) - 111 == 27 and w.store().on and "撤下过的" in w.log, (len(w.store().items), w.log[:300]))
+        check("人看过再开：那一批照收", w.store().on and len(w.store().items) == base + 29 + 111 and w.asked == 1, (len(w.store().items), w.log[:300]))
         w.go("停"), w.later(12), w.publish(2), w.go("开")
         code = w.go()
         check("隔了半天才跑：允许多一点", code == 0 and w.store().on and len([i for i in w.store().items if i["at"] == K.iso(w.clock.now)]) == 74, w.log[:300])
+        w.later(4), w.publish(2)
+        check("最忙的时候隔四小时来 74 条（30 + 12 × 4 = 78）：不停", w.go() == 0 and w.store().on, w.log[:300])
+
+    section("改了标题、不合规矩了的，网上也跟着变")
+    with world(site) as w:
+        w.go("开"), w.go()
+        a, b = ("https://www.heise.de/news/Eins-12100001.html", "https://www.heise.de/news/Zwei-12100002.html")
+        w.feed("heise", ("KI-Verodnung tritt in Kraft", a, 0.2), ("KI-Agenten für den Mittelstand kommen", b, 0.2)), w.later().go()
+        w.feed("heise", ("KI-Verordnung tritt in Kraft", a, 1.2), ("KI-Agenten für den Mittelstand kommen", b, 1.2)), w.later().go()
+        check("来源把错字改了：网上跟着改", w.asked == 1 and "KI-Verordnung tritt in Kraft" in w.titles() and "KI-Verodnung tritt in Kraft" not in w.titles(), w.log[:300])
+        w.feed("heise", ("KI-Verordnung tritt in Kraft", a, 2.2), ("Anzeige: KI-Agenten für den Mittelstand kommen", b, 2.2)), w.later().go()
+        check("改成了广告：网上拿掉", w.asked == 1 and not any("Mittelstand" in t for t in w.titles()), w.log[:300])
+        w.later().go()
+        check("都没变：不部署", w.asked == 0, w.log[:300])
+        w.feed("heise", ("KI-Verordnung tritt in Kraft", a, 4.2), ("KI-Verordnung tritt heute in Kraft", a, 4.2)), w.later().go(), w.later().go()
+        check("一份订阅源里同一篇列了两遍、标题两个样：听头一遍的，不来回变", w.asked == 0 and "KI-Verordnung tritt in Kraft" in w.titles(), w.log[:300])
 
 
 def test_races(site):
@@ -809,24 +1189,29 @@ def test_races(site):
         w.go("开")
         push, n = K.push, []
 
-        def beaten(store, message):                         # 每次要推之前，别人先推了一个
+        def beaten(store, message, afresh=False):           # 每次要推之前，别人先推了一个
             if len(n) < 3 and message.endswith("条"):
                 n.append(1)
                 other = K.load()
-                push(other._replace(state={**other.state, "blocked": {**other.state.get("blocked", {}), f"{len(n):012x}": K.iso(w.clock.now)}}), "别人")
-            return push(store, message)
+                push(other._replace(book={**other.book, f"{len(n):012x}": K.iso(w.clock.now)}), "别人")
+            return push(store, message, afresh)
         K.push = beaten
         w.go()
         K.push = push
-        check("别人抢先推了三次：重读重算再推，两边的都在", len(n) == 3 and len(w.store().items) == 111 and len(w.store().state["blocked"]) == 3 and w.asked == 1, (len(n), len(w.store().items)))
+        check("别人抢先推了三次：重读重算再推，两边的都在", len(n) == 3 and len(w.store().items) == 111 and len(w.store().book) == 3 and w.asked == 1, (len(n), len(w.store().items)))
         base = w.store()
         os.environ.update(GIT_AUTHOR_DATE="2026-12-24T12:00:00Z", GIT_COMMITTER_DATE="2026-12-24T12:00:00Z")
         check("同一秒写出一模一样的提交：只有一个算抢到", [K.push(base, "同一句话"), K.push(base, "同一句话")] == [True, False])
+        check("清空也一样：分支已经不在它看见的地方，就不换", K.push(base, "清空", afresh=True) is False and git(w.far, "log", "-1", "--format=%s", "live-data").strip() == "同一句话")
         del os.environ["GIT_AUTHOR_DATE"], os.environ["GIT_COMMITTER_DATE"]
         check("数据分支没有被强推：每个提交都接着上一个", len(git(w.far, "log", "--format=%P", "live-data").split()) == int(git(w.far, "rev-list", "--count", "live-data")) - 1)
+        git(w.root, "config", "user.name", "Wer Anders"), git(w.root, "config", "user.email", "wer" + "@example.org")
+        w.quiet(K.command, "停")
+        check("在自己电脑上下命令，也署机器人的名字：这个分支是公开的", "Wer" not in git(w.far, "log", "-1", "--format=%an%ae%cn%ce%B", "live-data") and "wer@" not in git(w.far, "log", "-1", "--format=%an%ae%cn%ce%B", "live-data"))
+        w.quiet(K.command, "开")
 
-        def beaten_to_it(store, message):                   # 条目刚推上去，每天的正式稿就开始部署了
-            done = push(store, message)
+        def beaten_to_it(store, message, afresh=False):     # 条目刚推上去，每天的正式稿就开始部署了
+            done = push(store, message, afresh)
             if message.endswith("条"):
                 w.clock.now += timedelta(seconds=5)
                 w.deploys.append(w.clock.now)
@@ -855,27 +1240,33 @@ def test_races(site):
         K.ask = back_now
         w.go()
         K.ask = ask
-        check("抓到一半有人点了退回：退掉的不会被这一轮带回来", not {i["id"] for i in w.store().items} & set(w.store().state["blocked"]) and "撤下过的" in w.log, len(w.store().items))
+        check("抓到一半有人点了退回：退掉的不会被这一轮带回来", w.store().book and not {i["id"] for i in w.store().items} & set(w.store().book) and "撤下过的" in w.log, len(w.store().items))
 
-        section("数据分支读不到、坏了、GitHub 不理人")
+        def wipe_now(turn, state):                          # 抓到一半，人点了「清空」
+            K.command("清空")
+            return ask(turn, state)
+        w.later(), w.publish(1, {"heise"})
+        book, K.ask = w.store().book, wipe_now
+        code = w.go()
+        K.ask = ask
+        check("抓到一半有人点了清空：接着清空以后的那一份写，不会把旧历史带回来", code == 0 and w.store().book == book and int(git(w.far, "rev-list", "--count", "live-data")) == 2 and w.store().items, (code, w.log[:300]))
+
+        section("数据分支读不到、混进了坏东西、GitHub 不理人")
         far = w.far.rename(w.tmp / "搬走了")
         code = w.quiet(K.splice, str(w.up))
         check("读不到数据分支：部署照常，快讯先空着", code == 0 and w.shown()["status"] == "paused" and "先空着" in w.said, w.said)
         code = w.go()
         check("每小时那条读不到：运行变红，说得出原因", code == 1 and "快讯没跑成" in w.page and "git ls-remote" in w.page, w.page[:300])
+        code = w.go("停")
+        check("「停」也读不到：变红，写上备用办法，不是一堆看不懂的报错", code == 1 and "「停」没办成" in w.page and "备用办法" in w.page and "Traceback" not in w.log, w.page[:300])
         far.rename(w.far)
-        good = w.store()
-        for name, text in {"条目.json": "[{", "状态.json": "[]", "开关.txt": b"\xff\xfe"}.items():
-            tip = w.spoil(name, text)
-            check(f"{name} 坏了：部署照常，快讯先空着", w.quiet(K.splice, str(w.up)) == 0 and w.shown()["status"] == "paused" and "坏了" in w.said, w.said)
-        w.quiet(K.push, good._replace(tip=tip), "修好")
         w.later(9), w.publish(1)
         w.broken = "HTTP 403: Resource not accessible"
         w.go()
-        check("部署叫不动：黄条，条目先存着", "::warning::部署没叫成" in w.log and w.store().on, w.log[-300:])
+        check("部署叫不动：黄条，条目先存着", "::warning::快讯的部署没叫成" in w.log and w.store().on, w.log[-300:])
         w.broken = ""
         w.later().go()
-        check("下一个整点再叫", w.asked == 1 and len(w.shown()["items"]) == len(K.listed(w.store(), w.clock.now)), w.log[:300])
+        check("下一轮再叫", w.asked == 1 and len(w.shown()["items"]) == len(K.listed(w.store(), w.clock.now)), w.log[:300])
         path, st = w.up / "api/v1/live.json", w.store()
         w.quiet(K.push, st._replace(items=[{**st.items[0], "title": "KI liest " + "/Us" + "ers/max heimlich aus"}]), "混进来的")
         w.quiet(K.splice, str(w.up))
@@ -883,7 +1274,13 @@ def test_races(site):
         why_not, K.why_not = K.why_not, lambda *a, **k: ""
         w.quiet(K.splice, str(w.up))
         K.why_not = why_not
-        check("把关也漏了：最后整份再查一遍，宁可这次空着", "/Us" + "ers/" not in path.read_text(encoding="utf-8") and w.shown()["status"] == "paused" and "不能往外写" in w.said, w.said)
+        check("把关也漏了：最后整份再查一遍，宁可这次空着", "/Us" + "ers/" not in path.read_text(encoding="utf-8") + (w.up / "assets/live-data.js").read_text(encoding="utf-8") and w.shown()["status"] == "paused" and "不能往外写" in w.said, w.said)
+        w.quiet(K.push, w.store()._replace(state={**w.store().state, "ok": K.iso(w.clock.now - H(11))}), "旧的")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            os.environ["GITHUB_ACTIONS"] = "true"
+            K.splice(str(w.up)), w.later(2), K.splice(str(w.up))
+            del os.environ["GITHUB_ACTIONS"]
+        check("开着，却十二个小时没更新过：部署的时候提醒，没到不提", out.getvalue().count("起就没更新过") == 1, out.getvalue())
 
 
 def test_real_commands(site):
@@ -938,33 +1335,46 @@ def test_real_commands(site):
         check("三步都过，产物闸也过", [s.returncode for s in steps] == [0, 0, 0], [s.stdout[-200:] + s.stderr[-200:] for s in steps])
         files = {str(p.relative_to(site_dir)) for p in site_dir.rglob("*") if p.is_file()}
         listed = {x.strip() for x in re.search(r"<<'LIST'\n(.*?)LIST", yml, re.S).group(1).splitlines()} - {""}
-        check("上线的就是白名单，加上两个 live", files == listed | {"api/v1/live.json", "api/v1/live.xml"}, files ^ listed)
-        old = [f for f in listed if f != "assets/live.js"]
-        check("别的文件和 main 上的一个字节不差", all((site_dir / f).read_bytes() == (REPO / f).read_bytes() for f in old))
+        ours = {"api/v1/live.json", "api/v1/live.xml", "assets/live-data.js"}
+        check("上线的就是白名单，加上快讯的三个", files == listed | ours, files ^ listed)
+        check("白名单里的，和 main 上的一个字节不差：每天的正式稿发完要逐个比", all((site_dir / f).read_bytes() == (REPO / f).read_bytes() for f in listed), [f for f in listed if (site_dir / f).read_bytes() != (REPO / f).read_bytes()])
         doc = json.loads((site_dir / "api/v1/live.json").read_text(encoding="utf-8"))
-        check("快讯拼上了", doc["status"] == "live" and len(doc["items"]) == 111, doc["counts"])
+        check("快讯拼上了，首页小块的底稿也拼上了", doc["status"] == "live" and len(doc["items"]) == 111 and (site_dir / "assets/live-data.js").read_text(encoding="utf-8").startswith("window.LIVE_NOW = {"), doc["counts"])
         steps = deploy(break_it=True)
         doc = json.loads((site_dir / "api/v1/live.json").read_text(encoding="utf-8"))
-        check("快讯那一步坏了：产物闸照过，网上是空的那份", steps[1].returncode and steps[2].returncode == 0 and doc["status"] == "paused" and "continue-on-error: true" in yml)
+        check("快讯那一步坏了：产物闸照过，网上是空的那份", steps[1].returncode and steps[2].returncode == 0 and doc["status"] == "paused" and "continue-on-error: true" in yml and (site_dir / "assets/live-data.js").read_text(encoding="utf-8") == "window.LIVE_NOW = null;\n")
         chain = K.sys.modules["发布链"]
-        check("每天的正式稿照旧认得白名单，里头没有会变的 live.json", "assets/live.js" in listed and not {"api/v1/live.json", "api/v1/live.xml"} & (listed | set(chain.LIVE_FILES)))
+        check("每天的正式稿照旧认得白名单，里头没有会变的那三个", "assets/live.js" in listed and not ours & (listed | set(chain.LIVE_FILES)))
+
+        section("照 live.yml 写的，把网址递进去")
+        yml = (REPO / ".github/workflows/live.yml").read_text(encoding="utf-8")
+        line = re.search(r"^        run: (python3 快讯/快讯\.py .*)$", yml, re.M).group(1).replace("python3 快讯/快讯.py", "printf '[%s]'")
+        nasty = 'https://t3n.de/news/ki-"$(touch geknackt)"-`id`-1734567/ x'
+        for event, want in (({"inputs": {"action": "撤下", "url": nasty}}, f"[撤下][{nasty}]"), ({"inputs": {"action": "停", "url": ""}}, "[停][]"), ({"schedule": "47 * * * *"}, "[跑一次][]")):
+            (w.tmp / "event.json").write_text(json.dumps(event), encoding="utf-8")
+            r = subprocess.run(["bash", "-e", "-c", line], cwd=w.tmp, capture_output=True, text=True, encoding="utf-8", env={**env, "GITHUB_EVENT_PATH": str(w.tmp / "event.json"), "ACTION": event.get("inputs", {}).get("action") or "跑一次"})
+            check(f"{want[:8]}……：原样递进去，不会当命令执行", r.stdout == want and not (w.tmp / "geknackt").exists(), (r.stdout, r.stderr[-200:]))
 
 
 def test_repo():
     section("仓里的文件")
-    files = ["快讯/" + f for f in ("快讯.py", "同一件事.py", "词频.json", "单元测试.py")] + ["assets/live.js", ".github/workflows/live.yml", "api/v1/live.json", "api/v1/live.xml"]
+    files = ["快讯/" + f for f in ("快讯.py", "同一件事.py", "词频.json", "单元测试.py")] + ["assets/live.js", "assets/live-data.js", ".github/workflows/live.yml", "api/v1/live.json", "api/v1/live.xml"]
     r = subprocess.run(["git", "-C", str(REPO), "-c", "core.quotePath=false", "check-ignore", "--no-index", *files], capture_output=True, text=True, encoding="utf-8")
     check("程序用到的文件都在 .gitignore 的白名单里：不然提交不进去，线上一跑就缺文件", r.returncode in (1, 128) and all((REPO / f).exists() for f in files), r.stdout)
 
 
 def test_workflow():
     section("live.yml")
-    yml = (REPO / ".github/workflows/live.yml").read_text(encoding="utf-8")
-    check("每小时一次，避开整点", re.search(r"cron: '(\d+) \* \* \* \*'", yml) and "'0 *" not in yml)
-    check("能点的几样，程序都认得", re.search(r"options: \[(.*?)\]", yml).group(1).split(", ") == ["跑一次", "开", "停", "退回", "撤下"])
+    yml, deploy = ((REPO / ".github/workflows" / f).read_text(encoding="utf-8") for f in ("live.yml", "pages-deploy.yml"))
+    names = ["跑一次", "开", "停", "退回", "撤下", "清空"]
+    check("定时跑，避开整点", re.search(r"cron: '(\d+) \* \* \* \*'", yml) and "'0 *" not in yml)
+    check("能点的几样，程序都认得", re.search(r"options: \[(.*?)\]", yml).group(1).split(", ") == names)
+    check("人下的命令都不排在定时那条后面", json.loads(re.search(r"fromJSON\('(\[.*?\])'\), inputs\.action", yml).group(1)) == names[1:])
     check("只在 main 上跑，只要写仓和叫部署两样权限", "if: github.ref == 'refs/heads/main'" in yml and re.search(r"permissions:\n  contents: write.*\n  actions: write.*\n\n", yml))
     check("不用任何密钥", "secrets." not in yml and yml.count("github.token") == 1)
-    check("人填的东西走环境变量，不直接拼进命令", not re.search(r"run:.*\$\{\{", yml))
+    check("人填的网址不拼进命令，也不印在公开的运行记录里", not re.search(r"run:.*\$\{\{", yml) and "inputs.url }}" not in yml and "GITHUB_EVENT_PATH" in yml)
+    check("守着网上看要十来分钟，加上等满一小时、抓、等部署，时限够长", int(re.search(r"timeout-minutes: (\d+)", yml).group(1)) * 60 >= K.WAIT_MAX + K.FETCH_LIMIT + 300 + K.SETTLE + 180)
+    check("部署的只会是 main，不管人在哪个分支上点的", re.search(r"uses: actions/checkout@v4\n        with:\n          ref: main\b", deploy))
 
 
 def main():
@@ -976,7 +1386,7 @@ def main():
         return 0
     site = T.Site()
     T.use_fake(site.port)
-    test_sources(), test_parse(), test_gates(), test_same(), test_dedupe(), test_output(), test_front(), test_polite(site), test_flow(site), test_races(site), test_real_commands(site), test_repo(), test_workflow()
+    test_sources(), test_parse(), test_gates(), test_same(), test_dedupe(), test_output(), test_front(), test_polite(site), test_flow(site), test_withdrawn(site), test_brakes(site), test_broken_data(site), test_watch(site), test_races(site), test_real_commands(site), test_repo(), test_workflow()
     print(f"\n{'全过' if not T.bad else f'{len(T.bad)} 条没过：' + '；'.join(T.bad)}")
     return 1 if T.bad else 0
 

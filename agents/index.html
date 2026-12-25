@@ -27,7 +27,7 @@
 </header>
 
 <main class="container api" id="main">
-  <p>AI 资讯时间线 首先是给机器读的。下面的地址，两个 <code>live</code> 每小时自动更新，其余随每次发布更新，直接 <code>curl</code> 即可，
+  <p>AI 资讯时间线 首先是给机器读的。下面的地址，两个 <code>live</code> 一天多次自动更新，其余随每次发布更新，直接 <code>curl</code> 即可，
   不需要 key、不需要 UA 伪装。<strong>接口一旦公布就不破坏</strong>：只增字段，要改就开 <code>/api/v2/</code>。</p>
 
   <h2>八个地址</h2>
@@ -44,7 +44,7 @@
     <tr><td><a href="/feed.xml"><code>/feed.xml</code></a></td>
         <td>RSS 2.0，中文标题 + 原文链接，三语摘要在 <code>content:encoded</code></td><td>XML</td></tr>
     <tr><td><a href="/api/v1/live.json"><code>/api/v1/live.json</code></a></td>
-        <td>快讯：最近 72 小时的 AI 新闻标题，每小时自动更新。只有原文标题、来源、时间、题材和链接，按规则挑、没有人工过目；<code>status</code> 为 <code>paused</code> 表示停着</td><td>JSON</td></tr>
+        <td>快讯：最近 72 小时的 AI 新闻标题，一天多次自动更新。只有原文标题、来源、时间、题材和链接，按规则挑、没有人工过目；<code>status</code> 为 <code>paused</code> 表示停着。报错、要求撤下见<a href="/about.html#live">关于页</a>，撤下的会从文件里消失</td><td>JSON</td></tr>
     <tr><td><a href="/api/v1/live.xml"><code>/api/v1/live.xml</code></a></td>
         <td>同一份快讯的 RSS 2.0</td><td>XML</td></tr>
     <tr><td><a href="/llms.txt"><code>/llms.txt</code></a></td>
@@ -75,6 +75,7 @@ curl -s https://news.aiimmigrant.de/feed.xml | head -40</pre>
     <tr><td><code>europa</code> / <code>about_europe</code>（live.json）</td>
         <td>是不是欧洲的消息（欧洲媒体和机构发的，或者标题点到欧洲） / 标题讲的就是欧洲的事。</td></tr>
     <tr><td><code>event</code>（live.json）</td><td>同一件事的编号：几种语言各报一条的，写的是同一个。只在当前这一份里有效。</td></tr>
+    <tr><td><code>generated_at_utc</code> / <code>built_at_utc</code>（live.json）</td><td>上次收新闻的时间 / 这份文件拼出来的时间。</td></tr>
     <tr><td><code>topic</code> / <code>lang</code>（live.json）</td><td>题材的键，三语名称在 <code>topics</code> 里 / 标题的语言。</td></tr>
     <tr><td><code>rubriken</code>（archive.json）</td><td>栏目键：marketing / unternehmen / china / modelle / robotik / forschung，一条可属多个。</td></tr>
   </table>

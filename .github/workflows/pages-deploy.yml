@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main         # 手动跑的时候选错了分支，也只会把 main 放上网
 
       - name: 只装白名单文件进 _site
         run: |
@@ -83,13 +85,14 @@ jobs:
           find _site -type f | sort
           echo "共 $(find _site -type f | wc -l) 个文件，$(du -sk _site | cut -f1) KB"
 
-      # api/v1/live.json 和 live.xml 不在上面的白名单里：仓里那两份是空的，真数据在 live-data 分支。
+      # api/v1/live.json、live.xml 和 assets/live-data.js 不在上面的白名单里：仓里那三份是空的，真数据在 live-data 分支。
       # 这一步出什么错都不挡部署，网上顶多少了快讯那一块。
       - name: 拼上每小时的快讯
         continue-on-error: true
         timeout-minutes: 3
         run: |
           cp api/v1/live.json api/v1/live.xml _site/api/v1/
+          cp assets/live-data.js _site/assets/
           python3 快讯/快讯.py 拼 _site
 
       - name: 产物闸（越界目录 / 本机路径 / 对标站品牌）

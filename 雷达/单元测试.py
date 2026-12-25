@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 雷达、摘要抓取器，和后面几步跟来源有关的地方的单元测试。全用本机起的假网站，不连外网，不碰真台账。
 # 跑法：python3 雷达/单元测试.py      不到一分钟
-import ast, html, http.server, importlib.util, json, os, pathlib, runpy, shutil, subprocess, sys, tempfile, threading, time
+import ast, gzip, html, http.server, importlib.util, json, os, pathlib, runpy, shutil, subprocess, sys, tempfile, threading, time
 import urllib.error, urllib.parse, urllib.request
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -135,14 +135,19 @@ def flaky():                                               # 第一次出错，�
     return page
 
 
+OPEN = urllib.request.OpenerDirector.open
+
+
 def use_fake(port, patience=None):
-    """换掉 urlopen：雷达照旧去要真网址，请求全落到本机假网站。只在测试里这样，正式清单一个字不改。"""
+    """换掉 urllib 出门的那一道：雷达照旧去要真网址，请求全落到本机假网站。只在测试里这样，正式清单一个字不改。"""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-    def urlopen(req, timeout=25):
+    def open_(self, req, data=None, timeout=None):
+        req = urllib.request.Request(req) if isinstance(req, str) else req
+        timeout = timeout if isinstance(timeout, (int, float)) else 25
         to = urllib.request.Request(f"http://127.0.0.1:{port}/" + urllib.parse.quote(req.full_url, safe=""), headers=dict(req.header_items()))
-        return opener.open(to, timeout=min(timeout, patience or timeout))
-    urllib.request.urlopen = urlopen
+        return OPEN(opener, to, timeout=min(timeout, patience or timeout))
+    urllib.request.OpenerDirector.open = open_
 
 
 # ---------- 假订阅源 ----------
@@ -298,6 +303,9 @@ def test_lists(R):
         if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in lists:
             plain[node.targets[0].id] = ast.literal_eval(node.value)
     check("清单是纯字面量（信源对账、网站生成器按这个读）", plain == {k: getattr(R, k) for k in lists})
+    more = next(ast.literal_eval(n.value) for n in ast.parse((HERE.parent / "引擎/摘要抓取器.py").read_text(encoding="utf-8")).body if isinstance(n, ast.Assign) and n.targets[0].id == "FEEDS")
+    extra = {u for _, u in more} - {u for _, u, _ in R.RSS_FEEDS}
+    check("摘要抓取器要的每一路，网址和雷达的一字不差：直接用雷达刚抓的，不多问一次", len(more) > 20 and not extra, extra)
 
 
 def test_gates(R):
@@ -408,6 +416,35 @@ def test_fetch(R, site):
         late = True
     R._route_end = None
     check("这一路的时间用完了：不再发请求", late and not site.hits)
+
+    section("压缩过的")
+    site.reset()
+    R.MAX_BYTES, keep = 200_000, R.MAX_BYTES
+    zip_ = lambda text: gzip.compress(text.encode())
+    page = {k: f"https://{k}.org/feed" for k in ("fine", "half", "bomb", "fake", "plain")}
+    site.pages = {page[k]: (200, {"Content-Encoding": "gzip"}, body) for k, body in (("fine", zip_("Künstliche Intelligenz")), ("half", zip_("KI " * 5000)[:-20]), ("bomb", zip_("x" * 2_000_000)), ("fake", b"gar nicht gepackt"))}
+    site.pages[page["plain"]] = "KI ohne alles"
+    got = dict(zip(page, R.fetch_all(list(page.values()), 20, headers={u: {"Accept-Encoding": "gzip"} for u in page.values()})))
+    R.MAX_BYTES = keep
+    check("压缩过的拆得开，没压缩的照旧", (got["fine"].text, got["plain"].text) == ("Künstliche Intelligenz", "KI ohne alles"), got)
+    check("只有半截的、拆开以后太大的、不是压缩包的：不收", [type(got[k]).__name__ for k in ("half", "bomb", "fake")] == ["ConnectionError", "ValueError", "ValueError"], got)
+    check("没让它压缩的，不提这件事", "Accept-Encoding" not in R.UA)
+
+
+def test_follow(R):
+    section("对方让转去别的网址：跟不跟（只看地址，一个请求都不发）")
+    own = ("sifted.eu", "derstandard.at")
+    yes = ["https://sifted.eu/feed", "http://sifted.eu/feed", "https://www.sifted.eu/feed", "https://SIFTED.eu:443/feed?x=1", "https://rss.derstandard.at/web", "https://sifted.eu./feed"]
+    check("自己家的：跟", not [u for u in yes if not R.may_follow(u, own)], [u for u in yes if not R.may_follow(u, own)])
+    other = ["https://example.com/feed", "https://sifted.eu.evil.com/feed", "https://notsifted.eu/feed", "https://evil.com/sifted.eu", "https://evil.com#sifted.eu", "https://evil.com?sifted.eu", "https://eu/feed"]
+    check("别人家的、装成自己家的：不跟", not [u for u in other if R.may_follow(u, own)], [u for u in other if R.may_follow(u, own)])
+    inside = ["http://127.0.0.1/", "http://127.1/", "http://2130706433/", "http://0x7f000001/", "http://0177.0.0.1/", "http://10.0.0.5/feed", "http://172.16.0.1/", "http://192.168.1.1/", "http://169.254.169.254/", "http://100.64.0.1/", "http://8.8.8.8/",
+              "http://[::1]/", "http://[fd00::1]/", "http://[::ffff:127.0.0.1]/", "http://localhost/", "http://localhost./", "http://intranet/", "http://router.lan/", "http://printer.local/", "http://db.internal/", "http://a.localhost/", "http://x.home.arpa/"]
+    check("写成 IP 的、本机和内网的名字：不跟，不管给没给自己的域名", not [u for u in inside for o in (None, own) if R.may_follow(u, o)], [u for u in inside if R.may_follow(u)])
+    odd = ["ftp://sifted.eu/feed", "file:///etc/passwd", "javascript:alert(1)", "https://user:pw" + "@sifted.eu/", "https://sifted.eu" + "@evil.com/", "https://sifted.eu:8080/", "https://sifted.eu:99999/", "https:///feed", "//sifted.eu/feed", "/feed", "", "https://[bad/", "https://sif ted.eu/"]
+    check("别的协议、怪端口、带用户名的、写坏的：不跟", not [u for u in odd for o in (None, own) if R.may_follow(u, o)], [u for u in odd if R.may_follow(u, own)])
+    check("没给自己的域名（雷达别的来源）：公网上的都跟", all(map(R.may_follow, ("https://feeds.feedburner.com/x", "https://www.heise.de/rss", "https://xn--mnchen-3ya.de/feed"))) and not R.may_follow("https://feeds.example/x"))
+    check("雷达出门用的就是会看地址的那一个", any(type(h) is R._Follow for h in R._opener.handlers) and not any(type(h) is urllib.request.HTTPRedirectHandler for h in R._opener.handlers))
 
 
 def test_rss(R, site):
@@ -715,7 +752,7 @@ def main():
         return runpy.run_path(script, run_name="__main__") and 0
     R, site = load(HERE / "抢跑雷达.py", "抢跑雷达"), Site()
     use_fake(site.port)
-    test_lists(R), test_gates(R), test_parse(R), test_fetch(R, site), test_rss(R, site), test_after(R), test_cloud(R, site)
+    test_lists(R), test_gates(R), test_parse(R), test_fetch(R, site), test_follow(R), test_rss(R, site), test_after(R), test_cloud(R, site)
     print(f"\n{'全过' if not bad else f'{len(bad)} 条没过：' + '；'.join(bad)}")
     return 1 if bad else 0
 
