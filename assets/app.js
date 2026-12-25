@@ -233,15 +233,19 @@
   }
   function nSrc(it) { return parseInt(it.n_sources, 10) || ((it.clusters || []).length + 1); }
 
-  // —— 信源只按 URL 域名显示（X 显示 @账号），不显示数据里的 source_name ——
+  // —— 信源只按 URL 域名显示（X 显示 @账号），不显示数据里的 source_name；
+  //    Google News 的跳转链接看不出是哪家，显示原题 orig 末尾的媒体名（与 build.py 的 _host_label 同口径） ——
   function inDom(h, d) { return h === d || (h.length > d.length && h.slice(-d.length - 1) === "." + d); }
-  function srcInfo(u) {
-    var h = "", path = "", ok = false;
+  function srcInfo(u, orig) {
+    var h = "", path = "", ok = false, m;
     try { var x = new URL(u); h = x.hostname.toLowerCase().replace(/^www\./, ""); path = x.pathname; ok = /^https?:$/.test(x.protocol); } catch (e) {}
     var isX = inDom(h, "x.com") || inDom(h, "twitter.com"), name = h;
     if (isX) {
-      var m = /^\/([A-Za-z0-9_]{1,30})(?:\/|$)/.exec(path);
+      m = /^\/([A-Za-z0-9_]{1,30})(?:\/|$)/.exec(path);
       name = m && !/^(i|home|search|intent|share)$/i.test(m[1]) ? "@" + m[1] : "x.com";
+    } else if (h === "news.google.com") {
+      m = /\s[-–—|]\s+((?:(?!\s[-–—|]\s).){1,80})$/.exec(String(orig || "").trim());
+      name = (m ? m[1] + " · via " : "") + "Google News";
     }
     return { name: name, x: isX, ok: ok };
   }
@@ -340,7 +344,7 @@
   // 全站唯一一种卡片：栏目 · 信源 → 标题 → 一句话 → 为什么重要 → 时间/多源 → 原文引句 → 原文 / 报错
   function renderCard(x, o) {
     o = o || {};
-    var it = x.it, k = kindOf(it), info = srcInfo(it.url);
+    var it = x.it, k = kindOf(it), info = srcInfo(it.url, it.title_src);
     var card = el("article", "card" + (o.lead ? " card-lead" : "") + (isRead(x.id) ? " is-read" : ""));
     card.setAttribute("data-id", x.id);
     card.setAttribute("data-hay", x.hay);
@@ -369,7 +373,7 @@
     if (urls.length > 1) {
       var dt = el("details", "srcs"), ul = el("ul");
       dt.appendChild(el("summary", null, T.nSrc(urls.length)));
-      urls.forEach(function (u) { var li = el("li"), s = link(srcInfo(u).name || u, u); s.setAttribute("data-open", "1"); li.appendChild(s); ul.appendChild(li); });
+      urls.forEach(function (u) { var li = el("li"), s = link(srcInfo(u, u === it.url ? it.title_src : "").name || u, u); s.setAttribute("data-open", "1"); li.appendChild(s); ul.appendChild(li); });
       dt.appendChild(ul); tm.appendChild(dt); any = true;
     }
     if (any) card.appendChild(tm);
