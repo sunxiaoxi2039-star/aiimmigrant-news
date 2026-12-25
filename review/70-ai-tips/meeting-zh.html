@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>会议烧钱计时器</title>
+<style>
+  :root { --bg: #14110f; --fg: #fff4e6; --hot: #ff6b2c; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  h1 { font-size: 18px; font-weight: 600; text-align: center; }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
+  }
+  #amount {
+    --n: 5;
+    font-size: min(calc(140vw / var(--n)), 38vh);
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  body.running #amount { color: var(--hot); }
+  #time { font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #rate { font-size: 16px; }
+  .panel {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field label { display: block; margin-bottom: 6px; font-size: 15px; text-align: center; }
+  .stepper {
+    display: flex;
+    height: 56px;
+    border: 2px solid var(--fg);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .stepper:focus-within { border-color: var(--hot); }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .stepper button { flex: 0 0 48px; border: 0; background: none; font-size: 26px; }
+  .stepper button:active { background: var(--hot); color: var(--bg); }
+  .stepper input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .main-btn {
+    height: 72px;
+    border: 2px solid var(--fg);
+    border-radius: 18px;
+    background: none;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  #toggle { background: var(--hot); border-color: var(--hot); color: var(--bg); }
+  .main-btn:active { transform: scale(.97); }
+  button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .stepper button:focus-visible { outline-offset: -5px; }
+  @media (max-height: 480px) {
+    body { gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+    h1 { display: none; }
+    main { gap: 6px; }
+    #amount { font-size: min(calc(140vw / var(--n)), 26vh); }
+    #time { font-size: 20px; }
+    .panel { max-width: none; grid-template-columns: repeat(4, 1fr); align-items: end; }
+    .main-btn { height: 56px; font-size: 20px; }
+    .stepper button { flex-basis: 44px; }
+  }
+</style>
+</head>
+<body>
+  <h1>会议烧钱计时器</h1>
+
+  <main>
+    <div id="amount">€0.00</div>
+    <div id="time">00:00:00</div>
+    <div id="rate"></div>
+  </main>
+
+  <div class="panel">
+    <div class="field">
+      <label for="people">开会人数</label>
+      <div class="stepper">
+        <button type="button" data-for="people" data-step="-1" aria-label="减少人数">−</button>
+        <input id="people" type="text" inputmode="numeric" autocomplete="off" value="6">
+        <button type="button" data-for="people" data-step="1" aria-label="增加人数">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="wage">平均时薪（€）</label>
+      <div class="stepper">
+        <button type="button" data-for="wage" data-step="-5" aria-label="降低时薪">−</button>
+        <input id="wage" type="text" inputmode="decimal" autocomplete="off" value="45">
+        <button type="button" data-for="wage" data-step="5" aria-label="提高时薪">+</button>
+      </div>
+    </div>
+    <button type="button" class="main-btn" id="toggle">开始</button>
+    <button type="button" class="main-btn" id="reset">归零</button>
+  </div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var limits = {
+    people: { min: 1, max: 9999, integer: true },
+    wage: { min: 0, max: 99999, integer: false }
+  };
+  var values = { people: 6, wage: 45 };
+  var running = false, cost = 0, elapsed = 0, last = 0, timer = null, wakeLock = null;
+
+  function money(n) {
+    return '€' + n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  // 按真实时间结算，切到后台也不会少算；中途改人数或时薪只影响之后的花费
+  function settle() {
+    if (!running) return;
+    var now = Date.now();
+    var dt = Math.max(0, now - last);
+    last = now;
+    elapsed += dt;
+    cost += dt / 3600000 * values.people * values.wage;
+  }
+
+  function render() {
+    var text = money(cost);
+    var s = Math.floor(elapsed / 1000);
+    $('amount').textContent = text;
+    $('amount').style.setProperty('--n', Math.max(5, text.length));
+    $('time').textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+    $('rate').textContent = '每分钟烧掉 ' + money(values.people * values.wage / 60);
+    $('toggle').textContent = running ? '暂停' : (elapsed > 0 ? '继续' : '开始');
+    document.body.classList.toggle('running', running);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (running) timer = setTimeout(tick, 1000 - elapsed % 1000 + 5);
+  }
+
+  function tick() {
+    settle();
+    render();
+    schedule();
+  }
+
+  function keepAwake() {
+    if (!running || wakeLock || !navigator.wakeLock) return;
+    navigator.wakeLock.request('screen').then(function (lock) {
+      if (!running || wakeLock) { lock.release(); return; }
+      wakeLock = lock;
+      lock.addEventListener('release', function () {
+        if (wakeLock === lock) wakeLock = null;
+      });
+    }).catch(function () {});
+  }
+
+  function letSleep() {
+    if (wakeLock) wakeLock.release().catch(function () {});
+    wakeLock = null;
+  }
+
+  function parse(id) {
+    var raw = $(id).value.trim().replace(',', '.');
+    var n = Number(raw), lim = limits[id];
+    if (raw === '' || !isFinite(n) || n < lim.min || n > lim.max) return null;
+    if (lim.integer && n % 1 !== 0) return null;
+    return n;
+  }
+
+  function setValue(id, n) {
+    settle();
+    values[id] = n;
+    render();
+    schedule();
+  }
+
+  ['people', 'wage'].forEach(function (id) {
+    var input = $(id);
+    input.value = values[id];
+    input.addEventListener('focus', function () { input.select(); });
+    input.addEventListener('input', function () {
+      var n = parse(id);
+      if (n !== null) setValue(id, n);
+    });
+    input.addEventListener('blur', function () { input.value = values[id]; });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') input.blur();
+    });
+  });
+
+  document.querySelectorAll('[data-step]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.dataset.for, lim = limits[id];
+      var n = Math.round((values[id] + Number(btn.dataset.step)) * 100) / 100;
+      n = Math.min(lim.max, Math.max(lim.min, n));
+      $(id).value = n;
+      setValue(id, n);
+    });
+  });
+
+  $('toggle').addEventListener('click', function () {
+    if (running) {
+      settle();
+      running = false;
+      letSleep();
+    } else {
+      running = true;
+      last = Date.now();
+      keepAwake();
+    }
+    render();
+    schedule();
+  });
+
+  $('reset').addEventListener('click', function () {
+    running = false;
+    cost = 0;
+    elapsed = 0;
+    letSleep();
+    render();
+    schedule();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && running) {
+      tick();
+      keepAwake();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

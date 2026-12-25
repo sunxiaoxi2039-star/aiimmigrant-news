@@ -170,6 +170,37 @@ a.act.go::after { content: "\00a0\2197"; }
 .btn-line { background: none; color: var(--brand); border: 1px solid var(--line-2); border-radius: 2px; padding: 7px 14px; font-size: 13.5px; font-weight: 600; }
 .btn-line:hover { background: var(--hover); }
 
+/* ④ b Review 块（内容由 generator/review.py 给；列表页和文章页的其余样式在手写的 assets/review.css）
+   三种语言都写在页面里，按 <html lang> 显示一份，不用脚本 */
+:root { --mark: #ffe27a; --gap: #b3261e; --gap-w: #fde7e5; --paper: #fdfcf9; }
+:root[data-theme="dark"] { --mark: #4f3e0a; --gap: #ff9b91; --gap-w: #4a201d; --paper: #151a21; }
+.rv-tri > [lang] { display: none; }
+html[lang^="de"] .rv-tri > [lang="de"], html[lang^="en"] .rv-tri > [lang="en"], html[lang^="zh"] .rv-tri > [lang="zh-CN"] { display: block; }
+body:has(#q-status:not([hidden])) .rv-home { display: none; }   /* 搜索时让位给结果 */
+.rv-mark { background: linear-gradient(to top, transparent .06em, var(--mark) .06em, var(--mark) .52em, transparent .52em); padding: 0 .14em; }
+.rv-all { font-size: 13.5px; }
+.rv-all a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.nb { display: inline-block; }
+.rv-tease { display: grid; gap: 14px 32px; padding: 18px 0 22px; border-bottom: 1px solid var(--line); }
+.rv-tease .title { display: block; font-size: 25px; line-height: 1.2; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
+.rv-tease .oneliner { margin-top: .6em; max-width: 44em; font-size: 16px; line-height: 1.5; }
+.rv-figl { display: block; max-width: 330px; }
+.rv-fig { display: block; width: 100%; height: auto; }
+.rv-fig .p { fill: var(--paper); stroke: var(--line-2); }
+.rv-fig .l { fill: var(--line-2); }
+.rv-fig .g { fill: var(--gap-w); stroke: var(--gap); stroke-dasharray: 3 2; }
+.rv-fig .ar { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.rv-fig .n { font: 700 34px/1 var(--serif); fill: var(--brand); }
+.rv-fig .bad { fill: var(--gap); }
+.rv-fig .u { font: 600 12px/1 var(--sans); fill: var(--muted); }
+.rv-go { margin-top: 12px; }
+.rv-go a { display: inline-block; padding: 8px 16px; border: 2px solid var(--brand); color: var(--brand); font-size: 14.5px; font-weight: 700; text-decoration: none; }
+.rv-go a:hover { background: var(--hover); }
+@media (min-width: 640px) {
+  .rv-tease { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); align-items: center; }
+  .rv-tease .title { font-size: 28px; }
+}
+
 /* ⑤ 时间线 */
 .day-group { min-width: 0; }
 .day { margin-top: 16px; padding-bottom: 5px; border-bottom: 1px solid var(--fg); font: 700 12px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); scroll-margin-top: 100px; }
@@ -1084,7 +1115,7 @@ INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
   </div>
 </section>
 
-<section class="sec" id="multi" hidden>
+{{REVIEW_HTML}}<section class="sec" id="multi" hidden>
   <div class="sec-head"><h2 class="blk-h" data-i="hMulti">Mehrfach berichtet</h2></div>
   <ul class="day-list" id="multi-list"></ul>
 </section>
@@ -1195,6 +1226,7 @@ ABOUT_TMPL = HEAD_TMPL + """
 
   <h2>版权与免责声明</h2>
   <p>本站<strong>只收录「中文标题 + 一句话摘要 + 原文直链」</strong>，不翻译全文、不托管任何原文正文。所有内容的版权归原作者及原发布机构所有，请以原文链接所指页面为准。</p>
+  <p><a href="/review/">Review</a> 栏目是例外：文章由本站自己写成（AI 辅助），讲我们读过、试过的一篇文章；只短引原句并附链接，同样不转载、不翻译全文。</p>
   <p>摘要由机器辅助生成，可能存在偏差；点击标题即可跳回原始出处。若您是权利人并认为某条收录不妥，请通过下方纠错通道提出，确认后我们会立即移除。</p>
 
   <h2>纠错与反馈</h2>
@@ -1289,6 +1321,17 @@ ARCHIVE_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 # ---------------------------------------------------------------------------
 # 构建逻辑
 # ---------------------------------------------------------------------------
+def review_part(name):
+    """首页的 Review 块（home_block）和 llms.txt 的 Review 一节（llms_block）。
+    review.py 缺了或坏了就少这一块，不拖累当天的新闻发布；它用 SystemExit 报错，所以也要接住。"""
+    try:
+        import review
+        return getattr(review, name)()
+    except (Exception, SystemExit) as e:
+        sys.stderr.write("[build] 警告：Review 的 %s 没生成（%s），先不放\n" % (name, e))
+        return ""
+
+
 def tmpl(text, mapping):
     out = text
     for k, v in mapping.items():
@@ -1837,7 +1880,7 @@ def build_llms_txt(seed, items, sources):
 - [%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json](%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json)：
   完整精选库原始契约（字段最全，含评分闸门细节）。
 
-## 怎么读
+%(review)s## 怎么读
 
 - 时间一律 UTC（字段后缀 `_utc`），页面展示按柏林时间（Europe/Berlin，Intl 自动跟夏令时）。
 - `selected=true` 是当轮人工口径的精选；`fresh_24h` 是 24 小时内所有捕获。
@@ -1853,7 +1896,7 @@ def build_llms_txt(seed, items, sources):
 [%(site)s/agents/](%(site)s/agents/)　|　往期 [%(site)s/archive/](%(site)s/archive/)　|　站点首页 [%(site)s/](%(site)s/)
 """ % {"name": CONFIG["SITE_NAME"], "desc": CONFIG["SITE_DESCRIPTION"], "site": site,
        "v": API_VERSION, "nsel": len(selected), "nfresh": len(fresh),
-       "lic": LICENSE_NOTE, "update": UPDATE_NOTE, "src": src_line}
+       "lic": LICENSE_NOTE, "update": UPDATE_NOTE, "src": src_line, "review": review_part("llms_block")}
 
 
 AGENTS_TMPL = """<!doctype html>
@@ -2354,6 +2397,7 @@ def main(argv):
         sys.stderr.write("[build] 今日热点 %d 事件已渲染\n" % n_hot)
 
     m = {
+        "REVIEW_HTML": review_part("home_block"),
         "SITE_NAME": hesc(CONFIG["SITE_NAME"]),
         "SITE_TAGLINE": hesc(CONFIG["SITE_TAGLINE"]),
         "SITE_DESCRIPTION": hesc(CONFIG["SITE_DESCRIPTION"]),
