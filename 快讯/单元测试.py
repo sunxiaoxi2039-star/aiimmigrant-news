@@ -891,7 +891,7 @@ def test_real_commands(site):
     section("两个进程同时跑")
     with world(site) as w:
         shutil.rmtree(w.root)
-        keep = [".github", "快讯", "雷达", "引擎", "assets", "agents", "archive", "api", "data", "index.html", "about.html", "404.html", "feed.xml", "llms.txt", "CNAME", ".nojekyll"]
+        keep = [".github", "快讯", "雷达", "引擎", "assets", "agents", "archive", "review", "api", "data", "index.html", "about.html", "404.html", "feed.xml", "llms.txt", "CNAME", ".nojekyll"]
         shutil.copytree(REPO, w.root, ignore=lambda d, names: [n for n in names if n == "__pycache__" or pathlib.Path(d) == REPO and n not in keep])
         git(w.root, "init", "-q", "-b", "main"), git(w.root, "add", "-A"), git(w.root, "commit", "-qm", "页面"), git(w.root, "remote", "add", "origin", str(w.far)), git(w.root, "push", "-qf", "origin", "main")
         bin_, log = w.tmp / "bin", w.tmp / "gh.log"

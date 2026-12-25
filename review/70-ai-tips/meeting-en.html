@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meeting Cost Ticker</title>
+<style>
+  :root { --bg: #10231c; --fg: #f6f3e8; --accent: #ffc845; }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--fg);
+  }
+  html { background: var(--bg); }
+  h1 { font-size: 1.1rem; font-weight: 600; text-align: center; }
+  main { text-align: center; }
+  #cost {
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #time {
+    margin-top: 12px;
+    font-size: 2rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  #rate { margin-top: 8px; font-size: 1.1rem; }
+  .fields, .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fields { margin-bottom: 16px; }
+  label { font-size: 1rem; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+  input {
+    width: 100%;
+    min-height: 64px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--fg);
+    background: var(--bg);
+    border: 2px solid var(--fg);
+    border-radius: 12px;
+  }
+  input[aria-invalid="true"] { border-color: var(--accent); border-style: dashed; }
+  button {
+    min-height: 68px;
+    font: inherit;
+    font-size: 1.4rem;
+    font-weight: 700;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #reset { background: var(--bg); color: var(--fg); border-color: var(--fg); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  #hint { min-height: 1.5em; margin-bottom: 8px; text-align: center; color: var(--accent); }
+</style>
+</head>
+<body>
+  <h1>Meeting cost</h1>
+
+  <main>
+    <div id="cost">€0.00</div>
+    <div id="time">00:00:00</div>
+    <div id="rate"></div>
+  </main>
+
+  <section aria-label="Controls">
+    <div class="fields">
+      <label for="people">People
+        <input id="people" type="text" inputmode="numeric" autocomplete="off" value="6" aria-describedby="hint">
+      </label>
+      <label for="hourly">€ per hour, each
+        <input id="hourly" type="text" inputmode="decimal" autocomplete="off" value="45" aria-describedby="hint">
+      </label>
+    </div>
+    <p id="hint" role="status"></p>
+    <div class="buttons">
+      <button id="toggle" type="button">Start</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </section>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var costEl = $("cost"), timeEl = $("time"), rateEl = $("rate"), hintEl = $("hint");
+  var peopleEl = $("people"), hourlyEl = $("hourly"), toggleEl = $("toggle"), resetEl = $("reset");
+
+  var euro = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
+  var running = false;
+  var timer = null;
+  var last = 0;        // timestamp of the last accounting step
+  var elapsed = 0;     // milliseconds
+  var cost = 0;        // euros accumulated so far
+  var perHour = 270;   // whole group, last valid value
+
+  function readInputs() {
+    var p = peopleEl.value.trim();
+    var h = hourlyEl.value.trim().replace(",", ".");
+    var pOk = /^\d{1,5}$/.test(p) && Number(p) > 0;
+    var hOk = /^(\d{1,6}(\.\d*)?|\.\d+)$/.test(h);
+    peopleEl.setAttribute("aria-invalid", String(!pOk));
+    hourlyEl.setAttribute("aria-invalid", String(!hOk));
+    hintEl.textContent = !pOk ? "Enter a whole number of people, 1 or more."
+      : !hOk ? "Enter an hourly rate, e.g. 45 or 45.50." : "";
+    if (pOk && hOk) perHour = Number(p) * Number(h);
+    return pOk && hOk;
+  }
+
+  // Uses the real clock, so throttled background tabs stay accurate.
+  function accrue() {
+    if (!running) return;
+    var now = Date.now();
+    var delta = Math.max(0, now - last);
+    last = now;
+    elapsed += delta;
+    cost += perHour * delta / 3600000;
+  }
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function fitCost() {
+    costEl.style.fontSize = "100px";
+    var range = document.createRange();
+    range.selectNodeContents(costEl);
+    var width = range.getBoundingClientRect().width;
+    var available = costEl.clientWidth;
+    var size = width ? 100 * available / width : 64;
+    var cap = Math.min(200, window.innerHeight * 0.3);
+    costEl.style.fontSize = Math.max(24, Math.min(size * 0.98, cap)) + "px";
+  }
+
+  var lastLength = 0;
+  function render() {
+    var s = Math.floor(elapsed / 1000);
+    var text = euro.format(cost);
+    costEl.textContent = text;
+    timeEl.textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+    rateEl.textContent = euro.format(perHour / 60) + " per minute";
+    if (text.length !== lastLength) {
+      lastLength = text.length;
+      fitCost();
+    }
+  }
+
+  function updateButtons(valid) {
+    toggleEl.textContent = running ? "Pause" : elapsed > 0 ? "Resume" : "Start";
+    toggleEl.disabled = !running && !valid;
+    resetEl.disabled = !running && elapsed === 0;
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!running) return;
+    // Aim just past the next full second of elapsed time.
+    timer = setTimeout(function () {
+      accrue();
+      render();
+      schedule();
+    }, 1000 - (elapsed % 1000) + 5);
+  }
+
+  toggleEl.addEventListener("click", function () {
+    if (running) {
+      accrue();
+      running = false;
+    } else {
+      if (!readInputs()) return;
+      last = Date.now();
+      running = true;
+    }
+    schedule();
+    render();
+    updateButtons(readInputs());
+  });
+
+  resetEl.addEventListener("click", function () {
+    running = false;
+    clearTimeout(timer);
+    elapsed = 0;
+    cost = 0;
+    var valid = readInputs();
+    render();
+    updateButtons(valid);
+  });
+
+  function onInput() {
+    accrue(); // bill the time so far at the old rate
+    var valid = readInputs();
+    render();
+    updateButtons(valid);
+    schedule();
+  }
+  peopleEl.addEventListener("input", onInput);
+  hourlyEl.addEventListener("input", onInput);
+
+  [peopleEl, hourlyEl].forEach(function (el) {
+    el.addEventListener("focus", function () { el.select(); });
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter") el.blur(); });
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && running) {
+      accrue();
+      render();
+      schedule();
+    }
+  });
+  window.addEventListener("resize", fitCost);
+
+  var ok = readInputs();
+  render();
+  updateButtons(ok);
+})();
+</script>
+</body>
+</html>
