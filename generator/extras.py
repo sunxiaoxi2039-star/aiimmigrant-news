@@ -261,6 +261,7 @@ def og_pictures(b, seed, items):
     for name, args in STATIC_CARDS.items():
         out["og/%s.png" % name] = picture("og/%s.png" % name, card(*args), 1200, 630)
     out.update(update_cards())
+    out.update(guarded(review_cards))
     return {k: v for k, v in out.items() if v}
 
 
@@ -399,6 +400,12 @@ def update_log():
             if not re.fullmatch(r"\d{4}-\d\d-\d\d", e["date"]) or any(not (p.get(x) or "").strip() for x in LANGS):
                 raise ValueError("更新日志 %s 有一条日期不对或三种语言没写全" % e["date"])
     return sorted(log, key=lambda e: e["date"], reverse=True)
+
+
+def review_cards():
+    """Review 列表页的分享图；文章页的图是手工截好的，在 review/ 里。"""
+    import review as rv
+    return {"og/review-%s.png" % x: picture("og/review-%s.png" % x, card(MARK[x], "", "Review", [rv.UI[x]["tag"]]), 1200, 630) for x in LANGS}
 
 
 def update_cards():
@@ -574,6 +581,7 @@ def _entry(b, it, n, more=0):
     """一条：中文标题在前，德、英标题在后；没有译文的语言不写。"""
     zh, de, en = (text_of(b, it, x) for x in ("zh", "de", "en"))
     got = [t for t in (zh, de, en) if t]
+    de, en = de if it.get("title_de") else None, en if it.get("title_en") else None      # 退到别的语言的不标成 DE / EN
     lines = ["%d. %s" % (n, got[0][0])]
     seen = {got[0][0]}
     for lab, t in (("DE", de), ("EN", en)):

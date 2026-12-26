@@ -22,7 +22,7 @@ import zipfile
 from html import escape
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from extras import APP_HEAD, UP_URL, UPDATES
+from extras import APP_HEAD, UP_URL, UPDATES, share
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -268,6 +268,8 @@ def shell(lang, slug, title, desc, main, art=None):
         og = ('<meta property="og:type" content="article">\n<meta property="article:published_time" content="%s">\n'
               '<meta property="og:image" content="%s/review/%s/og-%s.png">\n<meta property="og:image:width" content="1200">\n'
               '<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n') % (art["date"], SITE, slug, lang)
+    else:
+        og = "\n".join(['<meta property="og:type" content="website">'] + share("review-" + lang, full, {})) + "\n"
     langs = "".join('<a href="%s" hreflang="%s" lang="%s" data-setlang="%s"%s>%s</a>' % (
         url(slug, x), HTML_LANG[x], HTML_LANG[x], x, ' aria-current="true"' if x == lang else "", x.upper()) for x in LANGS)
     return """<!doctype html>
