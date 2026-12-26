@@ -60,7 +60,14 @@ KEEP_ROLLBACKS = 20         # 本地归档保留版数
 # 进 staged 范围闸——「版本号进路径，接口一旦公布不破坏」，所以路径写死在这里，改要开 v2。
 LIVE_FILES = ("index.html", "about.html", "404.html", "assets/style.css", "assets/app.js",
               "agents/index.html", "feed.xml", "llms.txt",
-              "api/v1/latest.json", "api/v1/sources.json", "api/v1/heartbeat.json")
+              "api/v1/latest.json", "api/v1/sources.json", "api/v1/heartbeat.json",
+              # 2026-12-26 往期页：以前漏在这里，发布链换不到它；底子由下面 staging 那步带进去，只增不减
+              "archive/index.html", "api/v1/archive.json",
+              # 2026-12-26 外围件（generator/extras.py 生成；加一个就在这里、pages-deploy.yml、.gitignore 各写一行）
+              "api/v1/search.json",
+              "api/v1/search/01.json", "api/v1/search/02.json", "api/v1/search/03.json", "api/v1/search/04.json",
+              "api/v1/search/05.json", "api/v1/search/06.json", "api/v1/search/07.json", "api/v1/search/08.json",
+              "api/v1/search/09.json", "api/v1/search/10.json", "api/v1/search/11.json", "api/v1/search/12.json")
 SRC_SOURCES = os.path.join(DATA_DIR, "信源登记.json")   # 信源对账.py 产出，build 的旁料（不换入）
 SITE_DOMAIN = "news.aiimmigrant.de"   # M3（Fable 9-21 v2 审）：push 前断言 HEAD 树 CNAME 必等于此常量，不读 env
 
@@ -470,6 +477,11 @@ def run(job, contract_path=None, dry_run=False):
             shutil.copyfile(SRC_SOURCES, os.path.join(staging, "data", "信源登记.json"))
         else:
             gate_rows.append("信源登记=缺（/api/v1/sources.json 降级为 pending）")
+        # 往期的底子就是上一次发布的 archive.json。没有它，往期、搜索索引、sitemap 都会缩水，所以缺了就停
+        prev_archive = os.path.join(PUB, "api", "v1", "archive.json")
+        if not os.path.exists(prev_archive):
+            raise GateFail("api/v1/archive.json 不在：往期没有底子，不发缩水的往期")
+        shutil.copyfile(prev_archive, os.path.join(staging, "data", "往期精选.json"))
         r = sh([PY, BUILD, os.path.join(staging, "data", "精选库.json"), staging],
                cwd=PUB, timeout=300, check=False)
         if r.returncode != 0:

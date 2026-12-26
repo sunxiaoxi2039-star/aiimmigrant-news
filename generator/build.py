@@ -14,6 +14,7 @@
     feed.xml / llms.txt / agents/index.html                      （2026-09-22 P1：agent 可接入）
     api/v1/latest.json / api/v1/sources.json / api/v1/heartbeat.json
     archive/index.html / api/v1/archive.json                     （2026-10-21：往期，只增不减）
+    其余外围件见 extras.py                                        （2026-12-26）
 
 数据契约见项目根《建站规格书》。时间在数据里一律 UTC，页面渲染统一 Europe/Berlin（由 app.js 用 Intl 完成，自动跟随夏令时）。
 """
@@ -22,6 +23,9 @@ import json
 import pathlib
 import sys
 from html import escape as hesc
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # 单元测试从别处载入本文件时也找得到同目录的模块
+import extras
 
 # ---------------------------------------------------------------------------
 # 品牌与站点常量：改名只动这一个字典（D4 换名时一处替换）
@@ -2473,9 +2477,12 @@ def main(argv):
         "feed.xml": build_feed_xml(seed, items),
         "llms.txt": build_llms_txt(seed, items, build_sources_json(registry)),
     }
+    # 2026-12-26 外围件（搜索索引、sitemap、分享图、RSS、纯文字、Skill、图标、更新日志），见 extras.py
+    machine.update(extras.outputs(sys.modules[__name__], seed, items, archive, out_dir))
     for name, body in machine.items():
         p = out_dir / name
-        p.write_text(body, encoding="utf-8")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(body if isinstance(body, bytes) else body.encode("utf-8"))
         written.append((p, len(body)))
 
     print("[build] 数据源: %s（%d 条，弃 %d）" % (data_path, len(items), dropped))

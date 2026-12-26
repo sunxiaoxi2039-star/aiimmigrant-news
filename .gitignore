@@ -26,6 +26,22 @@
 !/api/v1/sources.json
 !/api/v1/heartbeat.json
 !/api/v1/archive.json
+# 2026-12-26 搜索用的往期索引（generator/extras.py 生成；十二个月份文件平时是空的）
+!/api/v1/search.json
+!/api/v1/search/
+/api/v1/search/*
+!/api/v1/search/01.json
+!/api/v1/search/02.json
+!/api/v1/search/03.json
+!/api/v1/search/04.json
+!/api/v1/search/05.json
+!/api/v1/search/06.json
+!/api/v1/search/07.json
+!/api/v1/search/08.json
+!/api/v1/search/09.json
+!/api/v1/search/10.json
+!/api/v1/search/11.json
+!/api/v1/search/12.json
 !/assets/
 /assets/*
 !/assets/style.css
@@ -53,6 +69,7 @@
 /generator/*
 !/generator/build.py
 !/generator/README.md
+!/generator/extras.py
 # 2026-12-24 Review 版块（generator/review.py 生成；原料与真跑输出在 generator/review/，不上站；每加一篇放行一组）
 !/generator/review.py
 !/generator/review/
