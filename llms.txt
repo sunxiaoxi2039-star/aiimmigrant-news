@@ -4,6 +4,12 @@
 
 本站为机器读者（LLM / agent / 爬虫）提供稳定接口，**无需鉴权**。精选库现为人工每天跑一轮、跑完再发布，没有固定时刻；数据新旧以 generated_at_utc 为准。接口无鉴权、无频控，请自觉别超过 1 次/分钟。 / DE: Die Auswahl wird derzeit einmal täglich manuell erstellt und danach veröffentlicht, ohne festen Zeitpunkt; maßgeblich ist generated_at_utc. Bitte höchstens 1 Abruf pro Minute. / EN: The selection is currently built manually once a day and then published, with no fixed time; generated_at_utc tells you how fresh it is. Please keep to at most 1 request per minute.
 
+## 现成答案（纯文字，每条带原文链接，开头写明更新时间；只想回答读者的问题，读这个就够）
+
+- [https://news.aiimmigrant.de/answers/today.txt](https://news.aiimmigrant.de/answers/today.txt)：今天有什么大事。Heute in der KI. AI today.
+- [https://news.aiimmigrant.de/answers/trending.txt](https://news.aiimmigrant.de/answers/trending.txt)：现在什么最热，更新前 72 小时。
+- [https://news.aiimmigrant.de/answers/europe.txt](https://news.aiimmigrant.de/answers/europe.txt)：欧洲的 AI 消息，更新前 7 天。
+
 ## 接口（版本号进路径，公布即不破坏）
 
 - [https://news.aiimmigrant.de/api/v1/latest.json](https://news.aiimmigrant.de/api/v1/latest.json)：精选 56 条 + 24h 全量 69 条。

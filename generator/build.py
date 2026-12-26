@@ -1858,6 +1858,12 @@ def build_llms_txt(seed, items, sources):
 
 本站为机器读者（LLM / agent / 爬虫）提供稳定接口，**无需鉴权**。%(update)s
 
+## 现成答案（纯文字，每条带原文链接，开头写明更新时间；只想回答读者的问题，读这个就够）
+
+- [%(site)s/answers/today.txt](%(site)s/answers/today.txt)：今天有什么大事。Heute in der KI. AI today.
+- [%(site)s/answers/trending.txt](%(site)s/answers/trending.txt)：现在什么最热，更新前 72 小时。
+- [%(site)s/answers/europe.txt](%(site)s/answers/europe.txt)：欧洲的 AI 消息，更新前 7 天。
+
 ## 接口（版本号进路径，公布即不破坏）
 
 - [%(site)s/api/%(v)s/latest.json](%(site)s/api/%(v)s/latest.json)：精选 %(nsel)d 条 + 24h 全量 %(nfresh)d 条。
@@ -1932,6 +1938,12 @@ AGENTS_TMPL = """<!doctype html>
   <h2>全部地址</h2>
   <table>
     <tr><th>地址</th><th>是什么</th><th>格式</th></tr>
+    <tr><td><a href="/answers/today.txt"><code>/answers/today.txt</code></a></td>
+        <td>现成答案：今天有什么大事。首页头条和要闻，加上更新前 24 小时里最受关注的</td><td>纯文字</td></tr>
+    <tr><td><a href="/answers/trending.txt"><code>/answers/trending.txt</code></a></td>
+        <td>现成答案：现在什么最热。更新前 72 小时按热度排的 20 件事</td><td>纯文字</td></tr>
+    <tr><td><a href="/answers/europe.txt"><code>/answers/europe.txt</code></a></td>
+        <td>现成答案：欧洲有什么 AI 消息。更新前 7 天</td><td>纯文字</td></tr>
     <tr><td><a href="/api/v1/latest.json"><code>/api/v1/latest.json</code></a></td>
         <td>精选 + 24h 全量，三语标题 / 一句话 / 为什么重要，含抢跑时长与多源簇</td><td>JSON</td></tr>
     <tr><td><a href="/api/v1/sources.json"><code>/api/v1/sources.json</code></a></td>

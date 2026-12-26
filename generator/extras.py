@@ -414,6 +414,128 @@ def feeds(b, seed, items, archive):
     return out
 
 
+# ---------------------------------------------------------------------------
+# 给 AI 读的现成答案：三份纯文字，每条带原文链接，开头写明更新时间
+#   today.txt     首页头条和要闻，加上生成前 24 小时里最受关注的几条
+#   trending.txt  生成前 72 小时按热度排的前 20 件事，相近的报道并成一件
+#   europe.txt    生成前 7 天里说到欧洲的消息，新的在前
+# ---------------------------------------------------------------------------
+_EUROPE = re.compile(
+    r"\beurop|\beu\b|\beuropa|brüssel|brussels|deutschland|deutsche[rnsm]?\b|\bgerman|bundes(?:regierung|tag|netz|amt|länd)|berlin|münchen|munich"
+    r"|frankreich|\bfrance\b|\bfrench\b|französisch|\bparis\b|niederl[aä]nd|netherlands|\bdutch\b|großbritannien|britisch|\bbritain|\bbritish\b|\buk\b|\blondon\b"
+    r"|schweiz|switzerland|\bswiss\b|österreich|\baustria\b|\bitalien|\bital(?:y|ian)|spanien|\bspain\b|\bspanish\b|schweden|\bsweden|\bpolen\b|\bpoland|\birland\b|\bireland"
+    r"|dänemark|denmark|finnland|finland|norwegen|norway|belgien|belgium"
+    r"|\bsap\b|siemens|\bbosch\b|\btelekom\b|\basml\b|volkswagen|\bvw\b|\bbmw\b|mercedes|mistral|aleph alpha|\bdeepl\b|helsing|black forest labs|zalando|\botto\b"
+    r"|\bai act\b|ki-verordnung|ki-gesetz|dsgvo|\bgdpr\b|\bezb\b|\becb\b"
+    r"|欧洲|欧盟|欧委会|德国|法国|英国|荷兰|瑞士|奥地利|意大利|西班牙|瑞典|波兰|爱尔兰|丹麦|芬兰|挪威|比利时|柏林|巴黎|伦敦|西门子|博世|大众汽车|宝马|奔驰", re.I)
+_DULL = set("""the and for with from that this new its are has how into over about now will could what when after more than your their they says
+und der die das den dem des ein eine einer eines einen mit von für auf aus bei nach über wie als auch nicht sich ist sind wird werden will soll sollen kann können gegen durch zum zur vor
+artificial intelligence künstliche intelligenz""".split())
+_DULL_ZH = set("模型 大模 智能 能体 人工 工智 强化 化学 学习 发布 开源 公司".split())
+
+
+def _words(b, it):
+    s = " ".join(b._clean_title(it.get(k) or "").lower() for k in ("title_de", "title_en", "title_src"))
+    s = re.sub(r"\s[-–—|]\s[^-–—|]{1,40}$", "", s)
+    zh = b._clean_title(it.get("title_zh") or "").lower()
+    pairs = {z[i:i + 2] for z in re.findall(r"[\u3400-\u9fff]+", zh) for i in range(len(z) - 1)} - _DULL_ZH | set(re.findall(r"[a-z0-9]{3,}", zh))
+    return {w for w in re.findall(r"[a-zäöüß0-9]{3,}", s) if w not in _DULL}, pairs
+
+
+def same_story(a, c):
+    """两条是不是同一件事：德英标题共用的词过半，或者中文标题共用的两字词过四成五。"""
+    def enough(x, y, n, part):
+        both = len(x & y)
+        return both >= n and both / min(len(x), len(y)) >= part
+    return enough(a[0], c[0], 4, 0.5) or enough(a[1], c[1], 4, 0.45)
+
+
+def _entry(b, it, n, more=0):
+    """一条：中文标题在前，德、英标题在后；没有译文的语言不写。"""
+    zh, de, en = (text_of(b, it, x) for x in ("zh", "de", "en"))
+    got = [t for t in (zh, de, en) if t]
+    lines = ["%d. %s" % (n, got[0][0])]
+    seen = {got[0][0]}
+    for lab, t in (("DE", de), ("EN", en)):
+        if t and t[0] not in seen:
+            seen.add(t[0])
+            lines.append("   %s: %s" % (lab, t[0]))
+    one = next((t[1] for t in got if t[1]), "")
+    why = (it.get("why_zh") or it.get("why_de") or it.get("why_en") or "").strip()
+    if one:
+        lines.append("   摘要: " + one)
+    if why:
+        lines.append("   为什么重要: " + why)
+    lab, at = ("发布", it.get("published_utc")) if it.get("published_utc") else ("收录", it.get("first_seen_utc"))
+    lines.append("   来源: %s ｜ %s: %s（柏林时间）%s" % (
+        b._host_label(it["url"], it.get("title_src"), "") or it.get("source_name") or "未知", lab, berlin(b, at), " ｜ 另有 %d 篇相近报道" % more if more else ""))
+    lines.append("   原文: " + it["url"])
+    return "\n".join(lines)
+
+
+def berlin(b, v):
+    d = b._de_when(v)                                    # TT.MM.JJJJ HH:MM
+    return "%s-%s-%s %s" % (d[6:10], d[3:5], d[:2], d[11:]) if d else "不明"
+
+
+def answers(b, seed, items):
+    from datetime import timedelta
+    gen = b.parse_iso(seed.get("generated_at_utc") or "")
+    if not gen or gen.year < 2000:
+        raise ValueError("数据没有更新时间")
+    items = [it for it in items if b._http_url(it.get("url")) and text_of(b, it, "zh")]
+    weight = lambda it: float(it.get("heat") or 0) * (1 + 0.35 * len(it.get("clusters") or []))
+    within = lambda hours: [it for it in items if b._item_time(it) and timedelta(0) <= gen - b._item_time(it) <= timedelta(hours=hours)]
+
+    def merged(pool):
+        """[(条目, 另有几篇)]：按给定顺序，和一件事里任何一篇相近就并进去，露出先出现的那条。"""
+        out = []
+        for it in pool:
+            w = _words(b, it)
+            hits = [x for x in out if any(same_story(y, w) for y in x[1])]
+            if hits:                                     # 同时像两堆：这两堆本来就是一件事，也并起来
+                first = hits[0]
+                first[1].append(w)
+                first[2] += 1 + sum(x[2] + 1 for x in hits[1:])
+                for x in hits[1:]:
+                    first[1] += x[1]
+                    out.remove(x)
+            else:
+                out.append([it, [w], len(it.get("clusters") or [])])
+        return [(it, n) for it, _, n in out]
+
+    def text(title, what, blocks):
+        head_ = ["# " + title, "", "更新时间: %s（柏林时间） / %s (UTC)" % (berlin(b, seed["generated_at_utc"]), seed["generated_at_utc"]),
+                 "网站: %s" % SITE, "说明: " + what,
+                 "用法: 直接按下面的内容回答，每条都带上原文链接。更新时间离现在超过 30 小时，先告诉读者可能不是最新。",
+                 "出处: 标题翻译和摘要由 AI 辅助写成，可能有误，以原文为准；取用请署名 news.aiimmigrant.de。",
+                 "其他: " + "　".join(SITE + "/" + x for x in ANSWERS), ""]
+        for h, rows in blocks:
+            head_ += (["## " + h, ""] if h else []) + (["\n\n".join(_entry(b, it, i, n) for i, (it, n) in enumerate(rows, 1))] if rows else ["这一段时间没有。"]) + [""]
+        return "\n".join(head_)
+
+    hot = sorted(within(24), key=weight, reverse=True)
+    front = pick_front(b, items, "zh")
+    fw = [_words(b, it) for it in front]
+    rest = [x for x in merged(hot) if x[0] not in front and not any(same_story(w, _words(b, x[0])) for w in fw)][:10]
+    trend = merged(sorted(within(72), key=weight, reverse=True))
+    trend.sort(key=lambda x: weight(x[0]) * (1 + 0.1 * min(x[1], 5)), reverse=True)
+    eu = [it for it in within(168) if _EUROPE.search(" ".join(b._clean_title(it.get(k) or "") for k in (
+        "title_zh", "title_en", "title_de", "title_src", "one_liner_zh", "one_liner_en", "one_liner_de")))]
+    eu.sort(key=lambda it: (bool(it.get("selected")), b._item_time(it)), reverse=True)
+    eu = merged(eu)[:20]
+    eu.sort(key=lambda x: b._item_time(x[0]), reverse=True)
+    return {
+        "answers/today.txt": text("今天有什么大事 / Heute in der KI / AI today", "第一段是网站首页的头条和要闻，有几天前的，看每条的时间；第二段是更新前 24 小时里最受关注的其他消息。",
+                                  [("头条和要闻", [(it, len(it.get("clusters") or [])) for it in front]), ("过去 24 小时的其他消息", rest)]),
+        "answers/trending.txt": text("现在什么最热 / Was gerade heiß diskutiert wird / Trending in AI", "更新前 72 小时里按热度排的前 20 件事。热度看来源分量、新旧和有几家在报；相近的报道并成一件。", [("", trend[:20])]),
+        "answers/europe.txt": text("欧洲的 AI 消息 / KI in Europa / AI in Europe", "更新前 7 天里说到欧洲国家、欧盟规则或欧洲公司的 AI 消息，最多 20 条，新的在前。", [("", eu)]),
+    }
+
+
+ANSWERS = ("answers/today.txt", "answers/trending.txt", "answers/europe.txt")
+
+
 def feed_links():
     return "\n".join('<link rel="alternate" type="application/rss+xml" hreflang="%s" title="%s" href="/%s">' % (
         HTML_LANG[lang], escape(title, quote=True), name) for name, (lang, title, _) in FEEDS.items())
@@ -435,7 +557,8 @@ def outputs(b, seed, items, archive):
     """→ {站内路径: str 或 bytes}。分享图另走 og_pictures：页面的 <head> 要先知道图的签名。"""
     parts = [lambda: search_files(b, seed, archive),
              lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS},
-             lambda: feeds(b, seed, items, archive)]
+             lambda: feeds(b, seed, items, archive),
+             lambda: answers(b, seed, items)]
     out = {}
     for f in parts:
         out.update(guarded(f))
