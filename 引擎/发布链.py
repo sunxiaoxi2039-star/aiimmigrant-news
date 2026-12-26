@@ -72,7 +72,8 @@ LIVE_FILES = ("index.html", "about.html", "404.html", "assets/style.css", "asset
               "og/home.png", "og/archive.png", "og/about.png", "og/agents.png",
               "feed-de.xml", "feed-en.xml", "feed-zh.xml", "feed-marketing.xml",
               "answers/today.txt", "answers/trending.txt", "answers/europe.txt",
-              "skill/SKILL.md", "skill/aiimmigrant-news.zip")
+              "skill/SKILL.md", "skill/aiimmigrant-news.zip",
+              "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png")
 BINARY_EXT = (".png", ".zip")     # 不是文字，产物闸的文字扫描跳过（压缩包里的字在 skill/SKILL.md 里照扫）
 SRC_SOURCES = os.path.join(DATA_DIR, "信源登记.json")   # 信源对账.py 产出，build 的旁料（不换入）
 SITE_DOMAIN = "news.aiimmigrant.de"   # M3（Fable 9-21 v2 审）：push 前断言 HEAD 树 CNAME 必等于此常量，不读 env

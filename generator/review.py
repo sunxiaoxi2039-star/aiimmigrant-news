@@ -21,6 +21,9 @@ import sys
 import zipfile
 from html import escape
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from extras import APP_HEAD
+
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 SITE = "https://news.aiimmigrant.de"
@@ -283,7 +286,8 @@ def shell(lang, slug, title, desc, main, art=None):
 <meta property="og:description" content="%(desc)s">
 <meta property="og:url" content="%(site)s%(url)s">
 <meta property="og:locale" content="%(locale)s">
-%(og)s<link rel="stylesheet" href="/assets/style.css">
+%(og)s%(app)s
+<link rel="stylesheet" href="/assets/style.css">
 <link rel="stylesheet" href="/assets/review.css">
 </head>
 <body class="rv">
@@ -309,7 +313,7 @@ def shell(lang, slug, title, desc, main, art=None):
 </body>
 </html>
 """ % {"hl": HTML_LANG[lang], "boot": THEME_BOOT, "full": escape(full), "desc": escape(desc), "site": SITE, "url": url(slug, lang),
-       "alt": alt, "xd": url(slug, "de"), "mark": escape(t["mark"]), "title": escape(title), "locale": t["locale"], "og": og,
+       "alt": alt, "xd": url(slug, "de"), "mark": escape(t["mark"]), "title": escape(title), "locale": t["locale"], "og": og, "app": APP_HEAD,
        "news": t["news"], "list": url("", lang), "cur": "" if slug else ' aria-current="page"', "archive": t["archive"], "langs": langs,
        "theme": t["theme"], "langl": t["lang"], "main": main, "sources": t["sources"], "imprint": t["imprint"], "privacy": t["privacy"], "note": t["note"]}
 

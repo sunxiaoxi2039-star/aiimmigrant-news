@@ -239,8 +239,17 @@ STATIC_CARDS = {
 }
 
 
+# 手机桌面图标：深蓝底、白色衬线「KI」、下面报头那样的一粗一细两条线。主体留在中间八成里，安卓切成圆的也不缺边
+def icon(px):
+    return ('<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;src:url(data:font/woff2;base64,%s);font-weight:400 700}'
+            '*{margin:0;box-sizing:border-box}html,body{width:%dpx;height:%dpx;overflow:hidden;background:#0b2a4a}svg{display:block}</style>'
+            '<svg width="%d" height="%d" viewBox="0 0 512 512"><rect width="512" height="512" fill="#0b2a4a"/>'
+            '<text x="256" y="292" text-anchor="middle" font-family="S" font-weight="700" font-size="232" letter-spacing="-4" fill="#fff">KI</text>'
+            '<path d="M124 342h264v16H124zM124 372h264v5H124z" fill="#fff"/></svg>') % (_font(), px, px, px, px)
+
+
 def og_pictures(b, seed, items):
-    out = {}
+    out = {"icons/icon-%d.png" % px: picture("icons/icon-%d.png" % px, icon(px), px, px) for px in (192, 512)}
     front = pick_front(b, items, "de", 0)
     if front:
         it, day = front[0], b._day_of(front[0], b.parse_iso(seed.get("generated_at_utc") or "") or b._item_time(front[0]))
@@ -304,7 +313,7 @@ def head(name, pics):
     q = lambda s: escape(s, quote=True)
     out = ["<title>%s</title>" % q(p["title"])]
     if "path" not in p:                              # 404 页：不让收录，也没有自己的网址
-        return "\n".join(out + ['<meta name="robots" content="noindex">'])
+        return "\n".join(out + ['<meta name="robots" content="noindex">', APP_HEAD])
     url = SITE + p["path"]
     out.append('<meta name="description" content="%s">' % q(p["desc"]))
     if p.get("langs"):
@@ -316,7 +325,7 @@ def head(name, pics):
         ("type", "website"), ("site_name", MARK[p["lang"]]), ("title", p["title"]), ("description", p["desc"]),
         ("url", url), ("locale", LOCALE[p["lang"]]))]
     out += share(p["og"], p["title"], pics)
-    out.append(feed_links())
+    out += [feed_links(), APP_HEAD]
     return "\n".join(out)
 
 
@@ -353,6 +362,22 @@ def sitemap(seed):
         "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (h, escape(u)) for h, u in alt)) for path, day, alt in rows)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n%s</urlset>\n' % body)
+
+
+MANIFEST = json.dumps({
+    "id": "/", "name": "KI-Nachrichten · AI News · AI 资讯时间线", "short_name": "KI-News", "description": PAGES["home"]["desc"],
+    "lang": "de", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff",
+    "categories": ["news"],
+    "icons": [{"src": "/icons/icon-%d.png" % px, "sizes": "%dx%d" % (px, px), "type": "image/png", "purpose": use}
+              for px in (192, 512) for use in ("any", "maskable")]}, ensure_ascii=False, indent=1) + "\n"
+# 每一页都要带：苹果只看当前这一页的标签，从哪一页加到桌面都得有图标、没有地址栏
+APP_HEAD = """<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KI-News">
+<meta name="theme-color" content="#ffffff">"""
 
 
 ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
@@ -572,7 +597,7 @@ def guarded(f):
 def outputs(b, seed, items, archive):
     """→ {站内路径: str 或 bytes}。分享图另走 og_pictures：页面的 <head> 要先知道图的签名。"""
     parts = [lambda: search_files(b, seed, archive),
-             lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS},
+             lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS, "manifest.webmanifest": MANIFEST},
              lambda: feeds(b, seed, items, archive),
              lambda: answers(b, seed, items), skill_files]
     out = {}
