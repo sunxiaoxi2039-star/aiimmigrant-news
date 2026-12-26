@@ -1864,6 +1864,8 @@ def build_llms_txt(seed, items, sources):
 - [%(site)s/answers/trending.txt](%(site)s/answers/trending.txt)：现在什么最热，更新前 72 小时。
 - [%(site)s/answers/europe.txt](%(site)s/answers/europe.txt)：欧洲的 AI 消息，更新前 7 天。
 
+装成 Skill：[%(site)s/skill/SKILL.md](%(site)s/skill/SKILL.md)，压缩包 [%(site)s/skill/aiimmigrant-news.zip](%(site)s/skill/aiimmigrant-news.zip)。
+
 ## 接口（版本号进路径，公布即不破坏）
 
 - [%(site)s/api/%(v)s/latest.json](%(site)s/api/%(v)s/latest.json)：精选 %(nsel)d 条 + 24h 全量 %(nfresh)d 条。
@@ -1920,6 +1922,9 @@ AGENTS_TMPL = """<!doctype html>
 .api code, .api pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
 .api pre { padding:12px 14px; border-radius:8px; overflow-x:auto; background:rgba(128,128,128,.12); }
 .api h2 { margin-top:30px; }
+.api ul { list-style:disc; padding-left:1.4em; margin:10px 0; }
+.api p { margin:10px 0; }
+.api code { overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
@@ -1963,6 +1968,16 @@ AGENTS_TMPL = """<!doctype html>
     <tr><td><a href="/llms.txt"><code>/llms.txt</code></a></td>
         <td>本页的机器版：字段说明与取数口径</td><td>Markdown</td></tr>
   </table>
+
+  <h2 id="skill">Skill：装上以后，直接问你的 AI「今天有什么大事」</h2>
+  <p>下载 <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a>（<a href="/skill/SKILL.md">先看看里面写了什么</a>）。它只读本站的公开网址，不要钥匙，不登录，不改任何东西。</p>
+  <ul>
+    <li>Claude 网页版和桌面版：在设置里找到 Skills，把压缩包原样上传。你的 Claude 要能联网读网页。</li>
+    <li>Claude Code：<code>curl -sO https://{{DOMAIN}}/skill/aiimmigrant-news.zip &amp;&amp; unzip aiimmigrant-news.zip -d ~/.claude/skills/</code></li>
+    <li>别的 AI：把这句话发给它：「读 https://{{DOMAIN}}/answers/today.txt，告诉我今天有什么大事，每条带原文链接。」</li>
+  </ul>
+  <p lang="de"><strong>Deutsch:</strong> Lade <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> herunter und lade die Datei in Claude unter Einstellungen, Skills hoch. Danach fragst du einfach: „Was gibt es heute Neues bei KI?“ Der Skill liest nur öffentliche Seiten von uns, ohne Schlüssel und ohne Anmeldung.</p>
+  <p lang="en"><strong>English:</strong> Download <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> and upload it in Claude under Settings, Skills. Then just ask: “What’s big in AI today?” The skill only reads our public pages. No key, no login.</p>
 
   <h2>一行接入</h2>
   <p>Claude Code / Codex / Cursor 里直接让它去读：</p>

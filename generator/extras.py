@@ -536,6 +536,22 @@ def answers(b, seed, items):
 ANSWERS = ("answers/today.txt", "answers/trending.txt", "answers/europe.txt")
 
 
+# ---------------------------------------------------------------------------
+# Skill：skill/SKILL.md 是手写的原稿，这里只原样带上，再打成能直接上传的压缩包（里面的文件夹和 Skill 同名）
+# ---------------------------------------------------------------------------
+def skill_files():
+    import io
+    import zipfile
+    text = (REPO / "skill" / "SKILL.md").read_bytes()
+    name = re.search(rb"^name: ([a-z0-9-]+)$", text, re.M).group(1).decode()
+    info = zipfile.ZipInfo(name + "/SKILL.md", (2026, 12, 26, 0, 0, 0))      # 时间写死：内容没变，压缩包就一个字节都不变
+    info.external_attr = 0o644 << 16
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(info, text)
+    return {"skill/SKILL.md": text, "skill/%s.zip" % name: buf.getvalue()}
+
+
 def feed_links():
     return "\n".join('<link rel="alternate" type="application/rss+xml" hreflang="%s" title="%s" href="/%s">' % (
         HTML_LANG[lang], escape(title, quote=True), name) for name, (lang, title, _) in FEEDS.items())
@@ -558,7 +574,7 @@ def outputs(b, seed, items, archive):
     parts = [lambda: search_files(b, seed, archive),
              lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS},
              lambda: feeds(b, seed, items, archive),
-             lambda: answers(b, seed, items)]
+             lambda: answers(b, seed, items), skill_files]
     out = {}
     for f in parts:
         out.update(guarded(f))
