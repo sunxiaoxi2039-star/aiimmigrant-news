@@ -67,7 +67,8 @@ LIVE_FILES = ("index.html", "about.html", "404.html", "assets/style.css", "asset
               "api/v1/search.json",
               "api/v1/search/01.json", "api/v1/search/02.json", "api/v1/search/03.json", "api/v1/search/04.json",
               "api/v1/search/05.json", "api/v1/search/06.json", "api/v1/search/07.json", "api/v1/search/08.json",
-              "api/v1/search/09.json", "api/v1/search/10.json", "api/v1/search/11.json", "api/v1/search/12.json")
+              "api/v1/search/09.json", "api/v1/search/10.json", "api/v1/search/11.json", "api/v1/search/12.json",
+              "sitemap.xml", "robots.txt")
 SRC_SOURCES = os.path.join(DATA_DIR, "信源登记.json")   # 信源对账.py 产出，build 的旁料（不换入）
 SITE_DOMAIN = "news.aiimmigrant.de"   # M3（Fable 9-21 v2 审）：push 前断言 HEAD 树 CNAME 必等于此常量，不读 env
 

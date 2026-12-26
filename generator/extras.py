@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from html import escape
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -81,11 +82,96 @@ def search_files(b, seed, archive, limit=SEARCH_MAX):
 
 
 # ---------------------------------------------------------------------------
+# 每一页 <head> 里给搜索引擎和聊天软件看的部分。build.py 的模板里写 {{HEAD}}
+#   首页和往期页三种语言共用一份 HTML，靠 ?lang= 切换。搜索引擎认三个网址，所以规范网址由脚本按
+#   当前网址写；静态 HTML 里先写死一个，?lang=zh 就会被当成德语页的重复页丢掉。
+# ---------------------------------------------------------------------------
+PAGES = {
+    "home": {"path": "/", "langs": True, "lang": "de", "title": "KI-Nachrichten · Was heute in der KI zählt",
+             "desc": "Jeden Tag die wichtigsten KI-Meldungen aus deutschen, englischen und chinesischen Quellen: kurz zusammengefasst, immer mit Link zum Original. Auf Deutsch, Englisch und Chinesisch."},
+    "archive": {"path": "/archive/", "langs": True, "lang": "de", "title": "Archiv · KI-Nachrichten",
+                "desc": "Alle bisher ausgewählten KI-Meldungen und alle Meldungen zu Marketing und Commerce, nach Tag geordnet, mit Link zum Original."},
+    "about": {"path": "/about.html", "lang": "de", "title": "Über uns, Impressum, Datenschutz · KI-Nachrichten",
+              "desc": "Für wen diese Seite ist, wie sie entsteht, Impressum und Datenschutz. / 给谁看、怎么做的、版权和隐私。"},
+    "agents": {"path": "/agents/", "lang": "zh", "title": "Agents / API · AI 资讯时间线",
+               "desc": "给 AI 和 RSS 阅读器的入口：纯文字答案、Skill、RSS、JSON 接口，不要钥匙。/ Für KI-Assistenten und RSS-Reader: Textdateien, Skill, RSS und JSON, ohne Schlüssel."},
+    "404": {"lang": "de", "title": "Seite nicht gefunden · KI-Nachrichten", "desc": ""},
+}
+LOCALE = {"de": "de_DE", "en": "en_GB", "zh": "zh_CN"}
+MARK = {"de": "KI-Nachrichten", "en": "AI News", "zh": "AI 资讯时间线"}
+_CANON = ('<script>(function(){var m=/[?&]lang=(de|en|zh)(?:&|$)/.exec(location.search),l=document.createElement("link");'
+          'l.rel="canonical";l.href="%s"+(m?"?lang="+m[1]:"");document.head.appendChild(l)})();</script>')
+
+
+def alternates(path):
+    """→ [(hreflang, 网址)]：首页、往期页的三种语言。"""
+    return [(HTML_LANG[x], SITE + path + "?lang=" + x) for x in LANGS] + [("x-default", SITE + path)]
+
+
+def head(name):
+    p = PAGES[name]
+    q = lambda s: escape(s, quote=True)
+    out = ["<title>%s</title>" % q(p["title"])]
+    if "path" not in p:                              # 404 页：不让收录，也没有自己的网址
+        return "\n".join(out + ['<meta name="robots" content="noindex">'])
+    url = SITE + p["path"]
+    out.append('<meta name="description" content="%s">' % q(p["desc"]))
+    if p.get("langs"):
+        out.append(_CANON % url)
+        out += ['<link rel="alternate" hreflang="%s" href="%s">' % x for x in alternates(p["path"])]
+    else:
+        out.append('<link rel="canonical" href="%s">' % url)
+    out += ['<meta property="og:%s" content="%s">' % (k, q(v)) for k, v in (
+        ("type", "website"), ("site_name", MARK[p["lang"]]), ("title", p["title"]), ("description", p["desc"]),
+        ("url", url), ("locale", LOCALE[p["lang"]]))]
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# sitemap.xml、robots.txt
+# ---------------------------------------------------------------------------
+def review_pages():
+    """→ [(路径, 日期, [(hreflang, 网址)])]：Review 的列表页、文章页和随文的小网页，从 review.py 的登记里取。"""
+    import review as rv
+    out = []
+    for slug, day in [("", rv.ARTICLES[0]["date"])] + [(a["slug"], a["date"]) for a in rv.ARTICLES]:
+        alt = [(HTML_LANG[x], SITE + rv.url(slug, x)) for x in LANGS] + [("x-default", SITE + rv.url(slug, "de"))]
+        out += [(rv.url(slug, x), day, alt) for x in LANGS]
+    for a in rv.ARTICLES:
+        out += [("/review/%s/%s" % (a["slug"], f.format(lang=x)), a["date"], []) for f in a["files"] if f.endswith(".html") for x in LANGS]
+    return out
+
+
+def sitemap(seed):
+    gen = str(seed.get("generated_at_utc") or "")
+    gen = "" if gen.startswith("1970") else gen
+    rows = []
+    for p in PAGES.values():
+        if "path" not in p:
+            continue
+        if p.get("langs"):
+            alt = alternates(p["path"])
+            rows += [(u[len(SITE):], gen, alt) for _, u in alt]
+        else:
+            rows.append((p["path"], "", []))
+    rows += review_pages()
+    body = "".join("<url><loc>%s</loc>%s%s</url>\n" % (
+        escape(SITE + path), "<lastmod>%s</lastmod>" % escape(day) if day else "",
+        "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (h, escape(u)) for h, u in alt)) for path, day, alt in rows)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n%s</urlset>\n' % body)
+
+
+ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
+
+
+# ---------------------------------------------------------------------------
 # 汇总：build.py 调这里
 # ---------------------------------------------------------------------------
 def outputs(b, seed, items, archive, out_dir):
     """→ {站内路径: str 或 bytes}。哪一件写坏了只少那一件（线上留着上一版），不拖累当天的新闻。"""
-    parts = [lambda: search_files(b, seed, archive)]
+    parts = [lambda: search_files(b, seed, archive),
+             lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS}]
     out = {}
     for f in parts:
         try:

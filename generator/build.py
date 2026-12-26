@@ -1058,12 +1058,7 @@ HEAD_TMPL = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 """ + THEME_BOOT + """
-<title>{{TITLE}}</title>
-<meta name="description" content="{{SITE_DESCRIPTION}}">
-<link rel="canonical" href="https://{{DOMAIN}}/">
-<meta property="og:site_name" content="{{SITE_NAME}}">
-<meta property="og:title" content="{{TITLE}}">
-<meta property="og:description" content="{{SITE_DESCRIPTION}}">
+{{HEAD}}
 <link rel="stylesheet" href="assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="{{SITE_NAME}}" href="/feed.xml">
 <link rel="alternate" type="application/json" title="{{SITE_NAME}} · API v1" href="/api/v1/latest.json">
@@ -1287,9 +1282,6 @@ NOT_FOUND_TMPL = HEAD_TMPL + """
 # 2026-10-21 往期页 archive/index.html：静态渲染（无 JS 可读、可抓取），按月跳转、按日分组；
 # 与首页同一套样式与 app.js（相对路径 ../assets/），#marketing 有 JS 时只看营销，无 JS 时全显示
 ARCHIVE_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
-                .replace("<title>{{TITLE}}</title>", "<title>{{AR_TITLE}}</title>")
-                .replace('content="{{TITLE}}"', 'content="{{AR_TITLE}}"')
-                .replace('href="https://{{DOMAIN}}/"', 'href="https://{{DOMAIN}}/archive/"')
                 .replace('href="assets/style.css"', 'href="../assets/style.css"')
                 .replace("<body>\n", '<body data-page="archive" data-issues="{{ISSUES_URL}}" data-gen="{{AR_GEN}}">\n')
                 ) + """<div class="sheet"><div class="wrap">
@@ -1909,9 +1901,7 @@ AGENTS_TMPL = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 """ + THEME_BOOT + """
-<title>Agents / API · {{SITE_NAME}}</title>
-<meta name="description" content="{{SITE_NAME}} 给 LLM 与 agent 的接口：RSS、JSON API、llms.txt，无需鉴权。">
-<link rel="canonical" href="https://{{DOMAIN}}/agents/">
+{{HEAD}}
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="alternate" type="application/rss+xml" title="{{SITE_NAME}}" href="/feed.xml">
 <style>
@@ -2370,7 +2360,7 @@ def build_archive_html(archive, m):
     nd, ni = c.get("days", 0), c.get("items", 0)
     mm = dict(m)
     mm.update({
-        "AR_TITLE": hesc("Archiv · KI-Nachrichten"),
+        "HEAD": extras.head("archive"),
         "AR_GEN": hesc(str(archive.get("generated_at_utc") or "")),
         "AR_COUNT": "%s · %s" % ("1 Tag" if nd == 1 else "%d Tage" % nd,
                                  "1 Meldung" if ni == 1 else "%d Meldungen" % ni),
@@ -2407,7 +2397,6 @@ def main(argv):
         "SITE_DESCRIPTION": hesc(CONFIG["SITE_DESCRIPTION"]),
         "DOMAIN": hesc(CONFIG["DOMAIN"]),
         "ISSUES_URL": hesc(CONFIG["ISSUES_URL"]),
-        "TITLE": hesc("KI-Nachrichten · Was heute in der KI zählt"),  # 静态默认德语，与 app.js DE document.title 一致
         "SEED_JSON": json_island(seed),
         "HOTBOX_HTML": hotbox_html or "",
         "HEATMAP_HTML": heatmap_html or "",
@@ -2426,10 +2415,10 @@ def main(argv):
     archive = build_archive_json(seed, items, ar_prev, ar_backfill)
 
     pages = {
-        "index.html": tmpl(INDEX_TMPL, m),
-        "about.html": tmpl(ABOUT_TMPL, m),
-        "404.html": tmpl(NOT_FOUND_TMPL, m),
-        "agents/index.html": tmpl(AGENTS_TMPL, m),
+        "index.html": tmpl(INDEX_TMPL, dict(m, HEAD=extras.head("home"))),
+        "about.html": tmpl(ABOUT_TMPL, dict(m, HEAD=extras.head("about"))),
+        "404.html": tmpl(NOT_FOUND_TMPL, dict(m, HEAD=extras.head("404"))),
+        "agents/index.html": tmpl(AGENTS_TMPL, dict(m, HEAD=extras.head("agents"))),
         "archive/index.html": build_archive_html(archive, m),
     }
     (out_dir / "assets").mkdir(parents=True, exist_ok=True)
