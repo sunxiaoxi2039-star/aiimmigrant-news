@@ -82,18 +82,191 @@ def search_files(b, seed, archive, limit=SEARCH_MAX):
 
 
 # ---------------------------------------------------------------------------
+# 首页头版挑哪几条：和 app.js 的 pickFront 同一套规则，分享图和纯文字答案用。改一边要改另一边
+# ---------------------------------------------------------------------------
+_CJK = re.compile(r"[\u3400-\u9fff]")
+_STOP = set("the and for with from that this new its are has how into over about now".split())
+
+
+def text_of(b, it, lang):
+    """→ (标题, 一句话)。德、英两版不落到中文；中文版缺译时用原题。没有能显示的标题就返回 None。"""
+    if lang == "zh":
+        t = it.get("title_zh")
+        title = b._clean_title(t) if t else b._named_title(it.get("title_src"), it.get("title_src"))
+        return (title, (it.get("one_liner_zh") or "").strip()) if title else None
+    two = ("de", "en") if lang == "de" else ("en", "de")
+    for k in ["title_" + x for x in two] + ["title_src"]:
+        if (it.get(k) or "").strip() and not _CJK.search(it[k]):
+            one = next((it["one_liner_" + x] for x in two if it.get("one_liner_" + x)), "")
+            return b._named_title(it[k], it.get("title_src")), "" if _CJK.search(one) else one.strip()
+    return None
+
+
+def _toks(b, it):
+    s = " ".join(b._clean_title(it.get(k) or "").lower() for k in ("title_en", "title_zh", "title_src"))
+    return {w for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", s) if len(w) >= 3 and w not in _STOP}
+
+
+def _near(a, c):
+    both = a & c
+    return len(both) >= 4 and any(re.search(r"[0-9]", w) for w in both) and len(both) / min(len(a), len(c)) >= 0.6
+
+
+def pick_front(b, items, lang, tops=5):
+    """→ [头条, 要闻…]，都是契约里的原条目；没有精选就是空的。"""
+    when = lambda it: (b._item_time(it).timestamp() if b._item_time(it) else 0)
+    pool = [it for it in items if it.get("selected") and text_of(b, it, lang)]
+    pool.sort(key=when, reverse=True)
+    pool.sort(key=lambda it: (bool(it.get("major_event")), float(it.get("heat") or 0)), reverse=True)
+    paper = lambda it: bool(re.match(r"https?://([^/]+\.)?arxiv\.org(/|$)", it["url"], re.I))
+    lead = next((it for it in pool if not paper(it) and text_of(b, it, lang)[1]), pool[0] if pool else None)
+    if lead is None:
+        return []
+    out, seen, papers = [lead], {lead.get("event_id")} - {None, ""}, int(paper(lead))
+    for it in pool:
+        if len(out) > tops:
+            break
+        if it is lead or it.get("event_id") in seen or (paper(it) and papers):
+            continue
+        if any(_near(_toks(b, it), _toks(b, x)) for x in out):
+            continue
+        papers += paper(it)
+        if it.get("event_id"):
+            seen.add(it["event_id"])
+        out.append(it)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 图：排一张小网页，用本机浏览器截成 PNG
+#   图里藏一行签名（画的是什么、用哪版样子）。内容没变就沿用仓里那张，不重画；
+#   没有浏览器、画坏了、尺寸不对，也沿用仓里那张，并在日志里说一声。
+# ---------------------------------------------------------------------------
+_BROWSERS = ("chromium", "google-chrome", "google-chrome-stable", "chrome", "/opt/pw-browsers/chromium",
+             "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+
+def browser():
+    import os
+    for x in (os.environ.get("AI_NEWS_BROWSER"),) + _BROWSERS:
+        hit = x and shutil.which(x)
+        if hit:
+            return hit
+    return None
+
+
+def _chunk(kind, data):
+    import struct
+    import zlib
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+
+def signature(png):
+    m = re.search(rb"tEXtSig\x00([0-9a-f]{16})", png[:200])
+    return m.group(1).decode() if m else ""
+
+
+def shot(html, w, h, sig):
+    """网页 → 带签名的 PNG；画不成返回 None。"""
+    exe = browser()
+    if not exe:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        page, png = pathlib.Path(tmp, "p.html"), pathlib.Path(tmp, "p.png")
+        page.write_text(html, encoding="utf-8")
+        try:
+            subprocess.run([exe, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                            "--user-data-dir=" + str(pathlib.Path(tmp, "u")), "--window-size=%d,%d" % (w, h),
+                            "--screenshot=" + str(png), page.as_uri()], capture_output=True, timeout=40)
+            data = png.read_bytes()
+        except (OSError, subprocess.SubprocessError):
+            return None
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")) != (w, h):
+        return None
+    return data[:33] + _chunk(b"tEXt", b"Sig\x00" + sig.encode()) + data[33:]
+
+
+def has_cjk_font():
+    """画图的机器上有没有中文字体。没有的话中文会画成一排方框。查不出来（比如 Mac）就当有。"""
+    exe = shutil.which("fc-list")
+    return not exe or bool(subprocess.run([exe, ":lang=zh"], capture_output=True).stdout.strip())
+
+
+def picture(name, html, w, h):
+    import hashlib
+    sig = hashlib.sha256(html.encode("utf-8")).hexdigest()[:16]
+    old = (REPO / name).read_bytes() if (REPO / name).is_file() else None
+    if old and signature(old) == sig:
+        return old
+    new = shot(html, w, h, sig) if has_cjk_font() or not _CJK.search(re.sub(r"<style>.*?</style>", "", html)) else None
+    if new is None:
+        sys.stderr.write("[extras] 警告：%s 这次没画成（要本机有 Chrome 和中文字体），%s\n" % (name, "先用上一张" if old else "仓里也没有旧的"))
+    return new or old
+
+
+def _font():
+    import base64
+    return base64.b64encode((REPO / "assets/fonts/SourceSerif4.woff2").read_bytes()).decode()
+
+
+_CARD_CSS = """@font-face{font-family:S;src:url(data:font/woff2;base64,%s);font-weight:400 700}
+*{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden;background:#fff;color:#14181d}
+body{padding:46px 64px 42px;display:flex;flex-direction:column;font-family:S,"Songti SC","Noto Serif CJK SC","Noto Sans CJK SC","PingFang SC","WenQuanYi Zen Hei",serif}
+header{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:5px solid #0b2a4a;color:#0b2a4a;font-size:42px;font-weight:700}
+header span+span,footer{font-size:26px;font-weight:400;color:#4d5560}
+main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:22px 0;overflow:hidden}
+h1{font-size:var(--a);line-height:1.13;font-weight:700;letter-spacing:-.01em;overflow-wrap:break-word}
+p{font-size:var(--b);line-height:1.28;color:#4d5560;overflow-wrap:break-word}
+footer{padding-top:14px;border-top:1px solid #c9ced4}"""
+# 字号从大往小试，直到整段放得下
+_FIT = ("<script>(function(){var m=document.querySelector('main'),r=document.documentElement,a=78;"
+        "do{r.style.setProperty('--a',a+'px');r.style.setProperty('--b',Math.max(24,Math.round(a*.52))+'px');a-=2}"
+        "while(m.scrollHeight>m.clientHeight&&a>26)})()</script>")
+
+
+def card(mark, right, title, rest, foot="news.aiimmigrant.de"):
+    return ('<!doctype html><html lang="de"><meta charset="utf-8"><style>%s</style><body><header><span>%s</span><span>%s</span></header>'
+            '<main><h1>%s</h1>%s</main><footer>%s</footer>%s</body></html>') % (
+        _CARD_CSS % _font(), escape(mark), escape(right), escape(title), "".join("<p%s>%s</p>" % (
+            ' lang="zh-CN"' if _CJK.search(x) else "", escape(x)) for x in rest if x), escape(foot), _FIT)
+
+
+# 首页的图每天跟着头条换；其余几页的图只写页名，画一次就不动
+STATIC_CARDS = {
+    "archive": ("KI-Nachrichten", "", "Archiv: alle Meldungen, Tag für Tag", ["Archive: every story, day by day", "往期：每一天的消息都在"]),
+    "about": ("KI-Nachrichten", "", "Über uns: für wen und wie wir auswählen", ["About: who this is for and how we pick", "关于：给谁看，怎么挑"]),
+    "agents": ("KI-Nachrichten", "", "Für deine KI: Nachrichten im Klartext", ["For your AI: news it can read directly", "给你的 AI：直接能读的新闻"]),
+}
+
+
+def og_pictures(b, seed, items):
+    out = {}
+    front = pick_front(b, items, "de", 0)
+    if front:
+        it, day = front[0], b._day_of(front[0], b.parse_iso(seed.get("generated_at_utc") or "") or b._item_time(front[0]))
+        zh = b._clean_title(it.get("title_zh") or "") if has_cjk_font() else ""
+        en = b._named_title(it.get("title_en") or "", it.get("title_src")) if it.get("title_en") else ""
+        de = text_of(b, it, "de")[0]
+        date = b._de_when(seed.get("generated_at_utc"))[:10] or day
+        out["og/home.png"] = picture("og/home.png", card("KI-Nachrichten", date, de, [zh, en if en != de else ""]), 1200, 630)
+    for name, args in STATIC_CARDS.items():
+        out["og/%s.png" % name] = picture("og/%s.png" % name, card(*args), 1200, 630)
+    return {k: v for k, v in out.items() if v}
+
+
+# ---------------------------------------------------------------------------
 # 每一页 <head> 里给搜索引擎和聊天软件看的部分。build.py 的模板里写 {{HEAD}}
 #   首页和往期页三种语言共用一份 HTML，靠 ?lang= 切换。搜索引擎认三个网址，所以规范网址由脚本按
 #   当前网址写；静态 HTML 里先写死一个，?lang=zh 就会被当成德语页的重复页丢掉。
 # ---------------------------------------------------------------------------
 PAGES = {
-    "home": {"path": "/", "langs": True, "lang": "de", "title": "KI-Nachrichten · Was heute in der KI zählt",
+    "home": {"path": "/", "og": "home", "langs": True, "lang": "de", "title": "KI-Nachrichten · Was heute in der KI zählt",
              "desc": "Jeden Tag die wichtigsten KI-Meldungen aus deutschen, englischen und chinesischen Quellen: kurz zusammengefasst, immer mit Link zum Original. Auf Deutsch, Englisch und Chinesisch."},
-    "archive": {"path": "/archive/", "langs": True, "lang": "de", "title": "Archiv · KI-Nachrichten",
+    "archive": {"path": "/archive/", "og": "archive", "langs": True, "lang": "de", "title": "Archiv · KI-Nachrichten",
                 "desc": "Alle bisher ausgewählten KI-Meldungen und alle Meldungen zu Marketing und Commerce, nach Tag geordnet, mit Link zum Original."},
-    "about": {"path": "/about.html", "lang": "de", "title": "Über uns, Impressum, Datenschutz · KI-Nachrichten",
+    "about": {"path": "/about.html", "og": "about", "lang": "de", "title": "Über uns, Impressum, Datenschutz · KI-Nachrichten",
               "desc": "Für wen diese Seite ist, wie sie entsteht, Impressum und Datenschutz. / 给谁看、怎么做的、版权和隐私。"},
-    "agents": {"path": "/agents/", "lang": "zh", "title": "Agents / API · AI 资讯时间线",
+    "agents": {"path": "/agents/", "og": "agents", "lang": "zh", "title": "Agents / API · AI 资讯时间线",
                "desc": "给 AI 和 RSS 阅读器的入口：纯文字答案、Skill、RSS、JSON 接口，不要钥匙。/ Für KI-Assistenten und RSS-Reader: Textdateien, Skill, RSS und JSON, ohne Schlüssel."},
     "404": {"lang": "de", "title": "Seite nicht gefunden · KI-Nachrichten", "desc": ""},
 }
@@ -108,7 +281,25 @@ def alternates(path):
     return [(HTML_LANG[x], SITE + path + "?lang=" + x) for x in LANGS] + [("x-default", SITE + path)]
 
 
-def head(name):
+def share(og, title, pics):
+    """分享图的几行。网址后面带签名：图换了，聊天软件才会重新抓，不拿昨天的预览顶替。"""
+    name = "og/%s.png" % og
+    data = pics.get(name) or ((REPO / name).read_bytes() if (REPO / name).is_file() else b"")
+    if not data:
+        return []
+    return ['<meta property="og:image" content="%s/%s?v=%s">' % (SITE, name, signature(data)[:8]),
+            '<meta property="og:image:type" content="image/png">', '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">', '<meta property="og:image:alt" content="%s">' % escape(title, quote=True),
+            '<meta name="twitter:card" content="summary_large_image">']
+
+
+def wechat_img(pics):
+    """微信不看 og:image 的时候，会拿正文里第一张够大的图当预览。这张不显示，也不耗读者流量（lazy + hidden）。"""
+    m = re.search(r'content="([^"]+)"', "".join(share("home", "", pics)[:1]))
+    return '<div hidden><img src="%s" width="1200" height="630" alt="" loading="lazy"></div>\n' % m.group(1)[len(SITE):] if m else ""
+
+
+def head(name, pics):
     p = PAGES[name]
     q = lambda s: escape(s, quote=True)
     out = ["<title>%s</title>" % q(p["title"])]
@@ -124,6 +315,7 @@ def head(name):
     out += ['<meta property="og:%s" content="%s">' % (k, q(v)) for k, v in (
         ("type", "website"), ("site_name", MARK[p["lang"]]), ("title", p["title"]), ("description", p["desc"]),
         ("url", url), ("locale", LOCALE[p["lang"]]))]
+    out += share(p["og"], p["title"], pics)
     return "\n".join(out)
 
 
@@ -168,16 +360,22 @@ ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
 # ---------------------------------------------------------------------------
 # 汇总：build.py 调这里
 # ---------------------------------------------------------------------------
-def outputs(b, seed, items, archive, out_dir):
-    """→ {站内路径: str 或 bytes}。哪一件写坏了只少那一件（线上留着上一版），不拖累当天的新闻。"""
+def guarded(f):
+    """哪一件写坏了只少那一件（线上留着上一版），不拖累当天的新闻。"""
+    try:
+        return f()
+    except Exception as e:
+        sys.stderr.write("[extras] 警告：有一件没生成（%s: %s），先用上一版\n" % (type(e).__name__, e))
+        return {}
+
+
+def outputs(b, seed, items, archive):
+    """→ {站内路径: str 或 bytes}。分享图另走 og_pictures：页面的 <head> 要先知道图的签名。"""
     parts = [lambda: search_files(b, seed, archive),
              lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS}]
     out = {}
     for f in parts:
-        try:
-            out.update(f())
-        except Exception as e:
-            sys.stderr.write("[extras] 警告：有一件没生成（%s: %s），先用上一版\n" % (type(e).__name__, e))
+        out.update(guarded(f))
     return out
 
 

@@ -1098,7 +1098,7 @@ _WIE = """<section class="wie" id="wie">
 # 2026-10-21 版式 A「报纸版」：头版（只放当前契约 selected）→ 多家报道 → 营销块 → Chronik → 栏目 → 热度 → 页脚
 INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
               .replace("<body>\n", '<body data-page="index" data-issues="{{ISSUES_URL}}" data-stale-min="{{STALE_MIN}}">\n')
-              ) + """<div class="sheet"><div class="wrap">
+              ) + """{{WX_IMG}}<div class="sheet"><div class="wrap">
 """ + _TOPBAR.replace("{{HOME}}", "./").replace("{{SEARCH}}", _SEARCH) + """
 <p class="q-status" id="q-status" role="status" hidden></p>
 
@@ -2360,7 +2360,6 @@ def build_archive_html(archive, m):
     nd, ni = c.get("days", 0), c.get("items", 0)
     mm = dict(m)
     mm.update({
-        "HEAD": extras.head("archive"),
         "AR_GEN": hesc(str(archive.get("generated_at_utc") or "")),
         "AR_COUNT": "%s · %s" % ("1 Tag" if nd == 1 else "%d Tage" % nd,
                                  "1 Meldung" if ni == 1 else "%d Meldungen" % ni),
@@ -2414,11 +2413,13 @@ def main(argv):
     ar_prev, ar_backfill = load_archive_sidecars(data_path.parent)
     archive = build_archive_json(seed, items, ar_prev, ar_backfill)
 
+    pics = extras.guarded(lambda: extras.og_pictures(sys.modules[__name__], seed, items))
+    m["HEAD"] = extras.head("archive", pics)
     pages = {
-        "index.html": tmpl(INDEX_TMPL, dict(m, HEAD=extras.head("home"))),
-        "about.html": tmpl(ABOUT_TMPL, dict(m, HEAD=extras.head("about"))),
-        "404.html": tmpl(NOT_FOUND_TMPL, dict(m, HEAD=extras.head("404"))),
-        "agents/index.html": tmpl(AGENTS_TMPL, dict(m, HEAD=extras.head("agents"))),
+        "index.html": tmpl(INDEX_TMPL, dict(m, HEAD=extras.head("home", pics), WX_IMG=extras.wechat_img(pics))),
+        "about.html": tmpl(ABOUT_TMPL, dict(m, HEAD=extras.head("about", pics))),
+        "404.html": tmpl(NOT_FOUND_TMPL, dict(m, HEAD=extras.head("404", pics))),
+        "agents/index.html": tmpl(AGENTS_TMPL, dict(m, HEAD=extras.head("agents", pics))),
         "archive/index.html": build_archive_html(archive, m),
     }
     (out_dir / "assets").mkdir(parents=True, exist_ok=True)
@@ -2467,7 +2468,8 @@ def main(argv):
         "llms.txt": build_llms_txt(seed, items, build_sources_json(registry)),
     }
     # 2026-12-26 外围件（搜索索引、sitemap、分享图、RSS、纯文字、Skill、图标、更新日志），见 extras.py
-    machine.update(extras.outputs(sys.modules[__name__], seed, items, archive, out_dir))
+    machine.update(pics)
+    machine.update(extras.outputs(sys.modules[__name__], seed, items, archive))
     for name, body in machine.items():
         p = out_dir / name
         p.parent.mkdir(parents=True, exist_ok=True)

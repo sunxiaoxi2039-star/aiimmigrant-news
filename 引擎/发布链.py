@@ -68,7 +68,9 @@ LIVE_FILES = ("index.html", "about.html", "404.html", "assets/style.css", "asset
               "api/v1/search/01.json", "api/v1/search/02.json", "api/v1/search/03.json", "api/v1/search/04.json",
               "api/v1/search/05.json", "api/v1/search/06.json", "api/v1/search/07.json", "api/v1/search/08.json",
               "api/v1/search/09.json", "api/v1/search/10.json", "api/v1/search/11.json", "api/v1/search/12.json",
-              "sitemap.xml", "robots.txt")
+              "sitemap.xml", "robots.txt",
+              "og/home.png", "og/archive.png", "og/about.png", "og/agents.png")
+BINARY_EXT = (".png", ".zip")     # 不是文字，产物闸的文字扫描跳过（压缩包里的字在 skill/SKILL.md 里照扫）
 SRC_SOURCES = os.path.join(DATA_DIR, "信源登记.json")   # 信源对账.py 产出，build 的旁料（不换入）
 SITE_DOMAIN = "news.aiimmigrant.de"   # M3（Fable 9-21 v2 审）：push 前断言 HEAD 树 CNAME 必等于此常量，不读 env
 
@@ -501,16 +503,17 @@ def run(job, contract_path=None, dry_run=False):
                         os.path.join(staging, "data", "精选库.json"),
                         os.path.join(staging, "data", "引擎心跳.json")] + [
             os.path.join(staging, rel) for rel in LIVE_FILES
-            if rel not in ("index.html",) and os.path.exists(os.path.join(staging, rel))]
+            if rel not in ("index.html",) and not rel.endswith(BINARY_EXT) and os.path.exists(os.path.join(staging, rel))]
         leaks = scan_secrets(scan_targets)
         if leaks:
             raise GateFail(f"产物闸：本机路径/密钥泄漏 {leaks[:3]}")
         # 品牌闸②（2026-09-22）：agent 层产物也对外，逐件查一遍对标站字样
-        for rel in ("api/v1/sources.json", "llms.txt", "agents/index.html", "feed.xml"):
+        texts = [rel for rel in LIVE_FILES if not rel.endswith(BINARY_EXT)]
+        for rel in texts:
             f = os.path.join(staging, rel)
             if os.path.exists(f) and brand_violation(open(f, encoding="utf-8").read()):
                 raise GateFail(f"品牌闸命中（{rel} 含对标站字样）")
-        gate_rows.append("品牌闸②=过（agent 层 4 件）")
+        gate_rows.append(f"品牌闸②=过（{len(texts)} 件）")
         gate_rows += [f"index={sz}B（≥上轮{int(INDEX_SIZE_FLOOR*100)}%={int(prev_sz*INDEX_SIZE_FLOOR)}B）",
                       f"精选={n_sel}（≥上轮-{SELECTED_DROP_MAX}={prev_sel-SELECTED_DROP_MAX}）",
                       "无本机路径/密钥=过（心跳已脱敏相对化）"]
