@@ -588,6 +588,9 @@ def _entry(b, it, n, more=0):
         if t and t[0] not in seen:
             seen.add(t[0])
             lines.append("   %s: %s" % (lab, t[0]))
+    orig = b._named_title(it.get("title_src"), it.get("title_src")) if it.get("title_src") else ""
+    if orig and orig not in seen and not (de and en):     # 译文不全时把原题也给出来，德文媒体的德文标题就在这里
+        lines.append("   原题: " + orig)
     one = next((t[1] for t in got if t[1]), "")
     why = (it.get("why_zh") or it.get("why_de") or it.get("why_en") or "").strip()
     if one:
