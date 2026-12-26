@@ -1,0 +1,1 @@
+window.SU = {"merken": "收藏", "gemerkt": "已收藏", "nicht_mehr_merken": "取消收藏", "link_kopiert": "链接已复制", "kopiert": "复制好了，去贴给你的 AI 吧", "ging_nicht": "没能自动复制。请选中这段文字，手动复制。", "hell": "换成亮色", "dunkel": "换成暗色", "zu": "关闭", "gross": "看大图", "ziehen": "点一下放大，往下拉就关上"};

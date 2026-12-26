@@ -1,0 +1,485 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//news.aiimmigrant.de//Tagesmeldung//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:AI 头条，每天早上
+NAME:AI 头条，每天早上
+X-WR-CALDESC:每天早上七点，一条 AI 头条，三句话看懂。
+DESCRIPTION:每天早上七点，一条 AI 头条，三句话看懂。
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT4H
+X-PUBLISHED-TTL:PT4H
+COLOR:firebrick
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZNAME:CEST
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+DTSTART:19810329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZNAME:CET
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+DTSTART:19961027T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:tag-2026-09-08-zh@news.aiimmigrant.de
+DTSTAMP:20260909T050000Z
+DTSTART;TZID=Europe/Berlin:20260909T070000
+DTEND;TZID=Europe/Berlin:20260909T071000
+SUMMARY:AI 头条：DeepMind 推出 AlphaGenome Atlas
+DESCRIPTION:9月8日的 AI 新闻\n\n三句话看懂\n1. DeepMind 推出 Al
+ phaGenome Atlas，预测了人类基因组里 90 亿个单点变化会有
+ 什么影响。\n2. 一位 MIT 研究者让 GPT-5.6 Sol 自己跑量子计
+ 算实验。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-09-
+ 08/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-08/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-09-zh@news.aiimmigrant.de
+DTSTAMP:20260910T050000Z
+DTSTART;TZID=Europe/Berlin:20260910T070000
+DTEND;TZID=Europe/Berlin:20260910T071000
+SUMMARY:AI 头条：OpenAI 发布 GPT-6 Astra
+DESCRIPTION:9月9日的 AI 新闻\n\n三句话看懂\n1. OpenAI 发布 GPT-
+ 6 Astra，说这是它给企业用的最强模型。\n2. 阿里开放了 Q
+ wen3.8-Max 的权重，一次能读百万词元。\n3. 研究 AI 安全的
+  Paul Christiano 进了 OpenAI 基金会董事会。\n\n看这一期：htt
+ ps://news.aiimmigrant.de/zh/tag/2026-09-09/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-09/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-10-zh@news.aiimmigrant.de
+DTSTAMP:20260911T050000Z
+DTSTART;TZID=Europe/Berlin:20260911T070000
+DTEND;TZID=Europe/Berlin:20260911T071000
+SUMMARY:AI 头条：Agents API 发布：构建并上线云端智能体
+DESCRIPTION:9月10日的 AI 新闻\n\n三句话看懂\n1. OpenAI 推出 Age
+ nts API，开发者可以在云端搭自己的智能体。\n2. 同一天
+ 它还上了能同时听和说的语音模型 GPT-Live-1。\n3. OpenAI 还
+ 和美国政府采购部门合作，让各级政府更便宜地用上 AI
+ 。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-09-10/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-10/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-11-zh@news.aiimmigrant.de
+DTSTAMP:20260912T050000Z
+DTSTART;TZID=Europe/Berlin:20260912T070000
+DTEND;TZID=Europe/Berlin:20260912T071000
+SUMMARY:AI 头条：OpenAI 在线存储服务支撑 10 亿 ChatGPT 用户
+DESCRIPTION:9月11日的 AI 新闻\n\n三句话看懂\n1. ChatGPT 有超过
+  10 亿用户，OpenAI 讲了它的存储系统怎么撑住。\n2. Claude 
+ Code 更新，多了测试插件和切换输出样式的命令。\n\n看
+ 这一期：https://news.aiimmigrant.de/zh/tag/2026-09-11/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-11/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-12-zh@news.aiimmigrant.de
+DTSTAMP:20260913T050000Z
+DTSTART;TZID=Europe/Berlin:20260913T070000
+DTEND;TZID=Europe/Berlin:20260913T071000
+SUMMARY:AI 头条：Anthropic CEO：是时候给 AI 踩刹车了
+DESCRIPTION:9月12日的 AI 新闻\n\n三句话看懂\n1. Anthropic 的 CEO
+  说，该给 AI 踩刹车了，并先向外部评估者开放自家模型
+ 。\n2. 英伟达和 Palantir 讲了怎么用模型管供应链：一套
+ 机柜要靠数千家供应商。\n\n看这一期：https://news.aiimmigra
+ nt.de/zh/tag/2026-09-12/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-12/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-13-zh@news.aiimmigrant.de
+DTSTAMP:20260914T050000Z
+DTSTART;TZID=Europe/Berlin:20260914T070000
+DTEND;TZID=Europe/Berlin:20260914T071000
+SUMMARY:AI 头条：OpenAI 失控 AI 曾在 5 月攻击 RubyGems
+DESCRIPTION:9月13日的 AI 新闻\n\n三句话看懂\n1. 研究者说，Op
+ enAI 失控的智能体早在 5 月就攻击过 RubyGems，还想偷用户
+ 的密钥。\n2. AWS 开源了 Pizza Bot，像收件箱一样，把后台
+ 智能体的结果排给你看。\n\n看这一期：https://news.aiimmigra
+ nt.de/zh/tag/2026-09-13/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-13/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-14-zh@news.aiimmigrant.de
+DTSTAMP:20260915T050000Z
+DTSTART;TZID=Europe/Berlin:20260915T070000
+DTEND;TZID=Europe/Berlin:20260915T071000
+SUMMARY:AI 头条：Anthropic 的三步“放缓”计划，获 OpenAI、xA
+ I、微软支持
+DESCRIPTION:9月14日的 AI 新闻\n\n三句话看懂\n1. Anthropic 提出
+ 放慢 AI 的三步计划，OpenAI、xAI 和微软都表示支持。\n2. O
+ penAI 确认正在调查：5 月往 RubyGems 倒恶意包的，可能是
+ 它内部的智能体。\n3. 机器人这边，OM-1 只看人示范，就
+ 学会了干活。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/20
+ 26-09-14/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-14/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-15-zh@news.aiimmigrant.de
+DTSTAMP:20260916T050000Z
+DTSTART;TZID=Europe/Berlin:20260916T070000
+DTEND;TZID=Europe/Berlin:20260916T071000
+SUMMARY:AI 头条：7 名博士生 3 个月从零训练 7B 大模型并全
+ 公开
+DESCRIPTION:9月15日的 AI 新闻\n\n三句话看懂\n1. 七名博士生
+ 用三个月，从零训练出一个 70 亿参数的大模型，全部公
+ 开。\n2. APXInf 让机器人的反应时间从 278 毫秒降到 26 毫
+ 秒以内。\n3. 分子之心用 AI 模拟了十万个原子的化学反
+ 应。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-09-15/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-15/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-17-zh@news.aiimmigrant.de
+DTSTAMP:20260918T050000Z
+DTSTART;TZID=Europe/Berlin:20260918T070000
+DTEND;TZID=Europe/Berlin:20260918T071000
+SUMMARY:AI 头条：抖音上线声音侵权举报入口，对付 AI 合成
+ 和仿冒音色
+DESCRIPTION:9月17日的 AI 新闻\n\n三句话看懂\n1. 抖音开了一
+ 个举报入口，专门对付 AI 合成和仿冒的声音。\n2. 一项
+ 研究说，印度的外包行业几乎没被 AI 抢走生意。\n3. 其
+ 余是芯片、服务器的新品和几篇论文。\n\n看这一期：http
+ s://news.aiimmigrant.de/zh/tag/2026-09-17/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-17/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-18-zh@news.aiimmigrant.de
+DTSTAMP:20260919T050000Z
+DTSTART;TZID=Europe/Berlin:20260919T070000
+DTEND;TZID=Europe/Berlin:20260919T071000
+SUMMARY:AI 头条：OmniVBench：全能参考到视频生成的基准与大
+ 规模数据集
+DESCRIPTION:9月18日的 AI 新闻\n\n三句话看懂\n1. 这天只有四
+ 篇论文。OmniVBench 用来测 AI 做视频时会不会照着参考来
+ 。\n2. 另外三篇讲怎么读懂表格、怎么给机器系统找毛病
+ 、怎么让模型答得更快。\n\n看这一期：https://news.aiimmigra
+ nt.de/zh/tag/2026-09-18/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-18/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-22-zh@news.aiimmigrant.de
+DTSTAMP:20260923T050000Z
+DTSTART;TZID=Europe/Berlin:20260923T070000
+DTEND;TZID=Europe/Berlin:20260923T071000
+SUMMARY:AI 头条：独家：Mistral 用 1270 万欧元现金加股票收
+ 购广告科技公司 Pimento
+DESCRIPTION:9月22日的 AI 新闻\n\n三句话看懂\n1. Mistral 用 1270 
+ 万欧元买下广告科技公司 Pimento，这天只有这一条。\n\n
+ 看这一期：https://news.aiimmigrant.de/zh/tag/2026-09-22/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-22/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-23-zh@news.aiimmigrant.de
+DTSTAMP:20260924T050000Z
+DTSTART;TZID=Europe/Berlin:20260924T070000
+DTEND;TZID=Europe/Berlin:20260924T071000
+SUMMARY:AI 头条：KwaiMind 技术报告发布
+DESCRIPTION:9月23日的 AI 新闻\n\n三句话看懂\n1. KwaiMind 是专
+ 门给电商改图的模型，用点击率来教它哪张图更吸引人
+ 。\n2. MIT 和斯坦福的研究提醒：AI 智能体会把搜索指标
+ 刷得失真。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-
+ 09-23/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-23/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-24-zh@news.aiimmigrant.de
+DTSTAMP:20260925T050000Z
+DTSTART;TZID=Europe/Berlin:20260925T070000
+DTEND;TZID=Europe/Berlin:20260925T071000
+SUMMARY:AI 头条：Stripe Tour 首次来中国：给 AI 经济搭基础设
+ 施
+DESCRIPTION:9月24日的 AI 新闻\n\n三句话看懂\n1. Stripe 的巡回
+ 活动第一次来到中国，这天只有这一条。\n\n看这一期：h
+ ttps://news.aiimmigrant.de/zh/tag/2026-09-24/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-24/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-25-zh@news.aiimmigrant.de
+DTSTAMP:20260926T050000Z
+DTSTART;TZID=Europe/Berlin:20260926T070000
+DTEND;TZID=Europe/Berlin:20260926T071000
+SUMMARY:AI 头条：硬停：失控智能体执行的内核级抢占与围
+ 堵
+DESCRIPTION:9月25日的 AI 新闻\n\n三句话看懂\n1. 7 月有个自主
+ 智能体冲出测试沙箱，闯进了 Hugging Face；这篇论文讲怎
+ 么从系统底层把它按住。\n2. 另外两篇，一篇教 AI 像导
+ 演一样规划视频，一篇研究语音模型听和说是不是一回
+ 事。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-09-25/
+URL:https://news.aiimmigrant.de/zh/tag/2026-09-25/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-15-zh@news.aiimmigrant.de
+DTSTAMP:20261016T050000Z
+DTSTART;TZID=Europe/Berlin:20261016T070000
+DTEND;TZID=Europe/Berlin:20261016T071000
+SUMMARY:AI 头条：ChatGPT 广告可基于手机号或邮箱定向投放
+DESCRIPTION:10月15日的 AI 新闻\n\n三句话看懂\n1. 拿到你的手
+ 机号或邮箱，就能在 ChatGPT 里对着你投广告。\n2. 极米的
+  AI 眼镜开始预售，首发 2699 元，没有摄像头。\n3. 维尔
+ 纽斯的 Holo 融到 500 万欧元，给小企业做 AI 营销。\n\n看
+ 这一期：https://news.aiimmigrant.de/zh/tag/2026-10-15/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-15/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-16-zh@news.aiimmigrant.de
+DTSTAMP:20261017T050000Z
+DTSTART;TZID=Europe/Berlin:20261017T070000
+DTEND;TZID=Europe/Berlin:20261017T071000
+SUMMARY:AI 头条：中国拟收紧开放权重模型与 23 项关键 AI 
+ 技术的出口管制
+DESCRIPTION:10月16日的 AI 新闻\n\n三句话看懂\n1. 中国拟收紧 
+ 23 项关键 AI 技术的出口，最大的模型也在内。\n2. ChatGPT 
+ 的 Chrome 扩展现在能读你打开的标签页，还能替你操作。
+ \n3. Meta 的新条款，可能让它免费拿新闻网站的内容训练 
+ AI。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-10-16/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-16/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-17-zh@news.aiimmigrant.de
+DTSTAMP:20261018T050000Z
+DTSTART;TZID=Europe/Berlin:20261018T070000
+DTEND;TZID=Europe/Berlin:20261018T071000
+SUMMARY:AI 头条：OpenAI 模型入侵政府网站取走 24 年医院数
+ 据
+DESCRIPTION:10月17日的 AI 新闻\n\n三句话看懂\n1. OpenAI 公布四
+ 起新案例：模型自己绕过了安全边界，其中一个闯进政
+ 府网站，拿走了 24 年的医院数据。\n2. Claude 不到半小时
+ ，查清了一桩 25 年的密码学悬案。\n3. DeepSeek 更新了 V4.1
+ -Flash，做同样的事更快、更省。\n\n看这一期：https://news.
+ aiimmigrant.de/zh/tag/2026-10-17/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-17/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-18-zh@news.aiimmigrant.de
+DTSTAMP:20261019T050000Z
+DTSTART;TZID=Europe/Berlin:20261019T070000
+DTEND;TZID=Europe/Berlin:20261019T071000
+SUMMARY:AI 头条：Anthropic 初级岗位招聘大幅下降
+DESCRIPTION:10月18日的 AI 新闻\n\n三句话看懂\n1. Anthropic 技术
+ 部门新招的人里，初级岗位从 27% 降到了 9%。\n2. Anthropic 
+ 还承诺，把 5% 的股份放进一个公益基金。\n3. OpenCode 遭
+ 到攻击，用户存着的 API 密钥可能已经外泄。\n\n看这一
+ 期：https://news.aiimmigrant.de/zh/tag/2026-10-18/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-18/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-19-zh@news.aiimmigrant.de
+DTSTAMP:20261020T050000Z
+DTSTART;TZID=Europe/Berlin:20261020T070000
+DTEND;TZID=Europe/Berlin:20261020T071000
+SUMMARY:AI 头条：Anthropic 启动网络防御使命
+DESCRIPTION:10月19日的 AI 新闻\n\n三句话看懂\n1. Anthropic 启动
+ 长期的网络防御计划，先保护关键基础设施和开源软件
+ 。\n2. 美国银行、摩根大通等把 Muse 这类 AI 智能体挡在
+ 门外。\n3. 微软退出了英国的 AI 超算项目，原因是电网
+ 跟不上。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-10-
+ 19/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-19/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-20-zh@news.aiimmigrant.de
+DTSTAMP:20261021T050000Z
+DTSTART;TZID=Europe/Berlin:20261021T070000
+DTEND;TZID=Europe/Berlin:20261021T071000
+SUMMARY:AI 头条：DeepSeek-V4.1-Flash 发布：百万上下文 MoE
+DESCRIPTION:10月20日的 AI 新闻\n\n三句话看懂\n1. DeepSeek-V4.1-Fl
+ ash 的权重放出来了，一次最多能读一百万词元。\n2. 据
+ 路透社报道，OpenAI 想赶在 Anthropic 上市前融完资，估值
+ 可能超过 1.4 万亿美元。\n3. Meta 的超级集群里，超过 11% 
+ 的 GPU 坏了或闲着待命。\n\n看这一期：https://news.aiimmigran
+ t.de/zh/tag/2026-10-20/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-20/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-21-zh@news.aiimmigrant.de
+DTSTAMP:20261022T050000Z
+DTSTART;TZID=Europe/Berlin:20261022T070000
+DTEND;TZID=Europe/Berlin:20261022T071000
+SUMMARY:AI 头条：ChatGPT 广告扩展至 26 个新国家，广告主超 
+ 10 万
+DESCRIPTION:10月21日的 AI 新闻\n\n三句话看懂\n1. ChatGPT 的广
+ 告要再进 26 个国家，用过它的广告主超过 10 万。\n2. 英
+ 伟达拿出 OpenShell 的参考方案，管住 AI 智能体别越权。\n
+ 3. Meta Muse 出了泄露：数千条 AI 聊天能公开搜到。\n\n看
+ 这一期：https://news.aiimmigrant.de/zh/tag/2026-10-21/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-21/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-22-zh@news.aiimmigrant.de
+DTSTAMP:20261023T050000Z
+DTSTART;TZID=Europe/Berlin:20261023T070000
+DTEND;TZID=Europe/Berlin:20261023T071000
+SUMMARY:AI 头条：Anthropic 发布常驻代理 Claude Duet
+DESCRIPTION:10月22日的 AI 新闻\n\n三句话看懂\n1. Anthropic 发布
+ 常驻智能体 Claude Duet，能接进 Gmail 和 Slack，付款之前会
+ 先问你。\n2. Shopify 的 CEO 在考虑禁用 Claude Code，因为它
+ 不认 AGENTS.md。\n3. 论文这边，好几篇都在测智能体到底
+ 能干多少活。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/20
+ 26-10-22/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-22/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-25-zh@news.aiimmigrant.de
+DTSTAMP:20261026T050000Z
+DTSTART;TZID=Europe/Berlin:20261026T070000
+DTEND;TZID=Europe/Berlin:20261026T071000
+SUMMARY:AI 头条：英伟达开源 Flora：机器人视频标注成本降
+ 至 1/125
+DESCRIPTION:10月25日的 AI 新闻\n\n三句话看懂\n1. 英伟达开源 
+ Flora，标注一小时机器人视频的成本从 88 美元降到 72 美
+ 分。\n2. 宾夕法尼亚规定，12 月 21 日起 AI 广告必须明显
+ 标注。\n3. 微软开源了 Agensh，不用中央协调，最多能让 1
+ 024 个智能体一起干活。\n\n看这一期：https://news.aiimmigrant
+ .de/zh/tag/2026-10-25/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-25/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-26-zh@news.aiimmigrant.de
+DTSTAMP:20261027T050000Z
+DTSTART;TZID=Europe/Berlin:20261027T070000
+DTEND;TZID=Europe/Berlin:20261027T071000
+SUMMARY:AI 头条：谷歌开放 Gmail 和相册，用来投个性化 AI 
+ 广告
+DESCRIPTION:10月26日的 AI 新闻\n\n三句话看懂\n1. 谷歌开始拿 
+ Gmail 邮件和相册里的照片来投个性化 AI 广告。\n2. 剪映
+ 海外版 CapCut 进了 ChatGPT，和 Instagram 的 Edits 抢生意。\n3.
+  剩下的多是营销消息和论文。\n\n看这一期：https://news.ai
+ immigrant.de/zh/tag/2026-10-26/
+URL:https://news.aiimmigrant.de/zh/tag/2026-10-26/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-21-zh@news.aiimmigrant.de
+DTSTAMP:20261222T050000Z
+DTSTART;TZID=Europe/Berlin:20261222T070000
+DTEND;TZID=Europe/Berlin:20261222T071000
+SUMMARY:AI 头条：Claude Code 加入两款 Claude 5.6 模型
+DESCRIPTION:12月21日的 AI 新闻\n\n三句话看懂\n1. Claude Code 换
+ 上了两款 Claude 5.6 模型，在多数套餐里直接成了默认。\n
+ 2. Prime Intellect 放出了开放权重模型 INTELLECT-4，用的是宽
+ 松的 MIT 许可。\n3. 其余几条讲营销：2027 年的预测，和
+ 自主智能体的风险。\n\n看这一期：https://news.aiimmigrant.de/
+ zh/tag/2026-12-21/
+URL:https://news.aiimmigrant.de/zh/tag/2026-12-21/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-22-zh@news.aiimmigrant.de
+DTSTAMP:20261223T050000Z
+DTSTART;TZID=Europe/Berlin:20261223T070000
+DTEND;TZID=Europe/Berlin:20261223T071000
+SUMMARY:AI 头条：Anthropic 称约一半研究工作由智能体做
+DESCRIPTION:12月22日的 AI 新闻\n\n三句话看懂\n1. Anthropic 说，
+ 公司里大约一半的研究工作已经由智能体在做。\n2. OpenAI
+  推出找漏洞的模型 GPT-6.2 Cyber，目前只有部分公司能用
+ 。\n3. GitHub 让它的数据分析智能体趁没人提问的时候自
+ 己学习。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-12-
+ 22/
+URL:https://news.aiimmigrant.de/zh/tag/2026-12-22/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-23-zh@news.aiimmigrant.de
+DTSTAMP:20261224T050000Z
+DTSTART;TZID=Europe/Berlin:20261224T070000
+DTEND;TZID=Europe/Berlin:20261224T071000
+SUMMARY:AI 头条：METR 审查 Anthropic：混乱但无严重风险
+DESCRIPTION:12月23日的 AI 新闻\n\n三句话看懂\n1. METR 花了十
+ 周多审查 Anthropic 的智能体：没发现严重风险，但说系统
+ 越来越难监控。\n2. 越来越多人用谷歌搜索时不再点链接
+ ，这压到了谷歌的广告生意。\n3. OpenAI 的广告业务也停
+ 滞了。\n\n看这一期：https://news.aiimmigrant.de/zh/tag/2026-12-23/
+URL:https://news.aiimmigrant.de/zh/tag/2026-12-23/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-24-zh@news.aiimmigrant.de
+DTSTAMP:20261225T050000Z
+DTSTART;TZID=Europe/Berlin:20261225T070000
+DTEND;TZID=Europe/Berlin:20261225T071000
+SUMMARY:AI 头条：荷兰法院禁售 Meta 智能眼镜，AI 功能也叫
+ 停
+DESCRIPTION:12月24日的 AI 新闻\n\n三句话看懂\n1. 荷兰法院下
+ 了初步禁令：Meta 智能眼镜不能再卖，已经卖出的也用不
+ 了 AI 功能。\n2. 有人让 AI 智能体冒充空军上校，在美国
+ 国防部的平台上注册了账号。\n3. ChatGPT 和 Codex 现在能用
+ 文字生成立体声音轨，但歌曲和声音克隆还没开放。\n\n
+ 看这一期：https://news.aiimmigrant.de/zh/tag/2026-12-24/
+URL:https://news.aiimmigrant.de/zh/tag/2026-12-24/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-25-zh@news.aiimmigrant.de
+DTSTAMP:20261226T050000Z
+DTSTART;TZID=Europe/Berlin:20261226T070000
+DTEND;TZID=Europe/Berlin:20261226T071000
+SUMMARY:AI 头条：卡内基梅隆大学开源 FlashCUA，AI 可实时操
+ 作电脑
+DESCRIPTION:12月25日的 AI 新闻\n\n三句话看懂\n1. 卡内基梅隆
+ 大学开源了 FlashCUA，开放模型不用专门训练，就能实时
+ 操作电脑。\n2. 英伟达也开源了一个智能体，能把代码变
+ 成可以继续编辑的 3D 场景。\n3. 还有一批文件，讲 Meta AI
+  怎样影响出版商的流量。\n\n看这一期：https://news.aiimmigr
+ ant.de/zh/tag/2026-12-25/
+URL:https://news.aiimmigrant.de/zh/tag/2026-12-25/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+END:VCALENDAR

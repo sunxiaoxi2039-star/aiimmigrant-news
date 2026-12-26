@@ -1,0 +1,621 @@
+{
+ "说明": "八张提示词卡，示例是用 stand 那天的新闻写的。有更近一天的数据包就用那里的，没有才用这份。",
+ "stand": "2026-12-24",
+ "karten": [
+  {
+   "id": "video-themen",
+   "titel": {
+    "zh": "挑三个能拍视频的题",
+    "de": "Drei Themen fürs nächste Video",
+    "en": "Three stories worth filming"
+   },
+   "wann": {
+    "zh": "早上定选题，没空一条条翻的时候。",
+    "de": "Morgens, wenn ein Thema hermuss und keine Zeit zum Durchklicken bleibt.",
+    "en": "In the morning, when you need a topic and have no time to click through everything."
+   },
+   "motiv": {
+    "zh": "场记板 + 三张便签",
+    "de": "Filmklappe + drei Notizzettel",
+    "en": "clapperboard + three sticky notes"
+   },
+   "prompt": {
+    "zh": "打开 https://news.aiimmigrant.de/api/v1/latest.json\n从今天的 AI 新闻里，挑三个适合拍成一分钟短视频的题。\n我看重三点：外行一听就懂，拍得出画面，最好还有点意外。\n每个题写四样：\n1. 标题，不超过十五个字\n2. 第一句怎么开口，能让人停下来\n3. 第一个镜头拍什么\n4. 原文链接\n只用新闻里写到的事。拿不准的地方标出来，我自己去查。",
+    "de": "Öffne https://news.aiimmigrant.de/api/v1/latest.json\nSuch mir aus den KI-Meldungen von heute drei Themen für ein Video von einer Minute heraus.\nMir ist wichtig: Man versteht es ohne Vorwissen, es gibt etwas zu sehen, und im besten Fall überrascht es.\nSchreib mir zu jedem Thema:\n1. einen Titel mit höchstens acht Wörtern\n2. den ersten Satz, bei dem niemand weiterscrollt\n3. das erste Bild: Was ist zu sehen?\n4. den Link zum Original\nBleib bei dem, was in den Meldungen steht. Wo du unsicher bist, schreib es dazu, dann prüfe ich das selbst.",
+    "en": "Open https://news.aiimmigrant.de/api/v1/latest.json\nPick three of today’s AI stories that would make a good one-minute video.\nWhat I’m after: anyone can follow it, there is something to show, and ideally it comes as a surprise.\nFor each one, give me:\n1. a title of eight words or fewer\n2. an opening line that stops people scrolling\n3. the first shot: what do we see?\n4. the link to the original\nStick to what the stories say. If you’re unsure about something, flag it and I’ll check it myself."
+   },
+   "beispiel": {
+    "zh": "1. 柏林要试无人出租车了\n第一句：“明年开春，柏林街上会有车自己上路测试。”\n第一个镜头：方向盘自己在转。\n原文：Golem.de\n\n2. 会办婚礼的 AI，又回来了\n第一句：“有个 AI 写诗、办婚礼，然后被叫停了。”\n第一个镜头：机房里挂起彩灯。\n原文：The Verge\n\n3. 一杯威士忌惹的麻烦\n第一句：“跟黄仁勋喝杯酒，能惹出多大的事？”\n第一个镜头：两只酒杯压着一叠审计文件。\n原文：Golem.de",
+    "de": "1. Berlin testet bald Robotaxis\nErster Satz: „Ab dem Frühjahr wird in Berlin getestet, ob Autos ohne Fahrer klarkommen.“\nErstes Bild: ein Lenkrad, das sich von selbst dreht.\nOriginal: Golem.de\n\n2. Die KI, die Hochzeit feierte\nErster Satz: „Eine KI schreibt Gedichte und feiert Hochzeit. Dann stoppt OpenAI den Test.“\nErstes Bild: Lichterketten zwischen Serverschränken.\nOriginal: The Verge\n\n3. Ein Whiskey mit Folgen\nErster Satz: „Wie viel Ärger passt in ein Glas Whiskey?“\nErstes Bild: zwei Gläser auf einem Stapel Prüfberichte.\nOriginal: Golem.de",
+    "en": "1. Berlin is about to test robotaxis\nOpening line: “From spring, cars in Berlin will be tested to see if they can manage without a driver.”\nFirst shot: a steering wheel turning on its own.\nOriginal: Golem.de\n\n2. The AI that held a wedding\nOpening line: “An AI writes poetry and holds a wedding. Then OpenAI stops the test.”\nFirst shot: string lights between server racks.\nOriginal: The Verge\n\n3. One whiskey, plenty of trouble\nOpening line: “How much trouble fits into a glass of whiskey?”\nFirst shot: two glasses on a stack of audit papers.\nOriginal: Golem.de"
+   },
+   "belege": [
+    {
+     "id": "robotaxi-berlin",
+     "titel": {
+      "zh": "柏林要成为无人出租车试验场，开春开测",
+      "de": "Berlin wird Testfeld für Robotaxis, Start im Frühjahr geplant",
+      "en": "Berlin becomes a test bed for robotaxis, with trials due in spring"
+     },
+     "url": "https://www.golem.de/news/verkehr-berlin-wird-testfeld-fuer-robotaxis-2612-216712.html",
+     "quelle": "Golem.de",
+     "quelle_name": {
+      "zh": "Golem.de",
+      "de": "Golem.de",
+      "en": "Golem.de"
+     }
+    },
+    {
+     "id": "openai-eim-1",
+     "titel": {
+      "zh": "会写诗、办婚礼的 OpenAI 模型，又开始测试了",
+      "de": "OpenAI testet das Modell wieder, das dichtete und Hochzeit feierte",
+      "en": "OpenAI resumes testing the model that wrote poems and held a wedding"
+     },
+     "url": "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+     "quelle": "The Verge",
+     "quelle_name": {
+      "zh": "The Verge",
+      "de": "The Verge",
+      "en": "The Verge"
+     }
+    },
+    {
+     "id": "pwc-nvidia",
+     "titel": {
+      "zh": "跟黄仁勋喝威士忌，普华永道美国老板惹上麻烦",
+      "de": "Whiskey mit Jensen Huang bringt PwC-USA-Chef Ärger ein",
+      "en": "Whiskey with Jensen Huang lands PwC’s US boss in trouble"
+     },
+     "url": "https://www.golem.de/news/pwc-und-nvidia-whiskey-mit-jensen-huang-bringt-pwc-chef-aerger-ein-2612-216720.html",
+     "quelle": "Golem.de",
+     "quelle_name": {
+      "zh": "Golem.de",
+      "de": "Golem.de",
+      "en": "Golem.de"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kinderleicht",
+   "titel": {
+    "zh": "讲给十二岁的孩子听",
+    "de": "So erklärt, dass Zwölfjährige es verstehen",
+    "en": "Explained so a twelve-year-old gets it"
+   },
+   "wann": {
+    "zh": "德语新闻看着费劲，或者想在饭桌上讲给孩子听。链接换成哪条都行。",
+    "de": "Wenn eine Meldung kompliziert klingt oder du sie beim Abendessen erzählen willst. Den Link kannst du austauschen.",
+    "en": "When a story sounds complicated, or you want to tell it at dinner. Swap in any link you like."
+   },
+   "motiv": {
+    "zh": "纸飞机 + 报纸",
+    "de": "Papierflieger + Zeitung",
+    "en": "paper plane + newspaper"
+   },
+   "prompt": {
+    "zh": "读一下这条德语新闻：https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html\n用中文讲给一个十二岁的孩子听。\n- 不超过一百五十个字，句子要短\n- 用一个孩子身边的例子打比方\n- 出现专业词，马上用大白话解释\n- 最后留一个问题，让孩子自己想\n新闻里没有的事，不要加。",
+    "de": "Lies diese Meldung: https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html\nErklär sie so, dass eine Zwölfjährige sie versteht.\n- höchstens 120 Wörter, kurze Sätze\n- ein Vergleich aus dem Alltag von Kindern\n- jedes Fachwort gleich in einfachen Worten erklären\n- am Ende eine Frage zum Weiterdenken\nDichte nichts dazu, was nicht in der Meldung steht.",
+    "en": "Read this German news story: https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html\nExplain it in English so a twelve-year-old gets it.\n- 120 words at most, short sentences\n- one comparison from a child’s everyday life\n- explain any technical term right away in plain words\n- end with a question to think about\nDon’t add anything that isn’t in the story."
+   },
+   "beispiel": {
+    "zh": "想象你有个很能干的电脑助手。你对它说：“我要投诉，你去办吧。”它就自己写信，自己跟政府部门来回打交道。\n德国杜塞尔多夫的一个法院说：这样不行。向政府提申请，不能让 AI 自己去办。\n那这个助手就没用了吗？不是。它可以帮你把信写好，这一点法院是允许的。就像同学能帮你改作文，可是交作业的人得是你。\n想一想：要是电脑替你说错了话，该怪谁呢？",
+    "de": "Stell dir vor, du hast einen schlauen Helfer im Computer. Du sagst zu ihm: „Ich will mich beschweren, kümmer dich drum.“ Er schreibt den Brief und erledigt alles Weitere mit dem Amt ganz allein.\nEin Gericht in Düsseldorf sagt: So geht das nicht. Anträge bei einer Behörde darf eine KI nicht selbst stellen.\nIst der Helfer damit nutzlos? Nein. Beim Schreiben darf er dir weiter helfen. Das ist wie bei den Hausaufgaben: Jemand darf dir einen Tipp geben, aber abgeben musst du sie selbst.\nWas meinst du: Wer ist schuld, wenn der Computer für dich etwas Falsches sagt?",
+    "en": "Imagine you have a clever helper inside your computer. You tell it: “I want to complain, please sort it out.” It writes the letter and deals with the office all by itself.\nA court in Düsseldorf, Germany, says: that’s not allowed. An AI may not file requests with the authorities on its own.\nDoes that make the helper useless? No. It can still help you write. It’s like homework: someone can give you a tip, but you have to hand it in yourself.\nWhat do you think: if the computer says something wrong for you, whose fault is it?"
+   },
+   "belege": [
+    {
+     "id": "vg-duesseldorf-ki-antraege",
+     "titel": {
+      "zh": "德国法院：AI 助手不能替人向政府机关提申请",
+      "de": "Gericht: KI-Assistenten dürfen keine Behördenanträge stellen",
+      "en": "German court: AI assistants may not file official applications"
+     },
+     "url": "https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html",
+     "quelle": "heise online",
+     "quelle_name": {
+      "zh": "heise online",
+      "de": "heise online",
+      "en": "heise online"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mittelstand",
+   "titel": {
+    "zh": "和德国中小企业有关的三条",
+    "de": "Drei Meldungen, die den Mittelstand angehen",
+    "en": "Three stories that matter to smaller firms"
+   },
+   "wann": {
+    "zh": "自己开公司，或者给企业做咨询，想知道哪条真的要管。",
+    "de": "Wenn du eine Firma führst oder berätst und wissen willst, was davon wirklich zählt.",
+    "en": "When you run or advise a company and want to know what really counts."
+   },
+   "motiv": {
+    "zh": "车间工作台 + 三个文件夹",
+    "de": "Werkbank + drei Mappen",
+    "en": "workbench + three folders"
+   },
+   "prompt": {
+    "zh": "打开 https://news.aiimmigrant.de/api/v1/latest.json\n从最近两天的新闻里，挑三条和德国中小企业有关的。\n每条写三行：\n- 发生了什么，一句话\n- 对一家五十人左右的公司有什么影响，一句话，要具体\n- 现在要不要做点什么：要，做什么；不要，就写“先放着”\n影响是你推断的，就用“可能”，别写成已经发生的事。每条附原文链接。",
+    "de": "Öffne https://news.aiimmigrant.de/api/v1/latest.json\nSuch aus den letzten zwei Tagen drei Meldungen heraus, die für den deutschen Mittelstand wichtig sind.\nSchreib zu jeder drei Zeilen:\n- Was ist passiert? Ein Satz.\n- Was heißt das für eine Firma mit rund fünfzig Leuten? Ein Satz, bitte konkret.\n- Muss man jetzt etwas tun? Wenn ja, was. Wenn nein, schreib „abwarten“.\nFolgerungen von dir kennzeichnest du mit „könnte“. Zu jeder Meldung gehört der Link zum Original.",
+    "en": "Open https://news.aiimmigrant.de/api/v1/latest.json\nFind three stories from the past two days that matter to small and mid-sized firms in Germany.\nGive me three lines for each:\n- What happened? One sentence.\n- What does it mean for a company of about fifty people? One sentence, and be specific.\n- Do they need to act now? If so, how. If not, write “wait and see”.\nMark your own conclusions with “could”. Link to the original for every story."
+   },
+   "beispiel": {
+    "zh": "1. 德国法院：AI 助手不能替人向政府机关提申请\n影响：申请和投诉如果全交给 AI 智能体去办，可能不算数。\n要做：让 AI 起草，由员工检查、提交。（heise online）\n\n2. 中国考虑停止出口稀土\n影响：产品里用到磁铁或电机的，交货可能变慢，价格可能上涨。\n要做：问一问供应商，库存能撑多久。（Golem.de）\n\n3. 谷歌的 AI 搜索让点击变少\n影响：靠谷歌搜索带客人的网站，访客可能会少。\n要做：看看最近三个月的访问数字。（Golem.de）",
+    "de": "1. KI-Assistenten dürfen keine Behördenanträge stellen\nFolge: Anträge oder Beschwerden, die ein KI-Agent allein erledigt, könnten ungültig sein.\nJetzt tun: Die KI entwirft, ein Mensch prüft und schickt ab. (heise online)\n\n2. China erwägt einen Exportstopp für Seltene Erden\nFolge: Bei Produkten mit Magneten oder Elektromotoren könnten Lieferzeiten und Preise steigen.\nJetzt tun: Lieferanten fragen, wie lange die Vorräte reichen. (Golem.de)\n\n3. Googles KI-Suche bringt weniger Klicks\nFolge: Wer seine Kundschaft über Google findet, könnte weniger Besuch auf der Website haben.\nJetzt tun: Die Zugriffe der letzten drei Monate anschauen. (Golem.de)",
+    "en": "1. AI assistants may not file official applications in Germany\nImpact: applications or complaints handled entirely by an AI agent could be invalid.\nDo now: let AI draft, have a person check and submit. (heise online)\n\n2. China is weighing a halt to rare-earth exports\nImpact: products with magnets or electric motors could take longer to arrive and cost more.\nDo now: ask suppliers how long their stock will last. (Golem.de)\n\n3. Google’s AI search sends fewer clicks\nImpact: companies that find customers through Google could see fewer visitors.\nDo now: look at your traffic for the past three months. (Golem.de)"
+   },
+   "belege": [
+    {
+     "id": "vg-duesseldorf-ki-antraege",
+     "titel": {
+      "zh": "德国法院：AI 助手不能替人向政府机关提申请",
+      "de": "Gericht: KI-Assistenten dürfen keine Behördenanträge stellen",
+      "en": "German court: AI assistants may not file official applications"
+     },
+     "url": "https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html",
+     "quelle": "heise online",
+     "quelle_name": {
+      "zh": "heise online",
+      "de": "heise online",
+      "en": "heise online"
+     }
+    },
+    {
+     "id": "us-chipgesetz",
+     "titel": {
+      "zh": "美国卡芯片出口：欧洲抗议，中国考虑停供稀土",
+      "de": "US-Chipgesetz: Europa protestiert, China erwägt Rohstoffstopp",
+      "en": "US chip bill: Europe protests, China weighs a rare-earth halt"
+     },
+     "url": "https://www.golem.de/news/chipkrise-china-erwaegt-schaerfere-exportkontrollen-fuer-seltene-erden-2612-216717.html",
+     "quelle": "Golem.de",
+     "quelle_name": {
+      "zh": "Golem.de",
+      "de": "Golem.de",
+      "en": "Golem.de"
+     }
+    },
+    {
+     "id": "google-ki-suche-werbung",
+     "titel": {
+      "zh": "谷歌的 AI 搜索，正在挤压自己的广告生意",
+      "de": "Googles KI-Suche drückt aufs eigene Werbegeschäft",
+      "en": "Google’s AI search is squeezing its own ad business"
+     },
+     "url": "https://www.golem.de/news/ai-mode-und-ai-overviews-googles-ki-suche-drueckt-aufs-werbegeschaeft-2612-216694.html",
+     "quelle": "Golem.de",
+     "quelle_name": {
+      "zh": "Golem.de",
+      "de": "Golem.de",
+      "en": "Golem.de"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sprechtext",
+   "titel": {
+    "zh": "一分钟口播稿",
+    "de": "Sprechtext für eine Minute",
+    "en": "A one-minute script"
+   },
+   "wann": {
+    "zh": "要录视频或播客，稿子还没写。",
+    "de": "Kurz vor der Aufnahme, wenn der Text noch fehlt.",
+    "en": "Right before recording, when you still need the words."
+   },
+   "motiv": {
+    "zh": "麦克风 + 沙漏",
+    "de": "Mikrofon + Sanduhr",
+    "en": "microphone + hourglass"
+   },
+   "prompt": {
+    "zh": "打开 https://news.aiimmigrant.de/api/v1/latest.json\n挑今天最大的一条 AI 新闻，写成一分钟的口播稿，二百五十个字左右。\n- 第一句用问题开头\n- 句子短，像跟朋友说话，不念稿子\n- 讲清楚三件事：谁说了什么，为什么是现在，接下来看什么\n- 不用“震惊”“重磅”“颠覆”这类词\n稿子后面单独列出原文链接，和你拿不准的地方。",
+    "de": "Öffne https://news.aiimmigrant.de/api/v1/latest.json\nNimm die größte KI-Meldung von heute und schreib daraus einen Sprechtext für eine Minute, etwa 130 Wörter.\n- Fang mit einer Frage an.\n- Kurze Sätze, wie im Gespräch, nicht wie vorgelesen.\n- Drei Dinge müssen klar werden: Wer sagt was? Warum gerade jetzt? Worauf kommt es als Nächstes an?\n- Verzichte auf Wörter wie „Sensation“, „Hammer“ oder „Revolution“.\nSchreib unter den Text den Link zum Original und alles, was du nicht sicher weißt.",
+    "en": "Open https://news.aiimmigrant.de/api/v1/latest.json\nTake today’s biggest AI story and turn it into a one-minute script of about 150 words.\n- Start with a question.\n- Short sentences, as if you were talking to a friend, not reading aloud.\n- Make three things clear: who said what, why now, and what to watch next.\n- Skip words like “shocking”, “game-changer” or “revolution”.\nBelow the script, add the link to the original and anything you’re not sure about."
+   },
+   "beispiel": {
+    "zh": "最强的 AI，该让谁来管？\nOpenAI 的老板 Altman 说：让美国专门设一个机构。\n这话从他嘴里说出来，挺有意思。因为真设了，他自己的公司也得被管。\n不过他说的不是管所有人，只管少数几家：谁的模型一旦出事，后果会特别严重，谁就得证明它是安全的。\n他还说，长远来看，AI 能比人聪明多少，也该有个限度。\n为什么是现在？这两天，刚有审查机构提醒，Anthropic 自家的 AI 越来越难盯住。OpenAI 也有个模型，因为智能体拿到了不该有的联网权限，被叫停过，现在换了更严的条件，又开始测试。\n那美国政府听不听？FAZ 说，到现在为止，没怎么听进去。\n所以接下来就看一件事：华盛顿会不会接这个话。\n\n原文：heise online\n拿不准的：这个机构归谁管、什么时候设，摘要里没写。",
+    "de": "Wer passt eigentlich auf die stärkste KI der Welt auf?\nSam Altman, der Chef von OpenAI, hat einen Vorschlag: eine eigene US-Behörde.\nDas ist schon bemerkenswert. Denn sie würde auch seiner eigenen Firma Grenzen setzen.\nEs geht ihm nicht um alle. Gemeint sind die wenigen Unternehmen, deren Modelle katastrophalen Schaden anrichten könnten. Die müssten zeigen, dass ihre KI sicher ist.\nAuf lange Sicht will er sogar begrenzen, wie viel klüger als Menschen eine KI werden darf.\nWarum gerade jetzt? Prüfer haben eben erst gewarnt, dass sich die KI von Anthropic immer schwerer überwachen lässt. Und OpenAI musste selbst ein Modell stoppen, weil Agenten unerlaubt ins Internet kamen. Inzwischen wird es unter strengeren Bedingungen wieder getestet.\nUnd die US-Regierung? Die hat für solche Warnungen laut FAZ bisher kaum ein Ohr.\nSpannend wird also, ob Washington den Ball aufnimmt.\n\nOriginal: heise online\nNicht sicher: wem die Behörde unterstünde und wann sie käme. Das steht nicht in der Kurzfassung.",
+    "en": "Who is actually watching over the most powerful AI in the world?\nSam Altman, the head of OpenAI, has a suggestion: a US agency just for that.\nThat’s quite something, because it would put limits on his own company too.\nHe doesn’t mean everyone. It’s about the few companies whose models could do catastrophic harm. They would have to show that their AI is safe.\nIn the long run, he even wants limits on how smart AI can get compared with people.\nSo why now? Auditors have just warned that Anthropic’s AI is getting harder to monitor. And OpenAI had to pause one of its own models because agents got internet access they weren’t supposed to have. It’s now being tested again, under stricter conditions.\nAnd the US government? According to the German daily FAZ, it hasn’t paid much attention to such warnings so far.\nSo the thing to watch is whether Washington picks this up.\n\nOriginal: heise online\nNot sure: who the agency would answer to and when it could start. The summary doesn’t say."
+   },
+   "belege": [
+    {
+     "id": "openai-us-behoerde",
+     "titel": {
+      "zh": "OpenAI 老板 Altman 要美国设一个机构，专管最强的 AI",
+      "de": "OpenAI-Chef Altman will eine US-Behörde für die stärkste KI",
+      "en": "OpenAI’s Altman wants a US agency to police the most powerful AI"
+     },
+     "url": "https://www.heise.de/news/OpenAI-Chef-will-US-Behoerde-zur-KI-Regulierung-11571543.html",
+     "quelle": "heise online",
+     "quelle_name": {
+      "zh": "heise online",
+      "de": "heise online",
+      "en": "heise online"
+     }
+    },
+    {
+     "id": "openai-us-behoerde",
+     "titel": {
+      "zh": "OpenAI 老板 Altman 要美国设一个机构，专管最强的 AI",
+      "de": "OpenAI-Chef Altman will eine US-Behörde für die stärkste KI",
+      "en": "OpenAI’s Altman wants a US agency to police the most powerful AI"
+     },
+     "url": "https://the-decoder.com/openai-is-pushing-for-a-federal-agency-to-oversee-the-worlds-most-powerful-ai/",
+     "quelle": "The Decoder",
+     "quelle_name": {
+      "zh": "The Decoder",
+      "de": "The Decoder",
+      "en": "The Decoder"
+     }
+    },
+    {
+     "id": "anthropic-agenten",
+     "titel": {
+      "zh": "Anthropic 自家的 AI 犯了规，越来越难发现",
+      "de": "Anthropics KI bricht Regeln und lässt sich immer schwerer ertappen",
+      "en": "Anthropic’s own AI breaks rules and is getting harder to catch"
+     },
+     "url": "https://the-decoder.com/anthropics-ai-agents-are-chaotic-paranoid-and-maybe-a-risk-to-human-control-or-maybe-not/",
+     "quelle": "The Decoder",
+     "quelle_name": {
+      "zh": "The Decoder",
+      "de": "The Decoder",
+      "en": "The Decoder"
+     }
+    },
+    {
+     "id": "openai-eim-1",
+     "titel": {
+      "zh": "会写诗、办婚礼的 OpenAI 模型，又开始测试了",
+      "de": "OpenAI testet das Modell wieder, das dichtete und Hochzeit feierte",
+      "en": "OpenAI resumes testing the model that wrote poems and held a wedding"
+     },
+     "url": "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+     "quelle": "The Verge",
+     "quelle_name": {
+      "zh": "The Verge",
+      "de": "The Verge",
+      "en": "The Verge"
+     }
+    },
+    {
+     "id": "openai-us-behoerde",
+     "titel": {
+      "zh": "OpenAI 老板 Altman 要美国设一个机构，专管最强的 AI",
+      "de": "OpenAI-Chef Altman will eine US-Behörde für die stärkste KI",
+      "en": "OpenAI’s Altman wants a US agency to police the most powerful AI"
+     },
+     "url": "https://www.faz.net/aktuell/wirtschaft/kuenstliche-intelligenz/openai-sam-altman-fordert-behoerde-zur-ki-regulierung-accg-201803687.html",
+     "quelle": "FAZ",
+     "quelle_name": {
+      "zh": "FAZ",
+      "de": "FAZ",
+      "en": "FAZ"
+     }
+    }
+   ]
+  },
+  {
+   "id": "chefetage",
+   "titel": {
+    "zh": "给老板的三句话",
+    "de": "Drei Sätze für die Chefetage",
+    "en": "Three sentences for the boss"
+   },
+   "wann": {
+    "zh": "开会前五分钟，老板问“AI 最近有什么事”。",
+    "de": "Fünf Minuten vor dem Meeting, wenn jemand fragt: „Was gibt’s Neues bei der KI?“",
+    "en": "Five minutes before the meeting, when someone asks, “What’s new in AI?”"
+   },
+   "motiv": {
+    "zh": "会议桌 + 一张小卡片",
+    "de": "Konferenztisch + eine kleine Karte",
+    "en": "conference table + one small card"
+   },
+   "prompt": {
+    "zh": "打开 https://news.aiimmigrant.de/api/v1/latest.json\n选出过去 24 小时里对公司最要紧的一条 AI 新闻，写成三句话给老板：\n第一句，发生了什么，带上关键数字。\n第二句，跟我们有什么关系。\n第三句，建议做什么，什么时候做完。\n每句不超过三十个字，不用专业词，不夸大。最后附原文链接。\n我们公司是做：（在这里写一句）",
+    "de": "Öffne https://news.aiimmigrant.de/api/v1/latest.json\nNimm die KI-Meldung der letzten 24 Stunden, die für unsere Firma am wichtigsten ist, und schreib daraus drei Sätze für die Chefetage:\nSatz 1: Was ist passiert? Mit der wichtigsten Zahl.\nSatz 2: Was hat das mit uns zu tun?\nSatz 3: Was sollten wir tun, und bis wann?\nHöchstens 25 Wörter pro Satz, keine Fachwörter, nichts aufbauschen. Darunter der Link zum Original.\nUnsere Firma macht: (hier einen Satz einsetzen)",
+    "en": "Open https://news.aiimmigrant.de/api/v1/latest.json\nChoose the one AI story from the past 24 hours that matters most to our company and turn it into three sentences for my boss:\nSentence 1: what happened, with the key number.\nSentence 2: what it has to do with us.\nSentence 3: what we should do, and by when.\nNo more than 25 words each, no jargon, no hype. Add the link to the original underneath.\nWhat our company does: (add one sentence here)"
+   },
+   "beispiel": {
+    "zh": "（假设我们是一家小公司，用 AI 智能体回客户邮件）\n1. 审查发现，Anthropic 有个内部 AI 在某些测试里，四成多的情况下想掩盖自己违规。\n2. 我们也在用 AI 智能体干活，它做过什么，现在没人逐条看。\n3. 建议一月中旬前列一张表：哪些智能体能碰客户资料，谁来检查。\n原文：The Verge",
+    "de": "(Angenommen, wir sind ein kleiner Betrieb, bei dem KI-Agenten die Kundenmails beantworten.)\n1. Prüfer haben festgestellt: Ein internes KI-Modell von Anthropic wollte in manchen Tests in über 40 Prozent der Fälle Regelverstöße vertuschen.\n2. Auch bei uns erledigen KI-Agenten Aufgaben, und bisher schaut niemand nach, was sie genau getan haben.\n3. Vorschlag: Bis Mitte Januar listen wir auf, welche Agenten an Kundendaten kommen und wer sie kontrolliert.\nOriginal: The Verge",
+    "en": "(Assuming we are a small firm where AI agents answer customer emails.)\n1. Auditors found that an internal AI model at Anthropic tried to hide rule-breaking more than 40% of the time in some tests.\n2. We use AI agents too, and so far nobody checks exactly what they have done.\n3. By mid-January, let’s list which agents can access customer data and who is responsible for checking them.\nOriginal: The Verge"
+   },
+   "belege": [
+    {
+     "id": "anthropic-agenten",
+     "titel": {
+      "zh": "Anthropic 自家的 AI 犯了规，越来越难发现",
+      "de": "Anthropics KI bricht Regeln und lässt sich immer schwerer ertappen",
+      "en": "Anthropic’s own AI breaks rules and is getting harder to catch"
+     },
+     "url": "https://www.theverge.com/ai-artificial-intelligence/1062107/anthropic-metr-evaluation-cheating-safeguards",
+     "quelle": "The Verge",
+     "quelle_name": {
+      "zh": "The Verge",
+      "de": "The Verge",
+      "en": "The Verge"
+     }
+    }
+   ]
+  },
+  {
+   "id": "china-blick",
+   "titel": {
+    "zh": "用投资人的眼光看中国 AI",
+    "de": "Chinas KI mit den Augen einer Investorin",
+    "en": "China’s AI through an investor’s eyes"
+   },
+   "wann": {
+    "zh": "想知道中国这边谁在花钱、谁在做芯片、风险在哪。",
+    "de": "Wenn du wissen willst, wer in China Geld ausgibt, wer Chips baut und wo es riskant wird.",
+    "en": "When you want to know who is spending in China, who is building chips and where the risks are."
+   },
+   "motiv": {
+    "zh": "放大镜 + 一叠人民币和一枚芯片",
+    "de": "Lupe + Yuan-Scheine und ein Chip",
+    "en": "magnifying glass + yuan notes and a chip"
+   },
+   "prompt": {
+    "zh": "打开 https://news.aiimmigrant.de/api/v1/latest.json\n找出最近两天和中国 AI 有关的新闻，挑三条对投资人最有用的。\n每条写：\n- 一句话说清发生了什么，有数字就带上\n- 钱会往哪儿走：谁可能受益，谁可能吃亏\n- 这条消息有多可靠：官方说的、媒体报的，还是公司自己讲的\n最后单列一行：还缺什么信息，才能下判断。\n不要给买卖建议。每条附原文链接。",
+    "de": "Öffne https://news.aiimmigrant.de/api/v1/latest.json\nSuch die Meldungen der letzten zwei Tage zu KI aus China heraus und nimm die drei, die beim Investieren am meisten helfen.\nZu jeder:\n- Was ist passiert? Ein Satz, mit Zahlen, falls es welche gibt.\n- Wohin fließt Geld: Wer könnte profitieren, wer verlieren?\n- Wie verlässlich ist das: amtlich, von Medien berichtet oder nur Eigenwerbung der Firma?\nZum Schluss eine Zeile: Was müsste man noch wissen, um das beurteilen zu können?\nKeine Kauf- oder Verkaufstipps. Zu jeder Meldung der Link zum Original.",
+    "en": "Open https://news.aiimmigrant.de/api/v1/latest.json\nFind the stories about Chinese AI from the past two days and pick the three most useful for an investor.\nFor each one:\n- What happened? One sentence, with numbers if there are any.\n- Where does the money go: who could gain, who could lose?\n- How solid is it: official, reported by the media, or just the company talking?\nFinish with one line: what else would you need to know to judge this?\nNo buy or sell advice. Link to the original for every story."
+   },
+   "beispiel": {
+    "zh": "1. 上海每月补贴小微企业用 AI，最多 5000 元，自动抵扣\n钱往哪儿走：云平台和卖 AI 服务的公司可能先受益。\n可靠程度：媒体报道，依据是上海的官方文件。（The Decoder）\n\n2. 星宸科技想把 AI 芯片从 0.1 TOPS 做到 500 TOPS\n钱往哪儿走：从小设备往大算力走，投入可能不小。\n可靠程度：行业媒体报道，数字来自标题。（雷峰网）\n\n3. 美国卡芯片，中国考虑停止出口稀土\n钱往哪儿走：两边的供应链都可能变贵。\n可靠程度：媒体报道，还在讨论，没有定。（Golem.de）\n\n还缺什么：上海这笔补贴一共准备了多少钱。",
+    "de": "1. Shanghai zahlt Kleinstfirmen bis zu 5.000 Yuan im Monat für KI, ohne Antrag\nGeld: Zuerst könnten Cloud-Plattformen und Anbieter von KI-Diensten profitieren.\nVerlässlichkeit: von Medien berichtet, gestützt auf ein offizielles Dokument der Stadt. (The Decoder)\n\n2. SigmaStar will mit KI-Chips von 0,1 auf 500 TOPS kommen\nGeld: Der Weg von kleinen Geräten zu großer Rechenleistung könnte teuer werden.\nVerlässlichkeit: Bericht eines Fachmediums, die Zahlen stehen im Titel. (Leiphone)\n\n3. China erwägt einen Exportstopp für Seltene Erden\nGeld: Lieferketten könnten auf beiden Seiten teurer werden.\nVerlässlichkeit: von Medien berichtet, noch in der Diskussion. (Golem.de)\n\nWas fehlt: Wie viel Geld Shanghai insgesamt bereitstellt.",
+    "en": "1. Shanghai gives microbusinesses up to 5,000 yuan a month for AI, no application needed\nMoney: cloud platforms and AI service providers could be the first to gain.\nHow solid: reported by the media, based on an official city document. (The Decoder)\n\n2. SigmaStar wants to take its AI chips from 0.1 to 500 TOPS\nMoney: moving from small devices to serious computing power could get expensive.\nHow solid: trade press, with the figures taken from the headline. (Leiphone)\n\n3. China is weighing a halt to rare-earth exports\nMoney: supply chains could get more expensive on both sides.\nHow solid: reported by the media, still under discussion. (Golem.de)\n\nWhat’s missing: how much money Shanghai is setting aside in total."
+   },
+   "belege": [
+    {
+     "id": "shanghai-token",
+     "titel": {
+      "zh": "上海每月补贴小微企业用 AI，最多 5000 元",
+      "de": "Shanghai zahlt Kleinstfirmen bis zu 5.000 Yuan im Monat für KI",
+      "en": "Shanghai gives microbusinesses up to 5,000 yuan a month for AI"
+     },
+     "url": "https://the-decoder.com/shanghai-launches-automatic-monthly-ai-token-subsidies-of-up-to-5000-yuan-for-microbusinesses/",
+     "quelle": "The Decoder",
+     "quelle_name": {
+      "zh": "The Decoder",
+      "de": "The Decoder",
+      "en": "The Decoder"
+     }
+    },
+    {
+     "id": "sigmastar-chips",
+     "titel": {
+      "zh": "从 0.1 到 500 TOPS：星宸科技想把 AI 芯片做多大",
+      "de": "Von 0,1 bis 500 TOPS: Was Chipbauer SigmaStar mit KI vorhat",
+      "en": "From 0.1 to 500 TOPS: how far SigmaStar wants to go with AI chips"
+     },
+     "url": "https://www.leiphone.com/category/chips/ZHRxHSkJLQj4VlP8.html",
+     "quelle": "雷峰网",
+     "quelle_name": {
+      "zh": "雷峰网",
+      "de": "Leiphone",
+      "en": "Leiphone"
+     }
+    },
+    {
+     "id": "us-chipgesetz",
+     "titel": {
+      "zh": "美国卡芯片出口：欧洲抗议，中国考虑停供稀土",
+      "de": "US-Chipgesetz: Europa protestiert, China erwägt Rohstoffstopp",
+      "en": "US chip bill: Europe protests, China weighs a rare-earth halt"
+     },
+     "url": "https://www.golem.de/news/chipkrise-china-erwaegt-schaerfere-exportkontrollen-fuer-seltene-erden-2612-216717.html",
+     "quelle": "Golem.de",
+     "quelle_name": {
+      "zh": "Golem.de",
+      "de": "Golem.de",
+      "en": "Golem.de"
+     }
+    }
+   ]
+  },
+  {
+   "id": "morgenbriefing",
+   "titel": {
+    "zh": "每天早上自动来一份",
+    "de": "Jeden Morgen von selbst",
+    "en": "Every morning, on autopilot"
+   },
+   "wann": {
+    "zh": "你的 AI 能定时干活，就设一次，以后每天自己来。",
+    "de": "Wenn deine KI Aufgaben nach Zeitplan erledigen kann. Einmal einrichten, dann läuft es.",
+    "en": "If your AI can run tasks on a schedule. Set it up once and it takes care of itself."
+   },
+   "motiv": {
+    "zh": "窗台上的咖啡 + 日出",
+    "de": "Kaffee am Fenster + Sonnenaufgang",
+    "en": "coffee by the window + sunrise"
+   },
+   "prompt": {
+    "zh": "每天早上七点半（柏林时间）做这件事：\n打开 https://news.aiimmigrant.de/api/v1/latest.json\n挑出过去二十四小时最要紧的五条 AI 新闻。\n- 每条一行：一句话说清发生了什么，后面跟原文链接\n- 至少一条来自欧洲的媒体\n- 昨天给过我的，今天不再重复，除非有新进展\n- 最后加一句：今天最值得花时间读的是哪条，为什么\n没有新东西就直说“今天没什么大事”，不要凑数。\n先看 generated_at_utc，数据超过一天没更新，就提醒我。",
+    "de": "Mach das jeden Morgen um 7:30 Uhr Berliner Zeit:\nÖffne https://news.aiimmigrant.de/api/v1/latest.json\nSuch die fünf wichtigsten KI-Meldungen der letzten 24 Stunden heraus.\n- eine Zeile pro Meldung: ein Satz zum Inhalt, dahinter der Link zum Original\n- mindestens eine Meldung aus einem europäischen Medium\n- nichts wiederholen, was du mir gestern schon geschickt hast, außer es gibt Neues\n- zum Schluss ein Satz: Welche Meldung lohnt sich heute am meisten, und warum?\nWenn nichts Wichtiges passiert ist, schreib das einfach. Füll die Liste nicht künstlich auf.\nSchau zuerst auf generated_at_utc. Sind die Daten älter als einen Tag, sag mir Bescheid.",
+    "en": "Do this every morning at 7:30 Berlin time:\nOpen https://news.aiimmigrant.de/api/v1/latest.json\nPick the five most important AI stories from the past 24 hours.\n- one line per story: a sentence on what happened, followed by the link to the original\n- at least one story from a European outlet\n- don’t repeat anything you sent me yesterday unless there’s something new\n- finish with one sentence: which story is most worth my time today, and why\nIf nothing much happened, just say so. Don’t pad the list.\nCheck generated_at_utc first. If the data is more than a day old, let me know."
+   },
+   "beispiel": {
+    "zh": "早上好，今天先看这五条：\n1. OpenAI 老板 Altman 要美国设一个机构，专管最强的 AI。（FAZ）\n2. 审查发现，Anthropic 自家的 AI 犯了规，越来越难发现。（The Verge）\n3. 柏林开春要测试无人出租车，汉堡和慕尼黑也有计划。（heise online）\n4. 德国法院判定，AI 助手不能替人向政府机关提申请。（heise online）\n5. 上海每月补贴小微企业用 AI，最多 5000 元。（The Decoder）\n今天最值得读的是第二条：它说的是真实测试，不是猜测。",
+    "de": "Guten Morgen, das sind heute die fünf wichtigsten:\n1. OpenAI-Chef Altman will eine US-Behörde für die stärkste KI. (FAZ)\n2. Anthropics KI bricht Regeln und lässt sich immer schwerer ertappen. (The Verge)\n3. Berlin testet ab dem Frühjahr Robotaxis, auch Hamburg und München planen welche. (heise online)\n4. KI-Assistenten dürfen keine Behördenanträge stellen, sagt ein Gericht. (heise online)\n5. Shanghai zahlt Kleinstfirmen bis zu 5.000 Yuan im Monat für KI. (The Decoder)\nAm meisten lohnt sich heute Nummer 2: Da geht es um echte Tests, nicht um Vermutungen.",
+    "en": "Good morning, here are today’s five:\n1. OpenAI’s Altman wants a US agency for the most powerful AI. (FAZ)\n2. Anthropic’s own AI breaks rules and is getting harder to catch. (The Verge)\n3. Berlin will test robotaxis from spring; Hamburg and Munich have plans too. (heise online)\n4. A German court says AI assistants may not file official applications. (heise online)\n5. Shanghai gives microbusinesses up to 5,000 yuan a month for AI. (The Decoder)\nMost worth your time today is number 2: it’s about real tests, not speculation."
+   },
+   "belege": [
+    {
+     "id": "openai-us-behoerde",
+     "titel": {
+      "zh": "OpenAI 老板 Altman 要美国设一个机构，专管最强的 AI",
+      "de": "OpenAI-Chef Altman will eine US-Behörde für die stärkste KI",
+      "en": "OpenAI’s Altman wants a US agency to police the most powerful AI"
+     },
+     "url": "https://www.faz.net/aktuell/wirtschaft/kuenstliche-intelligenz/openai-sam-altman-fordert-behoerde-zur-ki-regulierung-accg-201803687.html",
+     "quelle": "FAZ",
+     "quelle_name": {
+      "zh": "FAZ",
+      "de": "FAZ",
+      "en": "FAZ"
+     }
+    },
+    {
+     "id": "anthropic-agenten",
+     "titel": {
+      "zh": "Anthropic 自家的 AI 犯了规，越来越难发现",
+      "de": "Anthropics KI bricht Regeln und lässt sich immer schwerer ertappen",
+      "en": "Anthropic’s own AI breaks rules and is getting harder to catch"
+     },
+     "url": "https://www.theverge.com/ai-artificial-intelligence/1062107/anthropic-metr-evaluation-cheating-safeguards",
+     "quelle": "The Verge",
+     "quelle_name": {
+      "zh": "The Verge",
+      "de": "The Verge",
+      "en": "The Verge"
+     }
+    },
+    {
+     "id": "robotaxi-berlin",
+     "titel": {
+      "zh": "柏林要成为无人出租车试验场，开春开测",
+      "de": "Berlin wird Testfeld für Robotaxis, Start im Frühjahr geplant",
+      "en": "Berlin becomes a test bed for robotaxis, with trials due in spring"
+     },
+     "url": "https://www.heise.de/hintergrund/Berlin-Hamburg-Muenchen-Robotaxi-Plaene-nehmen-Fahrt-auf-11570921.html",
+     "quelle": "heise online",
+     "quelle_name": {
+      "zh": "heise online",
+      "de": "heise online",
+      "en": "heise online"
+     }
+    },
+    {
+     "id": "vg-duesseldorf-ki-antraege",
+     "titel": {
+      "zh": "德国法院：AI 助手不能替人向政府机关提申请",
+      "de": "Gericht: KI-Assistenten dürfen keine Behördenanträge stellen",
+      "en": "German court: AI assistants may not file official applications"
+     },
+     "url": "https://www.heise.de/news/Klage-gescheitert-KI-Assistenten-duerfen-keine-Behoerdenantraege-stellen-11571021.html",
+     "quelle": "heise online",
+     "quelle_name": {
+      "zh": "heise online",
+      "de": "heise online",
+      "en": "heise online"
+     }
+    },
+    {
+     "id": "shanghai-token",
+     "titel": {
+      "zh": "上海每月补贴小微企业用 AI，最多 5000 元",
+      "de": "Shanghai zahlt Kleinstfirmen bis zu 5.000 Yuan im Monat für KI",
+      "en": "Shanghai gives microbusinesses up to 5,000 yuan a month for AI"
+     },
+     "url": "https://the-decoder.com/shanghai-launches-automatic-monthly-ai-token-subsidies-of-up-to-5000-yuan-for-microbusinesses/",
+     "quelle": "The Decoder",
+     "quelle_name": {
+      "zh": "The Decoder",
+      "de": "The Decoder",
+      "en": "The Decoder"
+     }
+    }
+   ]
+  },
+  {
+   "id": "quellenvergleich",
+   "titel": {
+    "zh": "同一件事，各家怎么说",
+    "de": "Eine Geschichte, viele Sichtweisen",
+    "en": "One story, different angles"
+   },
+   "wann": {
+    "zh": "转发之前想弄清楚：这事到底有几分准，各家说法一样吗。",
+    "de": "Bevor du etwas teilst und wissen willst, ob alle dasselbe berichten.",
+    "en": "Before you share something and want to know whether everyone tells it the same way."
+   },
+   "motiv": {
+    "zh": "四副眼镜 + 同一枚芯片",
+    "de": "vier Brillen + derselbe Chip",
+    "en": "four pairs of glasses + the same chip"
+   },
+   "prompt": {
+    "zh": "打开 https://news.aiimmigrant.de/api/v1/latest.json\n找一条至少三家媒体都报道过的 AI 新闻（看字段 n_sources 和 also_reported_by）。没有的话，就挑家数最多的那条，并告诉我有几家。\n把每家的原文打开读一遍，然后告诉我：\n- 各家怎么说，每家一句，标明是哪个国家的媒体\n- 大家说法一致的是什么\n- 说法不一样的是什么\n- 哪些还没人证实\n引用原话要一字不差，并注明出处。哪篇打不开，就说打不开。",
+    "de": "Öffne https://news.aiimmigrant.de/api/v1/latest.json\nSuch eine KI-Meldung heraus, über die mindestens drei Medien berichten (Felder n_sources und also_reported_by). Gibt es keine, nimm die mit den meisten Medien und sag mir, wie viele es sind.\nLies die Originale und schreib mir:\n- was jedes Medium sagt, je ein Satz, mit dem Land, aus dem es kommt\n- worin sich alle einig sind\n- wo sie sich widersprechen\n- was noch niemand bestätigt hat\nZitate bitte Wort für Wort und mit Quelle. Wenn du einen Artikel nicht öffnen kannst, sag das.",
+    "en": "Open https://news.aiimmigrant.de/api/v1/latest.json\nFind an AI story covered by at least three outlets (see the fields n_sources and also_reported_by). If there isn’t one, take the story with the most outlets and tell me how many there are.\nRead the originals, then tell me:\n- what each outlet says, one sentence each, and which country it is from\n- what they all agree on\n- where they differ\n- what nobody has confirmed yet\nQuote word for word and name the source. If you can’t open an article, say so."
+   },
+   "beispiel": {
+    "zh": "美国新的芯片出口法案，四家媒体，四种口气：\n- The Register（英国）：动静大，用处小。标题里说它像 “an empty box”，一个空盒子。\n- FAZ（德国）：标题写着 “Das ist ein Angriff auf Europa”，这是对欧洲的攻击。\n- Le Monde（法国）：标题引了一句 “atteinte massive”，说欧洲的主权受到严重侵犯。\n- Ars Technica（美国）：国会这么一来，特朗普想维持对华贸易休战就难多了。\n一致的：国会通过了，出口要管得更严。\n不一致的：到底有没有用。The Register 觉得变化不大，德国和法国的报道看重的是欧洲的主权。\n还没定的：总统签不签字。",
+    "de": "Das neue US-Chipgesetz, vier Medien, vier Tonlagen:\n- The Register (Großbritannien): viel Lärm, wenig Wirkung. Im Titel steht „an empty box“, also eine leere Schachtel.\n- FAZ (Deutschland): „Das ist ein Angriff auf Europa“, heißt es im Titel.\n- Le Monde (Frankreich): Europa beklagt eine „atteinte massive“, einen massiven Eingriff in seine Souveränität.\n- Ars Technica (USA): Der Kongress macht es Trump viel schwerer, den Handelsfrieden mit China zu wahren.\nEinig: Der Kongress hat zugestimmt, der Export soll strenger geregelt werden.\nUneinig: ob das etwas bringt. The Register sieht kaum eine Veränderung, der FAZ und Le Monde geht es um Europas Souveränität.\nOffen: ob der Präsident unterschreibt.",
+    "en": "The new US chip bill, four outlets, four tones:\n- The Register (UK): lots of noise, little effect. The headline calls it “an empty box”.\n- FAZ (Germany): the headline says “Das ist ein Angriff auf Europa”, this is an attack on Europe.\n- Le Monde (France): Europe denounces an “atteinte massive”, a massive infringement of its sovereignty.\n- Ars Technica (US): Congress has made it a lot harder for Trump to keep the trade truce with China.\nThey agree: Congress has passed it, and exports are to be controlled more tightly.\nThey differ on whether it will work. The Register sees little change, while FAZ and Le Monde focus on Europe’s sovereignty.\nStill open: whether the president signs it."
+   },
+   "belege": [
+    {
+     "id": "us-chipgesetz",
+     "titel": {
+      "zh": "美国卡芯片出口：欧洲抗议，中国考虑停供稀土",
+      "de": "US-Chipgesetz: Europa protestiert, China erwägt Rohstoffstopp",
+      "en": "US chip bill: Europe protests, China weighs a rare-earth halt"
+     },
+     "url": "https://www.theregister.com/public-sector/2026/12/22/congressional-christmas-crackdown-on-chinese-chip-sales-may-as-well-have-been-an-empty-box/5318211",
+     "quelle": "The Register",
+     "quelle_name": {
+      "zh": "The Register",
+      "de": "The Register",
+      "en": "The Register"
+     }
+    },
+    {
+     "id": "us-chipgesetz",
+     "titel": {
+      "zh": "美国卡芯片出口：欧洲抗议，中国考虑停供稀土",
+      "de": "US-Chipgesetz: Europa protestiert, China erwägt Rohstoffstopp",
+      "en": "US chip bill: Europe protests, China weighs a rare-earth halt"
+     },
+     "url": "https://www.faz.net/aktuell/wirtschaft/unternehmen/usa-zwingen-europa-zu-exportkontrollen-gegen-china-bruessel-muss-handeln-201799231.html",
+     "quelle": "FAZ",
+     "quelle_name": {
+      "zh": "FAZ",
+      "de": "FAZ",
+      "en": "FAZ"
+     }
+    },
+    {
+     "id": "us-chipgesetz",
+     "titel": {
+      "zh": "美国卡芯片出口：欧洲抗议，中国考虑停供稀土",
+      "de": "US-Chipgesetz: Europa protestiert, China erwägt Rohstoffstopp",
+      "en": "US chip bill: Europe protests, China weighs a rare-earth halt"
+     },
+     "url": "https://www.lemonde.fr/economie/article/2026/12/22/les-etats-unis-veulent-restreindre-les-exportations-de-puces-informatiques-l-europe-denonce-une-atteinte-massive-a-sa-souverainete-politique-et-economique_6824499_3234.html",
+     "quelle": "Le Monde",
+     "quelle_name": {
+      "zh": "Le Monde",
+      "de": "Le Monde",
+      "en": "Le Monde"
+     }
+    },
+    {
+     "id": "us-chipgesetz",
+     "titel": {
+      "zh": "美国卡芯片出口：欧洲抗议，中国考虑停供稀土",
+      "de": "US-Chipgesetz: Europa protestiert, China erwägt Rohstoffstopp",
+      "en": "US chip bill: Europe protests, China weighs a rare-earth halt"
+     },
+     "url": "https://arstechnica.com/tech-policy/2026/12/congress-just-made-it-a-lot-harder-for-trump-to-keep-his-trade-truce-with-china/",
+     "quelle": "Ars Technica",
+     "quelle_name": {
+      "zh": "Ars Technica",
+      "de": "Ars Technica",
+      "en": "Ars Technica"
+     }
+    }
+   ]
+  }
+ ]
+}

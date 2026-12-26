@@ -1220,9 +1220,9 @@ ABOUT_TMPL = HEAD_TMPL + """
   <p>这是一张三语 AI 时间线。每天从上百条原始信号里，按一套固定的打分规则做筛选，只留下真正值得看的几条，按<strong>柏林时间</strong>（Europe/Berlin，含夏令时）排列成按天分组的时间线。覆盖四个分类：<strong>模型、产品、研究、行业</strong>。</p>
   <ul>
     <li><strong>三语界面</strong>：德语 / 英语 / 中文，标题与摘要按所选语言显示，缺译时回退到原文标题。</li>
-    <li><strong>六个栏目</strong>：营销与电商、欧洲企业 AI 应用、中国 AI 出海、大模型与基建、具身智能、论文与工具。</li>
+    <li><strong>六个栏目</strong>（往期和接口里用）：营销与电商、欧洲企业 AI 应用、中国 AI 出海、大模型与基建、具身智能、论文与工具。</li>
     <li><strong>多源核对</strong>：同一条新闻被多家媒体报道时合并为一条卡片，展开可见全部信源。</li>
-    <li><strong>原文留痕</strong>：每张卡片可展开查看英文原文引句，方便你直接核对。</li>
+    <li><strong>原文留痕</strong>：有原文引句的新闻，点开就能看到那句原话，方便你直接核对。</li>
   </ul>
 
   <h2>版权与免责声明</h2>
@@ -1235,7 +1235,7 @@ ABOUT_TMPL = HEAD_TMPL + """
   <p><a href="{{ISSUES_URL}}" target="_blank" rel="noopener noreferrer">{{ISSUES_URL}}</a></p>
 
   <h2>AI 辅助标注</h2>
-  <p>本站的<strong>筛选、摘要与翻译由 AI 辅助完成</strong>，人工复核正在进行中。每条卡片附带的英文原文引句用于降低机器转述失真，也欢迎你监督。</p>
+  <p>本站的<strong>筛选、摘要与翻译由 AI 辅助完成</strong>，人工复核正在进行中。新闻里附的原文引句用于降低机器转述失真，也欢迎你监督。</p>
 
   <h2 id="impressum">Impressum</h2>
   <p lang="de">Angaben gemäß § 5 DDG<br>Xiaoxi Sun<br>Beilstein, Deutschland<br>E-Mail: <a href="mailto:sun.xiaoxi2039@gmail.com">sun.xiaoxi2039@gmail.com</a><br>Verantwortlich für den Inhalt: Xiaoxi Sun</p>
@@ -1245,11 +1245,12 @@ ABOUT_TMPL = HEAD_TMPL + """
   <h2 id="datenschutz">Datenschutz</h2>
   <p lang="de"><strong>Verantwortlicher:</strong> Xiaoxi Sun, Beilstein, Deutschland · E-Mail: <a href="mailto:sun.xiaoxi2039@gmail.com">sun.xiaoxi2039@gmail.com</a></p>
   <p lang="de"><strong>Hosting:</strong> Diese Seite wird als statische Website über GitHub Pages (GitHub, Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch notwendige Server-Logdaten (IP-Adresse, Zeitpunkt, aufgerufene URL, User-Agent) auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). Details: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement</a>. Wir selbst erhalten und speichern keine dieser Daten.</p>
-  <p lang="de"><strong>Keine Cookies, kein Tracking:</strong> Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Inhalte Dritter ein. Schriften werden lokal ausgeliefert. Sprachwahl (DE/EN/ZH), die Einstellung „Dunkler Modus“ und die IDs bereits geöffneter Meldungen (höchstens etwa 500, nur um sie als gelesen grau zu markieren) werden ausschließlich im lokalen Speicher Ihres Browsers (localStorage) abgelegt und nicht übertragen; Sie können sie jederzeit in den Browser-Einstellungen löschen.</p>
+  <p lang="de"><strong>Keine Cookies, kein Tracking:</strong> Diese Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und bindet keine Inhalte Dritter ein. Schriften werden lokal ausgeliefert. Sprachwahl (DE/EN/ZH), die Einstellung „Dunkler Modus“ und die IDs bereits geöffneter Meldungen (höchstens etwa 500, nur um sie als gelesen grau zu markieren), die zuletzt gesehene Europa-Meldung, außerdem gemerkte Meldungen, gewählte Themen und gespeicherte Prompts werden ausschließlich im lokalen Speicher Ihres Browsers (localStorage) abgelegt und nicht übertragen; Sie können sie jederzeit in den Browser-Einstellungen löschen.</p>
+  <p lang="de"><strong>Fehler melden:</strong> „Fehler entdeckt?“ öffnet nur Ihr eigenes E-Mail-Programm. Die Nachricht schreiben und verschicken Sie selbst; die Website überträgt dabei nichts. Ihre E-Mail nutzen wir nur, um den Hinweis zu prüfen und zu beantworten (Art. 6 Abs. 1 lit. f DSGVO).</p>
   <p lang="de"><strong>Externe Links:</strong> Verlinkte Quellen unterliegen den Datenschutzbestimmungen der jeweiligen Anbieter.</p>
-  <p lang="de"><strong>Ihre Rechte:</strong> Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Datenübertragbarkeit (Art. 15–21 DSGVO) sowie Beschwerde bei einer Aufsichtsbehörde, z. B. dem Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg. Stand: 21. Oktober 2026.</p>
-  <p lang="en">Controller: Xiaoxi Sun, Beilstein, Germany, <a href="mailto:sun.xiaoxi2039@gmail.com">sun.xiaoxi2039@gmail.com</a>. This static site is served via GitHub Pages; GitHub processes technically necessary server logs (IP address, time, URL, user agent) under Art. 6(1)(f) GDPR. No cookies, no analytics, no third-party embeds, fonts served locally; the language choice, the dark-mode setting and the IDs of items you opened (at most about 500, only to grey them out as read) stay in your browser's local storage and are never transmitted. You have the rights under Art. 15–21 GDPR and may complain to a supervisory authority. Last updated 21 October 2026.</p>
-  <p>责任人：Xiaoxi Sun，Beilstein（德国），<a href="mailto:sun.xiaoxi2039@gmail.com">sun.xiaoxi2039@gmail.com</a>。本站为静态站点，经 GitHub Pages 分发；GitHub 会处理技术上必需的服务器日志（IP、时间、URL、浏览器标识），法律依据为 GDPR 第 6 条第 1 款 f 项。本站无 cookie、无统计、无第三方嵌入，字体本地分发；语言选择、深色模式开关和你点开过的条目 id（最多约 500 条，只用来把已读标灰）只保存在你浏览器的本地存储里，不会上传。你享有 GDPR 第 15–21 条的各项权利，并可向监管机构投诉。更新日期：2026 年 10 月 21 日。</p>
+  <p lang="de"><strong>Ihre Rechte:</strong> Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Datenübertragbarkeit (Art. 15–21 DSGVO) sowie Beschwerde bei einer Aufsichtsbehörde, z. B. dem Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg. Stand: 26. Dezember 2026.</p>
+  <p lang="en">Controller: Xiaoxi Sun, Beilstein, Germany, <a href="mailto:sun.xiaoxi2039@gmail.com">sun.xiaoxi2039@gmail.com</a>. This static site is served via GitHub Pages; GitHub processes technically necessary server logs (IP address, time, URL, user agent) under Art. 6(1)(f) GDPR. No cookies, no analytics, no third-party embeds, fonts served locally; the language choice, the dark-mode setting and the IDs of items you opened (at most about 500, only to grey them out as read), the last Europe story you saw, saved stories, chosen topics and saved prompts stay in your browser's local storage and are never transmitted. Reporting a mistake only opens your own e-mail program: you write and send the message yourself, and we use it only to check and answer your note. You have the rights under Art. 15–21 GDPR and may complain to a supervisory authority. Last updated 26 December 2026.</p>
+  <p>责任人：Xiaoxi Sun，Beilstein（德国），<a href="mailto:sun.xiaoxi2039@gmail.com">sun.xiaoxi2039@gmail.com</a>。本站为静态站点，经 GitHub Pages 分发；GitHub 会处理技术上必需的服务器日志（IP、时间、URL、浏览器标识），法律依据为 GDPR 第 6 条第 1 款 f 项。本站无 cookie、无统计、无第三方嵌入，字体本地分发；语言选择、深色模式开关和你点开过的条目 id（最多约 500 条，只用来把已读标灰）、最近看到的那条欧洲新闻、收藏的新闻、关注的题材和存下的提示词，只保存在你浏览器的本地存储里，不会上传。报错是你自己发邮件：点一下只会打开你自己的邮件程序，写什么、发不发都由你，网站不传任何东西；收到的邮件我们只用来核对和回复。你享有 GDPR 第 15–21 条的各项权利，并可向监管机构投诉。更新日期：2026 年 12 月 26 日。</p>
 
   <p style="margin-top:30px"><a href="index.html">← 回到时间线</a></p>
 </main>

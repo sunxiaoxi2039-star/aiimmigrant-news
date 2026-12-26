@@ -123,11 +123,43 @@ jobs:
           find _site -type f | sort
           echo "共 $(find _site -type f | wc -l) 个文件，$(du -sk _site | cut -f1) KB"
 
+      # 2026-12-26 新网站：成品在 新站/成品/，盖不盖看 新站/开关.txt 的第一行。退回老首页：python3 新站/部署.py 开关 旧，提交，推送。
+      # 这一段名单和 引擎/发布链.py 的 NEW_FILES、NEW_DIRS 一样；文件夹里放行哪几种文件，写在 新站/出站.py 的 ENDUNGEN
+      - name: 铺上新网站（看开关）
+        run: |
+          set -euo pipefail
+          python3 -B 新站/部署.py 铺 _site <<'NEU'
+          index.html
+          zh/index.html
+          en/index.html
+          404.html
+          about.html
+          sitemap.xml
+          robots.txt
+          favicon.ico
+          zh/about.html
+          en/about.html
+          daten/
+          haus/
+          n/
+          zh/
+          en/
+          tag/
+          woche/
+          monat/
+          thema/
+          ereignis/
+          preise/
+          gratis/
+          teilen/
+          kalender/
+          NEU
+
       - name: 产物闸（越界目录 / 本机路径 / 对标站品牌）
         run: |
           set -euo pipefail
           cd _site
-          for d in 引擎 雷达 generator data/引擎产物 data/雷达 .github .git; do
+          for d in 引擎 雷达 generator 新站 data/引擎产物 data/雷达 .github .git; do
             [ -e "$d" ] && { echo "::error::越界目录进了站点: $d"; exit 1; }
           done
           # grep 退出码：0=命中（拦）、1=没命中（过）、其他=读错误（也拦，不当作通过）

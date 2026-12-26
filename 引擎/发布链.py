@@ -78,6 +78,10 @@ LIVE_FILES = ("index.html", "about.html", "404.html", "assets/style.css", "asset
               "og/updates-de.png", "og/updates-en.png", "og/updates-zh.png",
               "og/review-de.png", "og/review-en.png", "og/review-zh.png")
 BINARY_EXT = (".png", ".zip")     # 不是文字，产物闸的文字扫描跳过（压缩包里的字在 skill/SKILL.md 里照扫）
+# 2026-12-26 新网站的白名单，不在 LIVE_FILES 里：由 新站/出站.py 出进 新站/成品/，部署时看 新站/开关.txt 盖上去，
+# 不归这条链换入、归档、撤回。和 pages-deploy.yml 里 NEU 那一段必须一样；generator/extras.py --check 会对。
+NEW_FILES = ("index.html", "zh/index.html", "en/index.html", "404.html", "about.html", "zh/about.html", "en/about.html", "sitemap.xml", "robots.txt", "favicon.ico")
+NEW_DIRS = ("daten/", "haus/", "n/", "zh/", "en/", "tag/", "woche/", "monat/", "thema/", "ereignis/", "preise/", "gratis/", "teilen/", "kalender/")
 SRC_SOURCES = os.path.join(DATA_DIR, "信源登记.json")   # 信源对账.py 产出，build 的旁料（不换入）
 SITE_DOMAIN = "news.aiimmigrant.de"   # M3（Fable 9-21 v2 审）：push 前断言 HEAD 树 CNAME 必等于此常量，不读 env
 

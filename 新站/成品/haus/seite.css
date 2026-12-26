@@ -1,0 +1,7 @@
+/* 关于页、404：老页面的字，新外壳的样子 */
+.prosa{max-width:calc(760px + 2*var(--rand))!important;padding-top:26px;padding-bottom:40px}
+.prosa h1{font:700 clamp(30px,5vw,46px)/1.15 var(--titel);margin:0 0 18px}
+.prosa h2{font:700 clamp(24px,3vw,30px)/1.25 var(--titel);margin:44px 0 12px;scroll-margin-top:90px}
+.prosa p,.prosa li{font-size:17px;line-height:1.65;overflow-wrap:anywhere}.prosa p{margin:0 0 14px}.prosa ul,.prosa ol{padding-left:24px;margin:0 0 16px}.prosa li{margin-bottom:8px}
+.prosa a{text-decoration:underline;text-underline-offset:3px}.prosa .code{font:800 clamp(90px,20vw,170px)/1 var(--titel)}
+.prosa ol{list-style:decimal}.prosa ul{list-style:disc}

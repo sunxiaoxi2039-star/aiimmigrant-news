@@ -1,0 +1,60 @@
+/* 从 真图-1226/foto.css 来，只改了两处：小于 15 像素的字抬到 15；下面补了书桌别的页。
+   真图在「书桌」上的样子。加在 haus.css 后面用，不改原来的行。
+   照片 = 洗出来的相片，白边，放在桌上；引用 = 从原文上剪下来的一块，顶上写着是哪个网站；都没有 = 一张大字标题卡。
+   早上光从左上来，影子往右下；晚上台灯在右上，影子往左下，和原来的摆件一个方向。 */
+.foto{position:relative;margin:0;min-width:0}
+.foto .blatt-foto{display:block;position:relative;transform:rotate(var(--dreh,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.stueck:hover .foto .blatt-foto{transform:rotate(0deg) translateY(-4px)}
+.foto img{display:block;width:100%;height:100%;object-fit:contain}
+.foto .rahmen{display:block;width:100%;overflow:hidden;aspect-ratio:var(--form,4/3)}
+/* 照片：白边、相纸 */
+.abzug .blatt-foto{background:#fffefa;padding:var(--weiss,7px);box-shadow:0 0 0 1px #17262d12,2px 3px 3px #17262d1f,14px 18px 26px -10px #17262d59}
+.abzug.hell-grund .rahmen{background:#fff}
+/* 引用：不加白边，不裁；顶上一条写着从哪个网站来 */
+.zitat .blatt-foto{background:#fffefa;border-top:3px solid var(--akzent);box-shadow:0 0 0 1px #17262d24,2px 3px 3px #17262d1a,10px 14px 20px -10px #17262d4d}
+.zitat .rahmen{padding:0 0 4px}.zitat .blatt-foto::before{content:attr(data-von);display:block;padding:3px 8px 4px;font:600 15px/1.4 var(--text);color:#48606a;background:#eef2f1;border-bottom:1px solid #17262d1a;white-space:nowrap;overflow:hidden;text-overflow:clip}
+/* 标题卡 */
+.karton .blatt-foto{background:var(--papier);color:var(--papier-tinte);padding:16px 18px 14px;box-shadow:0 0 0 1px #17262d14,2px 3px 3px #17262d1f,14px 18px 26px -10px #17262d59;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:space-between}
+.karton b{font:900 clamp(21px,2.15vw,31px)/1.32 var(--titel);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;margin:auto 0}.karton i{font:600 15px/1.4 var(--text);color:#4d5c5f}
+/* 出处小字：每张图都有，紧跟着图 */
+.foto figcaption{position:relative;z-index:2;margin:9px 2px 0;font:400 15px/1.45 var(--text);color:var(--leise);text-wrap:pretty}
+.foto figcaption a{text-decoration:underline;text-decoration-color:var(--linie);text-underline-offset:.22em}.foto figcaption a:hover{color:var(--tinte);text-decoration-color:currentColor}
+.foto figcaption .bu{display:block;color:var(--tinte)}
+/* 头条 */
+.aufmacher .foto{order:2;justify-self:end;width:min(calc(100% - 74px),500px);margin:-6px 74px 6px 0;--weiss:12px}.aufmacher .foto figcaption{margin-top:15px;font-size:15px}
+/* 四条要闻：高低不一的相片，底边对齐，标题才在一条线上 */
+.vier .foto{height:var(--hoch,236px);display:flex;flex-direction:column;justify-content:flex-end;max-width:276px}.vier .foto .rahmen{max-height:190px}.vier .zitat .rahmen{max-height:none}.vier .foto figcaption{min-height:1.45em;margin-top:10px;font-size:15px}.vier .mit-foto{display:flex;flex-direction:column}
+/* 往下的清单 */
+.liste .mit-foto{grid-template-columns:186px minmax(0,1fr);gap:20px}.liste .foto{--weiss:5px}.liste .foto figcaption{font-size:15px;line-height:1.4;margin-top:8px}.liste .zitat .blatt-foto::before{font-size:15px;padding:2px 6px}
+.stunde>h3.tagname{font-size:27px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
+/* 图片出处一览：收着，点开才看 */
+.belege{margin-top:64px;border-top:2px solid var(--linie);padding-top:14px}.belege summary{min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font:700 21px/1.3 var(--titel)}.belege summary small{font:400 15px/1.4 var(--text);color:var(--leise)}
+.belege ol{columns:2;column-gap:44px;margin-top:8px;font-size:15px;line-height:1.5;color:var(--leise)}.belege li{break-inside:avoid;padding:5px 0}.belege li b{color:var(--tinte);font-weight:600}.belege a{text-decoration:underline;text-decoration-color:var(--linie);text-underline-offset:.2em}
+/* 晚上 */
+[data-modus=nacht] .foto .blatt-foto{box-shadow:0 0 0 1px #0003,-2px 3px 4px #0006,-16px 20px 30px -10px #000a}
+[data-modus=nacht] .abzug .blatt-foto{background:#efe5cf}[data-modus=nacht] .abzug.hell-grund .rahmen{background:#f6efe0}[data-modus=nacht] .foto img{filter:brightness(.93)}
+[data-modus=nacht] .zitat .blatt-foto{filter:brightness(.92)}[data-modus=nacht] .zitat img{filter:none}
+@media (min-width:1101px) and (max-height:920px){.aufmacher .foto{width:min(calc(100% - 74px),430px)}.vier .foto{--hoch:236px;max-width:250px}.vier .foto .rahmen{max-height:172px}.vier .zitat .rahmen{max-height:none}}
+@media (max-width:1100px){.aufmacher .foto{width:calc(100% - 34px);margin-right:34px}.vier .foto{height:auto;max-width:none}.vier .foto .rahmen{max-height:none}.belege ol{columns:1}}
+@media (max-width:760px){
+  .aufmacher .foto{order:0;justify-self:center;width:min(100%,calc((100svh - 560px)*1.34),420px);min-width:240px;margin:20px 0 14px;--weiss:8px}.aufmacher .foto figcaption{font-size:15px;margin-top:10px}
+  .vier .mit-foto{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:start;padding:4px 0}.vier .foto{--weiss:4px}.vier .foto .rahmen{max-height:none}.vier .foto figcaption,.liste .foto figcaption{font-size:15px;line-height:1.38;margin-top:7px}.vier .zitat .blatt-foto::before{font-size:15px;padding:2px 5px}
+  .liste .mit-foto{grid-template-columns:132px minmax(0,1fr);gap:16px}.liste .foto{--weiss:4px}.liste .zitat .blatt-foto::before{font-size:15px;padding:2px 5px}
+  .stunde>h3.tagname{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){.foto .blatt-foto{transition:none}}
+
+/* ---- 书桌的其他页 ---- */
+.foto figcaption a{position:relative}.foto figcaption a::after{content:"";position:absolute;inset:-12px -4px}
+.foto{--weiss:5px}.vier .foto .rahmen{max-height:none!important}.vier .foto{height:auto;max-width:none;justify-content:flex-start}.vier .foto figcaption{min-height:0}.vier .mit-foto .wort{margin-top:10px}
+.liste .mit-foto{display:grid;grid-template-columns:186px minmax(0,1fr);gap:20px}.strom .mit-foto{align-items:start;grid-template-columns:120px 186px minmax(0,1fr)}.strom .erste.mit-foto{grid-template-columns:120px 226px minmax(0,1fr)}.zehn .mit-foto{grid-template-columns:50px 138px minmax(0,1fr) 92px;align-items:start}.weiter .mit-foto{grid-template-columns:140px minmax(0,1fr);align-items:start}
+.detail-foto{margin:8px 0 26px;--weiss:10px}.detail-foto button.blatt-foto{width:100%;text-align:left}.detail-foto .lupe-wort{position:absolute;right:20px;bottom:20px;background:#17262dd9;color:#fffdf7;border-radius:10px;padding:8px 14px;font-weight:600;font-size:15px}.detail-foto figcaption{margin-top:16px}.detail-foto figcaption .bu{font-size:16px;margin-bottom:2px}
+.gross-innen .nachweis{color:#fbf1de;font-size:16px}.gross-innen .nachweis a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}.gross-innen img{background:#fffefa}
+.belege{text-align:left}.belege li a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px}
+@media (max-width:1100px){.strom .mit-foto,.strom .erste.mit-foto{grid-template-columns:96px 150px minmax(0,1fr)}}
+@media (min-width:761px) and (max-width:1023px){.strom .mit-foto,.strom .erste.mit-foto{grid-template-columns:168px minmax(0,1fr)}}
+@media (max-width:760px){.vier .mit-foto,:is(:lang(de),:lang(en)) .vier .mit-foto{grid-template-columns:140px minmax(0,1fr)}.vier .mit-foto .wort{margin-top:0}.vier .klotz{display:flex}.liste .mit-foto,.strom .mit-foto,.strom .erste.mit-foto{grid-template-columns:132px minmax(0,1fr);gap:14px}.zehn .mit-foto{grid-template-columns:30px 110px minmax(0,1fr)}.detail-foto{margin:4px 0 18px;--weiss:7px}}
+.hell-grund.detail-foto .lupe-wort,.zitat.detail-foto .lupe-wort{position:static;display:table;margin:8px 0 2px auto}
+.lupe-rahmen{overflow:auto;overscroll-behavior:contain;max-width:100%;max-height:calc(100dvh - 230px);margin:auto}.lupe-rahmen img{cursor:zoom-in}.lupe-rahmen img.nah{cursor:zoom-out;max-width:none;max-height:none;width:clamp(1000px,220vw,2000px)}
+@media (max-width:760px){.aufmacher .mit-foto .foto{width:100%;max-width:none;margin:12px 0 12px;--weiss:6px}.aufmacher .mit-foto .foto figcaption{margin-top:8px;line-height:1.36}.aufmacher .mit-foto .foto .blatt-foto{transform:none}.aufmacher .mit-foto .datum{margin-bottom:6px}
+:is(:lang(de),:lang(en)) .aufmacher .mit-foto .titel{font-size:clamp(20px,6.2vw,28px);margin-bottom:6px}:is(:lang(de),:lang(en)) .aufmacher .mit-foto .satz{font-size:15.5px;line-height:1.38}.aufmacher .mit-foto .meta{margin-top:6px}.aufmacher .mit-foto .satz{line-height:1.42}}

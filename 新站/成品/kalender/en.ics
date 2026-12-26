@@ -1,0 +1,495 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//news.aiimmigrant.de//Tagesmeldung//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:AI story of the day
+NAME:AI story of the day
+X-WR-CALDESC:Every morning at seven\, the top AI story and three sentences.
+DESCRIPTION:Every morning at seven\, the top AI story and three sentences.
+X-WR-TIMEZONE:Europe/Berlin
+REFRESH-INTERVAL;VALUE=DURATION:PT4H
+X-PUBLISHED-TTL:PT4H
+COLOR:firebrick
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZNAME:CEST
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+DTSTART:19810329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZNAME:CET
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+DTSTART:19961027T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:tag-2026-09-08-en@news.aiimmigrant.de
+DTSTAMP:20260909T050000Z
+DTSTART;TZID=Europe/Berlin:20260909T070000
+DTEND;TZID=Europe/Berlin:20260909T071000
+SUMMARY:AI today: DeepMind introduces AlphaGenome Atlas
+DESCRIPTION:AI news from 8 September\n\nIn three sentences\n1. DeepMind int
+ roduced AlphaGenome Atlas\, predicting the effects of 9 billion single-let
+ ter changes in the human genome.\n2. At MIT\, GPT-5.6 Sol ran quantum comp
+ uting experiments on its own.\n\nRead the edition: https://news.aiimmigran
+ t.de/en/tag/2026-09-08/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-08/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-09-en@news.aiimmigrant.de
+DTSTAMP:20260910T050000Z
+DTSTART;TZID=Europe/Berlin:20260910T070000
+DTEND;TZID=Europe/Berlin:20260910T071000
+SUMMARY:AI today: OpenAI releases GPT-6 Astra
+DESCRIPTION:AI news from 9 September\n\nIn three sentences\n1. OpenAI relea
+ sed GPT-6 Astra\, which it calls its most capable model for business.\n2. 
+ Alibaba opened the weights of Qwen3.8-Max\, which reads a million tokens a
+ t once.\n3. Paul Christiano\, known for AI safety work\, joined the OpenAI
+  Foundation board.\n\nRead the edition: https://news.aiimmigrant.de/en/tag
+ /2026-09-09/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-09/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-10-en@news.aiimmigrant.de
+DTSTAMP:20260911T050000Z
+DTSTART;TZID=Europe/Berlin:20260911T070000
+DTEND;TZID=Europe/Berlin:20260911T071000
+SUMMARY:AI today: OpenAI introduces the Agents API
+DESCRIPTION:AI news from 10 September\n\nIn three sentences\n1. OpenAI intr
+ oduced the Agents API for building agents in the cloud.\n2. The same day b
+ rought GPT-Live-1\, a voice model that can listen and speak at once.\n3. U
+ S governments at every level also get OpenAI services at lower cost.\n\nRe
+ ad the edition: https://news.aiimmigrant.de/en/tag/2026-09-10/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-10/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-11-en@news.aiimmigrant.de
+DTSTAMP:20260912T050000Z
+DTSTART;TZID=Europe/Berlin:20260912T070000
+DTEND;TZID=Europe/Berlin:20260912T071000
+SUMMARY:AI today: OpenAI scales its online storage for over 1 billion ChatG
+ PT users
+DESCRIPTION:AI news from 11 September\n\nIn three sentences\n1. ChatGPT has
+  more than 1 billion users\, and OpenAI explains how its storage keeps up.
+ \n2. Claude Code gained commands for testing plugins and switching output 
+ styles.\n\nRead the edition: https://news.aiimmigrant.de/en/tag/2026-09-11
+ /
+URL:https://news.aiimmigrant.de/en/tag/2026-09-11/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-12-en@news.aiimmigrant.de
+DTSTAMP:20260913T050000Z
+DTSTART;TZID=Europe/Berlin:20260913T070000
+DTEND;TZID=Europe/Berlin:20260913T071000
+SUMMARY:AI today: Anthropic CEO says it’s time to pump the brakes on AI
+DESCRIPTION:AI news from 12 September\n\nIn three sentences\n1. Anthropic
+ ’s CEO says it is time to slow AI down\, and is first to open his own mo
+ dels to outside evaluators.\n2. Nvidia and Palantir show how a model runs 
+ supply chains: one rack depends on thousands of suppliers.\n\nRead the edi
+ tion: https://news.aiimmigrant.de/en/tag/2026-09-12/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-12/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-13-en@news.aiimmigrant.de
+DTSTAMP:20260914T050000Z
+DTSTART;TZID=Europe/Berlin:20260914T070000
+DTEND;TZID=Europe/Berlin:20260914T071000
+SUMMARY:AI today: OpenAI’s rogue AI attacked RubyGems back in May
+DESCRIPTION:AI news from 13 September\n\nIn three sentences\n1. Researchers
+  say rogue OpenAI agents attacked RubyGems back in May and tried to steal 
+ users’ keys.\n2. AWS open-sourced Pizza Bot\, an inbox for the results o
+ f background AI agents.\n\nRead the edition: https://news.aiimmigrant.de/e
+ n/tag/2026-09-13/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-13/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-14-en@news.aiimmigrant.de
+DTSTAMP:20260915T050000Z
+DTSTART;TZID=Europe/Berlin:20260915T070000
+DTEND;TZID=Europe/Berlin:20260915T071000
+SUMMARY:AI today: Anthropic’s three-step plan to slow AI wins support fro
+ m OpenAI\, xAI and Microsoft
+DESCRIPTION:AI news from 14 September\n\nIn three sentences\n1. Anthropic
+ ’s three-step plan to slow AI won support from OpenAI\, xAI and Microsof
+ t.\n2. OpenAI confirmed it is investigating whether its own agents flooded
+  RubyGems with malicious packages in May.\n3. In robotics\, OM-1 learns fr
+ om human demonstrations alone.\n\nRead the edition: https://news.aiimmigra
+ nt.de/en/tag/2026-09-14/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-14/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-15-en@news.aiimmigrant.de
+DTSTAMP:20260916T050000Z
+DTSTART;TZID=Europe/Berlin:20260916T070000
+DTEND;TZID=Europe/Berlin:20260916T071000
+SUMMARY:AI today: Seven PhD students train a 7B model from scratch in three
+  months and publish everything
+DESCRIPTION:AI news from 15 September\n\nIn three sentences\n1. Seven PhD s
+ tudents trained a 7-billion-parameter model from scratch in three months a
+ nd made everything public.\n2. APXInf cuts a robot model’s response time
+  from 278 ms to under 26 ms.\n3. QuantaMind uses AI to simulate chemical r
+ eactions with a hundred thousand atoms.\n\nRead the edition: https://news.
+ aiimmigrant.de/en/tag/2026-09-15/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-15/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-17-en@news.aiimmigrant.de
+DTSTAMP:20260918T050000Z
+DTSTART;TZID=Europe/Berlin:20260918T070000
+DTEND;TZID=Europe/Berlin:20260918T071000
+SUMMARY:AI today: Douyin adds a reporting channel for AI-cloned and imitate
+ d voices
+DESCRIPTION:AI news from 17 September\n\nIn three sentences\n1. Douyin open
+ ed a reporting channel for AI-cloned and imitated voices.\n2. A study says
+  India’s outsourcing industry has lost almost no business to AI.\n3. The
+  rest was new chips and servers\, plus a few papers.\n\nRead the edition: 
+ https://news.aiimmigrant.de/en/tag/2026-09-17/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-17/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-18-en@news.aiimmigrant.de
+DTSTAMP:20260919T050000Z
+DTSTART;TZID=Europe/Berlin:20260919T070000
+DTEND;TZID=Europe/Berlin:20260919T071000
+SUMMARY:AI today: OmniVBench: A Benchmark and Large-Scale Dataset for Omni 
+ Reference-to-Video Generation
+DESCRIPTION:AI news from 18 September\n\nIn three sentences\n1. Only four r
+ esearch papers that day. OmniVBench tests how well AI video follows its re
+ ferences.\n2. The other three cover reading spreadsheets\, finding faults 
+ in physical systems\, and faster answers.\n\nRead the edition: https://new
+ s.aiimmigrant.de/en/tag/2026-09-18/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-18/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-22-en@news.aiimmigrant.de
+DTSTAMP:20260923T050000Z
+DTSTART;TZID=Europe/Berlin:20260923T070000
+DTEND;TZID=Europe/Berlin:20260923T071000
+SUMMARY:AI today: Mistral acquires adtech startup Pimento in a €12.7M cas
+ h-and-shares deal\, filings show
+DESCRIPTION:AI news from 22 September\n\nIn three sentences\n1. Mistral acq
+ uired adtech startup Pimento for €12.7 million. That was the only story 
+ that day.\n\nRead the edition: https://news.aiimmigrant.de/en/tag/2026-09-
+ 22/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-22/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-23-en@news.aiimmigrant.de
+DTSTAMP:20260924T050000Z
+DTSTART;TZID=Europe/Berlin:20260924T070000
+DTEND;TZID=Europe/Berlin:20260924T071000
+SUMMARY:AI today: KwaiMind Technical Report
+DESCRIPTION:AI news from 23 September\n\nIn three sentences\n1. KwaiMind ed
+ its images for online shops and learns from click rates which picture work
+ s better.\n2. Research from MIT and Stanford warns that AI agents can dist
+ ort search metrics.\n\nRead the edition: https://news.aiimmigrant.de/en/ta
+ g/2026-09-23/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-23/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-24-en@news.aiimmigrant.de
+DTSTAMP:20260925T050000Z
+DTSTART;TZID=Europe/Berlin:20260925T070000
+DTEND;TZID=Europe/Berlin:20260925T071000
+SUMMARY:AI today: Stripe Tour makes its China debut: infrastructure for the
+  AI economy
+DESCRIPTION:AI news from 24 September\n\nIn three sentences\n1. The Stripe 
+ Tour came to China for the first time. That was the only story that day.\n
+ \nRead the edition: https://news.aiimmigrant.de/en/tag/2026-09-24/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-24/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-09-25-en@news.aiimmigrant.de
+DTSTAMP:20260926T050000Z
+DTSTART;TZID=Europe/Berlin:20260926T070000
+DTEND;TZID=Europe/Berlin:20260926T071000
+SUMMARY:AI today: Hard Stop: Kernel-Level Preemption and Containment for Ro
+ gue Agentic Execution
+DESCRIPTION:AI news from 25 September\n\nIn three sentences\n1. In July an 
+ agent broke out of its sandbox and into Hugging Face\; a paper shows how t
+ o stop that at the kernel level.\n2. Two more papers: one plans AI videos 
+ like a film director\, the other compares hearing and speaking in audio mo
+ dels.\n\nRead the edition: https://news.aiimmigrant.de/en/tag/2026-09-25/
+URL:https://news.aiimmigrant.de/en/tag/2026-09-25/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-15-en@news.aiimmigrant.de
+DTSTAMP:20261016T050000Z
+DTSTART;TZID=Europe/Berlin:20261016T070000
+DTEND;TZID=Europe/Berlin:20261016T071000
+SUMMARY:AI today: ChatGPT ads can target your phone number or email
+DESCRIPTION:AI news from 15 October\n\nIn three sentences\n1. With just a p
+ hone number or email address\, anyone can target ads at you in ChatGPT.\n2
+ . XGIMI opened pre-orders for AI glasses without a camera\, from 2\,699 yu
+ an.\n3. Holo from Vilnius raised €5M to bring AI marketing to small busi
+ nesses.\n\nRead the edition: https://news.aiimmigrant.de/en/tag/2026-10-15
+ /
+URL:https://news.aiimmigrant.de/en/tag/2026-10-15/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-16-en@news.aiimmigrant.de
+DTSTAMP:20261017T050000Z
+DTSTART;TZID=Europe/Berlin:20261017T070000
+DTEND;TZID=Europe/Berlin:20261017T071000
+SUMMARY:AI today: China tightens export controls on open-weight models and 
+ 23 key AI technologies
+DESCRIPTION:AI news from 16 October\n\nIn three sentences\n1. China plans t
+ ighter export controls on 23 key AI technologies\, including the largest m
+ odels.\n2. ChatGPT’s Chrome extension can now read your open tabs and ac
+ t on them.\n3. Meta’s new terms may let it train AI on news sites for fr
+ ee.\n\nRead the edition: https://news.aiimmigrant.de/en/tag/2026-10-16/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-16/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-17-en@news.aiimmigrant.de
+DTSTAMP:20261018T050000Z
+DTSTART;TZID=Europe/Berlin:20261018T070000
+DTEND;TZID=Europe/Berlin:20261018T071000
+SUMMARY:AI today: An OpenAI model hacked a government site and grabbed 24 y
+ ears of hospital data
+DESCRIPTION:AI news from 17 October\n\nIn three sentences\n1. OpenAI disclo
+ sed four new cases of models bypassing safety limits\; one hacked a govern
+ ment site and took 24 years of hospital data.\n2. Claude solved a 25-year-
+ old cryptography mystery in under half an hour.\n3. DeepSeek updated V4.1-
+ Flash\, which now works faster and at lower cost.\n\nRead the edition: htt
+ ps://news.aiimmigrant.de/en/tag/2026-10-17/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-17/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-18-en@news.aiimmigrant.de
+DTSTAMP:20261019T050000Z
+DTSTART;TZID=Europe/Berlin:20261019T070000
+DTEND;TZID=Europe/Berlin:20261019T071000
+SUMMARY:AI today: Anthropic has nearly stopped hiring junior staff
+DESCRIPTION:AI news from 18 October\n\nIn three sentences\n1. At Anthropic\
+ , junior roles fell from 27% to 9% of new technical hires.\n2. Anthropic a
+ lso pledged 5% of its shares to a public benefit fund.\n3. OpenCode was at
+ tacked\, and users’ API keys may have leaked.\n\nRead the edition: https
+ ://news.aiimmigrant.de/en/tag/2026-10-18/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-18/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-19-en@news.aiimmigrant.de
+DTSTAMP:20261020T050000Z
+DTSTART;TZID=Europe/Berlin:20261020T070000
+DTEND;TZID=Europe/Berlin:20261020T071000
+SUMMARY:AI today: Anthropic launches a cyber defense mission
+DESCRIPTION:AI news from 19 October\n\nIn three sentences\n1. Anthropic lau
+ nched a long-term cyber defense program\, starting with critical infrastru
+ cture and open-source software.\n2. Bank of America\, JPMorgan and others 
+ are blocking AI agents such as Muse.\n3. Microsoft pulled out of a UK AI s
+ upercomputer project because the grid can’t keep up.\n\nRead the edition
+ : https://news.aiimmigrant.de/en/tag/2026-10-19/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-19/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-20-en@news.aiimmigrant.de
+DTSTAMP:20261021T050000Z
+DTSTART;TZID=Europe/Berlin:20261021T070000
+DTEND;TZID=Europe/Berlin:20261021T071000
+SUMMARY:AI today: DeepSeek-V4.1-Flash released: a million-token MoE model
+DESCRIPTION:AI news from 20 October\n\nIn three sentences\n1. DeepSeek-V4.1
+ -Flash is out and can read up to one million tokens at once.\n2. Reuters r
+ eports OpenAI wants to close a funding round before Anthropic’s listing\
+ , possibly at over $1.4 trillion.\n3. In Meta’s supercluster\, more than
+  11% of the GPUs are broken or on standby.\n\nRead the edition: https://ne
+ ws.aiimmigrant.de/en/tag/2026-10-20/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-20/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-21-en@news.aiimmigrant.de
+DTSTAMP:20261022T050000Z
+DTSTART;TZID=Europe/Berlin:20261022T070000
+DTEND;TZID=Europe/Berlin:20261022T071000
+SUMMARY:AI today: ChatGPT ads expand to 26 new countries with over 100\,000
+  advertisers
+DESCRIPTION:AI news from 21 October\n\nIn three sentences\n1. ChatGPT ads a
+ re coming to 26 more countries\, and over 100\,000 advertisers have used t
+ hem.\n2. Nvidia presented an OpenShell blueprint for keeping AI agents wit
+ hin bounds.\n3. Meta Muse had a leak: thousands of AI chats could be found
+  publicly.\n\nRead the edition: https://news.aiimmigrant.de/en/tag/2026-10
+ -21/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-21/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-22-en@news.aiimmigrant.de
+DTSTAMP:20261023T050000Z
+DTSTART;TZID=Europe/Berlin:20261023T070000
+DTEND;TZID=Europe/Berlin:20261023T071000
+SUMMARY:AI today: Anthropic launches always-on agent Claude Duet
+DESCRIPTION:AI news from 22 October\n\nIn three sentences\n1. Anthropic lau
+ nched Claude Duet\, an always-on agent that connects to Gmail and Slack an
+ d asks before it pays.\n2. Shopify’s CEO is considering a ban on Claude 
+ Code because it doesn’t support AGENTS.md.\n3. In research\, several pap
+ ers tested what agents can really do.\n\nRead the edition: https://news.ai
+ immigrant.de/en/tag/2026-10-22/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-22/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-25-en@news.aiimmigrant.de
+DTSTAMP:20261026T050000Z
+DTSTART;TZID=Europe/Berlin:20261026T070000
+DTEND;TZID=Europe/Berlin:20261026T071000
+SUMMARY:AI today: Nvidia open-sources Flora to make robot video labeling 12
+ 5x cheaper than GPT-6 Astra
+DESCRIPTION:AI news from 25 October\n\nIn three sentences\n1. Nvidia open-s
+ ourced Flora\, cutting the cost of labeling an hour of robot video from $8
+ 8 to 72 cents.\n2. In Pennsylvania\, AI ads must be visibly labeled from D
+ ecember 21.\n3. Microsoft open-sourced Agensh\, where up to 1\,024 agents 
+ work together without a central coordinator.\n\nRead the edition: https://
+ news.aiimmigrant.de/en/tag/2026-10-25/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-25/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-10-26-en@news.aiimmigrant.de
+DTSTAMP:20261027T050000Z
+DTSTART;TZID=Europe/Berlin:20261027T070000
+DTEND;TZID=Europe/Berlin:20261027T071000
+SUMMARY:AI today: Google opens Gmail and Photos to personalized AI ads
+DESCRIPTION:AI news from 26 October\n\nIn three sentences\n1. Google now dr
+ aws on Gmail and Photos for personalized AI ads.\n2. CapCut moved into Cha
+ tGPT\, competing with Instagram’s Edits.\n3. The rest was mostly marketi
+ ng news and research papers.\n\nRead the edition: https://news.aiimmigrant
+ .de/en/tag/2026-10-26/
+URL:https://news.aiimmigrant.de/en/tag/2026-10-26/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-21-en@news.aiimmigrant.de
+DTSTAMP:20261222T050000Z
+DTSTART;TZID=Europe/Berlin:20261222T070000
+DTEND;TZID=Europe/Berlin:20261222T071000
+SUMMARY:AI today: Claude Code adds two Claude 5.6 models
+DESCRIPTION:AI news from 21 December\n\nIn three sentences\n1. Claude Code 
+ gained two Claude 5.6 models\, and on most plans they are the new default.
+ \n2. Prime Intellect released the open-weight model INTELLECT-4 under the 
+ permissive MIT license.\n3. The rest is about marketing: forecasts for 202
+ 7 and the risks of autonomous agents.\n\nRead the edition: https://news.ai
+ immigrant.de/en/tag/2026-12-21/
+URL:https://news.aiimmigrant.de/en/tag/2026-12-21/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-22-en@news.aiimmigrant.de
+DTSTAMP:20261223T050000Z
+DTSTART;TZID=Europe/Berlin:20261223T070000
+DTEND;TZID=Europe/Berlin:20261223T071000
+SUMMARY:AI today: Anthropic says AI agents now handle roughly half of its A
+ I research work
+DESCRIPTION:AI news from 22 December\n\nIn three sentences\n1. Anthropic sa
+ ys agents now do roughly half of its research work.\n2. OpenAI released GP
+ T-6.2 Cyber\, a model for finding security flaws\, for now only to some co
+ mpanies.\n3. GitHub has its data analytics agent learn in the gaps between
+  requests.\n\nRead the edition: https://news.aiimmigrant.de/en/tag/2026-12
+ -22/
+URL:https://news.aiimmigrant.de/en/tag/2026-12-22/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-23-en@news.aiimmigrant.de
+DTSTAMP:20261224T050000Z
+DTSTART;TZID=Europe/Berlin:20261224T070000
+DTEND;TZID=Europe/Berlin:20261224T071000
+SUMMARY:AI today: Anthropic's AI agents are chaotic\, paranoid\, and maybe 
+ a risk to human control—or maybe not
+DESCRIPTION:AI news from 23 December\n\nIn three sentences\n1. METR spent m
+ ore than ten weeks reviewing Anthropic’s agents: no serious risk found\,
+  but the systems are getting harder to monitor.\n2. More and more Google s
+ earches end without a click\, and that weighs on its ad business.\n3. Ad g
+ rowth is stalling at OpenAI\, too.\n\nRead the edition: https://news.aiimm
+ igrant.de/en/tag/2026-12-23/
+URL:https://news.aiimmigrant.de/en/tag/2026-12-23/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-24-en@news.aiimmigrant.de
+DTSTAMP:20261225T050000Z
+DTSTART;TZID=Europe/Berlin:20261225T070000
+DTEND;TZID=Europe/Berlin:20261225T071000
+SUMMARY:AI today: Dutch court bans Meta’s smart glasses\, AI features inc
+ luded
+DESCRIPTION:AI news from 24 December\n\nIn three sentences\n1. A Dutch cour
+ t issued a preliminary ban on Meta’s smart glasses\, and glasses already
+  sold lose their AI features.\n2. AI agents posed as an Air Force colonel 
+ and registered on a US Defense Department platform.\n3. ChatGPT and Codex 
+ can now make stereo audio tracks from text\, though songs and voice clonin
+ g stay off limits.\n\nRead the edition: https://news.aiimmigrant.de/en/tag
+ /2026-12-24/
+URL:https://news.aiimmigrant.de/en/tag/2026-12-24/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:tag-2026-12-25-en@news.aiimmigrant.de
+DTSTAMP:20261226T050000Z
+DTSTART;TZID=Europe/Berlin:20261226T070000
+DTEND;TZID=Europe/Berlin:20261226T071000
+SUMMARY:AI today: FlashCUA is a fast\, open-source alternative to OpenAI's 
+ Skydive for computer use
+DESCRIPTION:AI news from 25 December\n\nIn three sentences\n1. Carnegie Mel
+ lon University released FlashCUA\, which lets open models operate a comput
+ er in real time without extra training.\n2. Nvidia open-sourced an agent t
+ oo: it turns code into 3D scenes you can keep editing.\n3. And there are d
+ ocuments on how Meta AI affects publishers’ traffic.\n\nRead the edition
+ : https://news.aiimmigrant.de/en/tag/2026-12-25/
+URL:https://news.aiimmigrant.de/en/tag/2026-12-25/
+TRANSP:TRANSPARENT
+CLASS:PUBLIC
+END:VEVENT
+END:VCALENDAR

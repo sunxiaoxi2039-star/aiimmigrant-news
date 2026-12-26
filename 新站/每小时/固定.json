@@ -1,0 +1,2695 @@
+{
+ "说明": "不随日子变的文字和对照表。数字、日期、国家名单用花括号留空，出数据时由脚本填。改字先想一下：三种语言说的要是同一件事。",
+ "themen": [
+  {
+   "id": "modelle",
+   "name": {
+    "zh": "模型发布",
+    "de": "Neue Modelle",
+    "en": "New models"
+   }
+  },
+  {
+   "id": "agenten",
+   "name": {
+    "zh": "智能体",
+    "de": "KI-Agenten",
+    "en": "AI agents"
+   }
+  },
+  {
+   "id": "chips",
+   "name": {
+    "zh": "芯片算力",
+    "de": "Chips & Rechenleistung",
+    "en": "Chips & computing"
+   }
+  },
+  {
+   "id": "roboter",
+   "name": {
+    "zh": "机器人",
+    "de": "Roboter",
+    "en": "Robots"
+   }
+  },
+  {
+   "id": "recht",
+   "name": {
+    "zh": "法规与法院",
+    "de": "Recht & Gerichte",
+    "en": "Law & courts"
+   }
+  },
+  {
+   "id": "eu",
+   "name": {
+    "zh": "欧盟",
+    "de": "EU",
+    "en": "EU"
+   }
+  },
+  {
+   "id": "geld",
+   "name": {
+    "zh": "融资并购",
+    "de": "Geld & Übernahmen",
+    "en": "Money & deals"
+   }
+  },
+  {
+   "id": "arbeit",
+   "name": {
+    "zh": "裁员与就业",
+    "de": "Arbeit & Jobs",
+    "en": "Work & jobs"
+   }
+  },
+  {
+   "id": "opensource",
+   "name": {
+    "zh": "开源",
+    "de": "Open Source",
+    "en": "Open source"
+   }
+  },
+  {
+   "id": "sicherheit",
+   "name": {
+    "zh": "安全与隐私",
+    "de": "Sicherheit & Datenschutz",
+    "en": "Safety & privacy"
+   }
+  },
+  {
+   "id": "medizin",
+   "name": {
+    "zh": "医疗",
+    "de": "Medizin",
+    "en": "Health"
+   }
+  },
+  {
+   "id": "bildung",
+   "name": {
+    "zh": "教育",
+    "de": "Bildung",
+    "en": "Education"
+   }
+  },
+  {
+   "id": "medien",
+   "name": {
+    "zh": "影像音乐",
+    "de": "Medien & Musik",
+    "en": "Media & music"
+   }
+  },
+  {
+   "id": "auto",
+   "name": {
+    "zh": "汽车工业",
+    "de": "Auto & Verkehr",
+    "en": "Cars & transport"
+   }
+  },
+  {
+   "id": "forschung",
+   "name": {
+    "zh": "论文研究",
+    "de": "Forschung",
+    "en": "Research"
+   }
+  },
+  {
+   "id": "china",
+   "name": {
+    "zh": "中国",
+    "de": "China",
+    "en": "China"
+   }
+  },
+  {
+   "id": "marketing",
+   "name": {
+    "zh": "营销与电商",
+    "de": "Marketing & Onlinehandel",
+    "en": "Marketing & e-commerce"
+   }
+  }
+ ],
+ "status": {
+  "heiss": {
+   "zh": "正热",
+   "de": "Heiß",
+   "en": "Hot"
+  },
+  "neu": {
+   "zh": "新",
+   "de": "Neu",
+   "en": "New"
+  },
+  "kuehlt": {
+   "zh": "降温",
+   "de": "Kühlt ab",
+   "en": "Cooling"
+  }
+ },
+ "laender": {
+  "DE": {
+   "name": {
+    "zh": "德国",
+    "de": "Deutschland",
+    "en": "Germany"
+   }
+  },
+  "AT": {
+   "name": {
+    "zh": "奥地利",
+    "de": "Österreich",
+    "en": "Austria"
+   }
+  },
+  "CH": {
+   "name": {
+    "zh": "瑞士",
+    "de": "Schweiz",
+    "en": "Switzerland"
+   },
+   "in": {
+    "zh": "瑞士",
+    "de": "der Schweiz",
+    "en": "Switzerland"
+   }
+  },
+  "FR": {
+   "name": {
+    "zh": "法国",
+    "de": "Frankreich",
+    "en": "France"
+   }
+  },
+  "GB": {
+   "name": {
+    "zh": "英国",
+    "de": "Großbritannien",
+    "en": "United Kingdom"
+   },
+   "in": {
+    "zh": "英国",
+    "de": "Großbritannien",
+    "en": "the UK"
+   }
+  },
+  "IE": {
+   "name": {
+    "zh": "爱尔兰",
+    "de": "Irland",
+    "en": "Ireland"
+   }
+  },
+  "NL": {
+   "name": {
+    "zh": "荷兰",
+    "de": "Niederlande",
+    "en": "Netherlands"
+   },
+   "in": {
+    "zh": "荷兰",
+    "de": "den Niederlanden",
+    "en": "the Netherlands"
+   }
+  },
+  "BE": {
+   "name": {
+    "zh": "比利时",
+    "de": "Belgien",
+    "en": "Belgium"
+   }
+  },
+  "LU": {
+   "name": {
+    "zh": "卢森堡",
+    "de": "Luxemburg",
+    "en": "Luxembourg"
+   }
+  },
+  "ES": {
+   "name": {
+    "zh": "西班牙",
+    "de": "Spanien",
+    "en": "Spain"
+   }
+  },
+  "PT": {
+   "name": {
+    "zh": "葡萄牙",
+    "de": "Portugal",
+    "en": "Portugal"
+   }
+  },
+  "IT": {
+   "name": {
+    "zh": "意大利",
+    "de": "Italien",
+    "en": "Italy"
+   }
+  },
+  "PL": {
+   "name": {
+    "zh": "波兰",
+    "de": "Polen",
+    "en": "Poland"
+   }
+  },
+  "CZ": {
+   "name": {
+    "zh": "捷克",
+    "de": "Tschechien",
+    "en": "Czechia"
+   }
+  },
+  "DK": {
+   "name": {
+    "zh": "丹麦",
+    "de": "Dänemark",
+    "en": "Denmark"
+   }
+  },
+  "SE": {
+   "name": {
+    "zh": "瑞典",
+    "de": "Schweden",
+    "en": "Sweden"
+   }
+  },
+  "NO": {
+   "name": {
+    "zh": "挪威",
+    "de": "Norwegen",
+    "en": "Norway"
+   }
+  },
+  "FI": {
+   "name": {
+    "zh": "芬兰",
+    "de": "Finnland",
+    "en": "Finland"
+   }
+  },
+  "EE": {
+   "name": {
+    "zh": "爱沙尼亚",
+    "de": "Estland",
+    "en": "Estonia"
+   }
+  },
+  "GR": {
+   "name": {
+    "zh": "希腊",
+    "de": "Griechenland",
+    "en": "Greece"
+   }
+  },
+  "UA": {
+   "name": {
+    "zh": "乌克兰",
+    "de": "Ukraine",
+    "en": "Ukraine"
+   },
+   "in": {
+    "zh": "乌克兰",
+    "de": "der Ukraine",
+    "en": "Ukraine"
+   }
+  },
+  "EU": {
+   "name": {
+    "zh": "欧盟",
+    "de": "EU",
+    "en": "EU"
+   },
+   "in": {
+    "zh": "布鲁塞尔",
+    "de": "Brüssel",
+    "en": "Brussels"
+   }
+  },
+  "US": {
+   "name": {
+    "zh": "美国",
+    "de": "USA",
+    "en": "United States"
+   },
+   "in": {
+    "zh": "美国",
+    "de": "den USA",
+    "en": "the US"
+   }
+  },
+  "CA": {
+   "name": {
+    "zh": "加拿大",
+    "de": "Kanada",
+    "en": "Canada"
+   }
+  },
+  "CN": {
+   "name": {
+    "zh": "中国",
+    "de": "China",
+    "en": "China"
+   }
+  },
+  "HK": {
+   "name": {
+    "zh": "香港",
+    "de": "Hongkong",
+    "en": "Hong Kong"
+   }
+  },
+  "TW": {
+   "name": {
+    "zh": "台湾",
+    "de": "Taiwan",
+    "en": "Taiwan"
+   }
+  },
+  "JP": {
+   "name": {
+    "zh": "日本",
+    "de": "Japan",
+    "en": "Japan"
+   }
+  },
+  "KR": {
+   "name": {
+    "zh": "韩国",
+    "de": "Südkorea",
+    "en": "South Korea"
+   }
+  },
+  "SG": {
+   "name": {
+    "zh": "新加坡",
+    "de": "Singapur",
+    "en": "Singapore"
+   }
+  },
+  "IN": {
+   "name": {
+    "zh": "印度",
+    "de": "Indien",
+    "en": "India"
+   }
+  },
+  "IL": {
+   "name": {
+    "zh": "以色列",
+    "de": "Israel",
+    "en": "Israel"
+   }
+  },
+  "AU": {
+   "name": {
+    "zh": "澳大利亚",
+    "de": "Australien",
+    "en": "Australia"
+   }
+  }
+ },
+ "europa": [
+  "DE",
+  "AT",
+  "CH",
+  "FR",
+  "GB",
+  "IE",
+  "NL",
+  "BE",
+  "LU",
+  "ES",
+  "PT",
+  "IT",
+  "PL",
+  "CZ",
+  "DK",
+  "SE",
+  "NO",
+  "FI",
+  "EE",
+  "GR",
+  "UA",
+  "EU"
+ ],
+ "sprachen": {
+  "de": {
+   "zh": "德语",
+   "de": "Deutsch",
+   "en": "German"
+  },
+  "en": {
+   "zh": "英语",
+   "de": "Englisch",
+   "en": "English"
+  },
+  "fr": {
+   "zh": "法语",
+   "de": "Französisch",
+   "en": "French"
+  },
+  "zh": {
+   "zh": "中文",
+   "de": "Chinesisch",
+   "en": "Chinese"
+  },
+  "es": {
+   "zh": "西班牙语",
+   "de": "Spanisch",
+   "en": "Spanish"
+  },
+  "it": {
+   "zh": "意大利语",
+   "de": "Italienisch",
+   "en": "Italian"
+  },
+  "nl": {
+   "zh": "荷兰语",
+   "de": "Niederländisch",
+   "en": "Dutch"
+  },
+  "ja": {
+   "zh": "日语",
+   "de": "Japanisch",
+   "en": "Japanese"
+  },
+  "pl": {
+   "zh": "波兰语",
+   "de": "Polnisch",
+   "en": "Polish"
+  },
+  "pt": {
+   "zh": "葡萄牙语",
+   "de": "Portugiesisch",
+   "en": "Portuguese"
+  },
+  "sv": {
+   "zh": "瑞典语",
+   "de": "Schwedisch",
+   "en": "Swedish"
+  }
+ },
+ "erklaerung": {
+  "satz": {
+   "zh": "热度，就是写 AI 的来源里，有百分之几在写这个题材。",
+   "de": "Die Prozentzahl zeigt, wie viele der Quellen, die über KI schreiben, gerade über dieses Thema schreiben.",
+   "en": "The percentage shows how many of the sources writing about AI are writing about this topic right now."
+  },
+  "tag": {
+   "zh": "一天指 24 小时，最后一段停在 {uhr}，今天和昨天一样长。",
+   "de": "Ein Tag sind immer 24 Stunden, der letzte endet um {uhr} Uhr. So sind heute und gestern gleich lang.",
+   "en": "A day is always 24 hours, and the last one ends at {uhr}, so today and yesterday are the same length."
+  },
+  "einmal": {
+   "zh": "一家来源发多少条都只算一次，谁发得多都推不高数字。",
+   "de": "Jede Quelle zählt einmal, egal wie viel sie veröffentlicht.",
+   "en": "Each source counts once, however much it publishes."
+  },
+  "kreis": {
+   "zh": "升和降只比记录满两天的 {n} 家来源。{namen}的记录只有一天左右，这里没算。",
+   "de": "Verglichen werden nur die {n} Quellen, die wir über volle zwei Tage sehen. Bei {namen} reicht unser Blick nur etwa einen Tag zurück, sie fehlen in diesem Vergleich.",
+   "en": "We only compare the {n} sources we can see for two full days. For {namen} we can look back only about a day, so they are left out of this comparison."
+  },
+  "kreis_alle": {
+   "zh": "升和降只比记录满两天的 {n} 家来源。",
+   "de": "Verglichen werden nur die {n} Quellen, die wir über volle zwei Tage sehen.",
+   "en": "We only compare the {n} sources we can see for two full days."
+  },
+  "weitere_cn": {
+   "zh": "几家中文媒体",
+   "de": "einigen chinesischen Medien",
+   "en": "some Chinese outlets"
+  },
+  "weitere": {
+   "zh": "另外几家",
+   "de": "einigen weiteren",
+   "en": "a few others"
+  },
+  "duenn_wochenende": {
+   "zh": "周末那几天写 AI 的来源不到十家，百分比只作参考。",
+   "de": "Am Wochenende schrieben weniger als zehn dieser Quellen über KI. Die Prozentwerte dort sind nur ein Anhaltspunkt.",
+   "en": "Over the weekend fewer than ten of these sources wrote about AI, so treat those percentages as a rough guide."
+  },
+  "duenn": {
+   "zh": "{tage}写 AI 的来源不到十家，百分比只作参考。",
+   "de": "{tage} schrieben weniger als zehn dieser Quellen über KI. Die Prozentwerte dort sind nur ein Anhaltspunkt.",
+   "en": "{tage} fewer than ten of these sources wrote about AI, so treat those percentages as a rough guide."
+  },
+  "rang": {
+   "zh": "十件事的排名算上所有来源：每家刚发时记 10 分，每过 24 小时减一半，同一家只算最近一条。我们没看到的报道算不进来，真正在写的可能更多。",
+   "de": "In der Rangliste zählen alle Quellen: 10 Punkte pro Medium, alle 24 Stunden halbiert sich der Wert, und es zählt nur der jüngste Bericht. Berichte, die wir nicht gesehen haben, fehlen hier, es können also mehr Medien sein.",
+   "en": "The ranking counts every source: 10 points per outlet, halved every 24 hours, and only its latest report counts. Reports we didn’t see are missing, so the real number of outlets may be higher."
+  }
+ },
+ "ui": {
+  "seite": {
+   "name": {
+    "zh": "AI 资讯时间线",
+    "de": "KI-Nachrichten",
+    "en": "AI News"
+   },
+   "motto": {
+    "zh": "每天扫上百条，只留值得看的",
+    "de": "Was heute in der KI zählt",
+    "en": "What matters in AI today"
+   },
+   "beschreibung": {
+    "zh": "每天的 AI 新闻，中、德、英三种语言，特别留意欧洲。",
+    "de": "KI-Nachrichten des Tages auf Deutsch, Englisch und Chinesisch, mit besonderem Blick auf Europa.",
+    "en": "The day’s AI news in English, German and Chinese, with a close eye on Europe."
+   }
+  },
+  "nav": {
+   "heute": {
+    "zh": "今天",
+    "de": "Heute",
+    "en": "Today"
+   },
+   "europa": {
+    "zh": "欧洲",
+    "de": "Europa",
+    "en": "Europe"
+   },
+   "hitze": {
+    "zh": "热度",
+    "de": "Trends",
+    "en": "Trends"
+   },
+   "meins": {
+    "zh": "我的",
+    "de": "Meins",
+    "en": "Mine"
+   },
+   "suche": {
+    "zh": "搜索",
+    "de": "Suche",
+    "en": "Search"
+   }
+  },
+  "kopf": {
+   "hell": {
+    "zh": "亮色",
+    "de": "Hell",
+    "en": "Light"
+   },
+   "dunkel": {
+    "zh": "暗色",
+    "de": "Dunkel",
+    "en": "Dark"
+   },
+   "zu_dunkel": {
+    "zh": "换成暗色",
+    "de": "Dunkle Ansicht einschalten",
+    "en": "Switch to dark"
+   },
+   "zu_hell": {
+    "zh": "换成亮色",
+    "de": "Helle Ansicht einschalten",
+    "en": "Switch to light"
+   },
+   "sprache": {
+    "zh": "语言",
+    "de": "Sprache",
+    "en": "Language"
+   },
+   "sprache_zh": {
+    "zh": "中文",
+    "de": "中文",
+    "en": "中文"
+   },
+   "sprache_de": {
+    "zh": "Deutsch",
+    "de": "Deutsch",
+    "en": "Deutsch"
+   },
+   "sprache_en": {
+    "zh": "English",
+    "de": "English",
+    "en": "English"
+   },
+   "zum_inhalt": {
+    "zh": "直接看内容",
+    "de": "Zum Inhalt springen",
+    "en": "Skip to content"
+   },
+   "zur_startseite": {
+    "zh": "回到今天",
+    "de": "Zur Startseite",
+    "en": "Back to today"
+   },
+   "hauptmenue": {
+    "zh": "主菜单",
+    "de": "Hauptmenü",
+    "en": "Main menu"
+   },
+   "zurueck": {
+    "zh": "返回",
+    "de": "Zurück",
+    "en": "Back"
+   },
+   "schliessen": {
+    "zh": "关闭",
+    "de": "Schließen",
+    "en": "Close"
+   },
+   "nach_oben": {
+    "zh": "回到顶部",
+    "de": "Nach oben",
+    "en": "Back to top"
+   }
+  },
+  "heute": {
+   "titel": {
+    "zh": "今天",
+    "de": "Heute",
+    "en": "Today"
+   },
+   "stand": {
+    "zh": "更新到柏林时间 {uhr}",
+    "de": "Stand: {uhr} Uhr, Berlin",
+    "en": "As of {uhr}, Berlin time"
+   },
+   "umfang": {
+    "zh": "{n} 条，约 {m} 分钟看完",
+    "de": "{n} Meldungen, etwa {m} Minuten",
+    "en": "{n} stories, about {m} minutes"
+   },
+   "drei_saetze": {
+    "zh": "三句话看懂今天",
+    "de": "Der Tag in drei Sätzen",
+    "en": "The day in three sentences"
+   },
+   "aufmacher": {
+    "zh": "今天的头条",
+    "de": "Die Meldung des Tages",
+    "en": "Top story"
+   },
+   "wichtig": {
+    "zh": "另外四条要紧的",
+    "de": "Auch wichtig",
+    "en": "Also important"
+   },
+   "zeitleiste": {
+    "zh": "今天都发生了什么",
+    "de": "Der Tag im Verlauf",
+    "en": "How the day unfolded"
+   },
+   "mehr_zeigen": {
+    "zh": "再看 {n} 条",
+    "de": "{n} weitere zeigen",
+    "en": "Show {n} more"
+   },
+   "weniger_zeigen": {
+    "zh": "收起",
+    "de": "Einklappen",
+    "en": "Show less"
+   },
+   "ende": {
+    "zh": "今天就这些。",
+    "de": "Das war’s für heute.",
+    "en": "That’s it for today."
+   },
+   "ende_weiter": {
+    "zh": "还想看，就去翻翻往期。",
+    "de": "Lust auf mehr? Im Archiv gibt es die letzten Tage.",
+    "en": "Want more? The archive has the past few days."
+   },
+   "inhalt": {
+    "zh": "这一期有什么",
+    "de": "In dieser Ausgabe",
+    "en": "In this edition"
+   },
+   "gezaehlt": {
+    "zh": "最近一天扫了 {n} 条，留了 {m} 条",
+    "de": "In 24 Stunden {n} gesichtet, {m} behalten",
+    "en": "{n} scanned in 24 hours, {m} kept"
+   },
+   "gezaehlt_seit_null": {
+    "zh": "今天扫了 {n} 条，留了 {m} 条",
+    "de": "Heute {n} gesichtet, {m} behalten",
+    "en": "{n} scanned today, {m} kept"
+   },
+   "brennpunkte": {
+    "zh": "当前热点",
+    "de": "Gerade im Gespräch",
+    "en": "Most covered right now"
+   },
+   "alle_zehn": {
+    "zh": "看全部十条",
+    "de": "Alle zehn ansehen",
+    "en": "See all ten"
+   },
+   "alle_meldungen": {
+    "zh": "全部列表",
+    "de": "Alle Meldungen",
+    "en": "All stories"
+   },
+   "veraltet": {
+    "zh": "可能过期了",
+    "de": "vielleicht nicht mehr aktuell",
+    "en": "may be out of date"
+   }
+  },
+  "zeit": {
+   "gerade_eben": {
+    "zh": "刚刚",
+    "de": "gerade eben",
+    "en": "just now"
+   },
+   "vor_minuten_eins": {
+    "zh": "1 分钟前",
+    "de": "vor 1 Minute",
+    "en": "1 minute ago"
+   },
+   "vor_minuten": {
+    "zh": "{n} 分钟前",
+    "de": "vor {n} Minuten",
+    "en": "{n} minutes ago"
+   },
+   "vor_stunden_eins": {
+    "zh": "1 小时前",
+    "de": "vor 1 Stunde",
+    "en": "1 hour ago"
+   },
+   "vor_stunden": {
+    "zh": "{n} 小时前",
+    "de": "vor {n} Stunden",
+    "en": "{n} hours ago"
+   },
+   "heute_um": {
+    "zh": "今天 {uhr}",
+    "de": "heute, {uhr} Uhr",
+    "en": "today, {uhr}"
+   },
+   "gestern_um": {
+    "zh": "昨天 {uhr}",
+    "de": "gestern, {uhr} Uhr",
+    "en": "yesterday, {uhr}"
+   },
+   "vorgestern_um": {
+    "zh": "前天 {uhr}",
+    "de": "vorgestern, {uhr} Uhr",
+    "en": "two days ago, {uhr}"
+   },
+   "berliner_zeit": {
+    "zh": "柏林时间",
+    "de": "Berliner Zeit",
+    "en": "Berlin time"
+   }
+  },
+  "meldung": {
+   "warum": {
+    "zh": "为什么值得看",
+    "de": "Warum das wichtig ist",
+    "en": "Why it matters"
+   },
+   "original": {
+    "zh": "看原文",
+    "de": "Zum Original",
+    "en": "Read the original"
+   },
+   "original_sprache": {
+    "zh": "原文是{sprache}",
+    "de": "Original auf {sprache}",
+    "en": "Original in {sprache}"
+   },
+   "neues_fenster": {
+    "zh": "在新标签页打开",
+    "de": "öffnet in neuem Tab",
+    "en": "opens in a new tab"
+   },
+   "bezahlt": {
+    "zh": "原文要付费",
+    "de": "Original kostenpflichtig",
+    "en": "Original behind a paywall"
+   },
+   "auch_eins": {
+    "zh": "另外 1 家也报道了",
+    "de": "1 weiteres Medium berichtet",
+    "en": "1 more outlet covered this"
+   },
+   "auch": {
+    "zh": "另外 {n} 家也报道了",
+    "de": "{n} weitere Medien berichten",
+    "en": "{n} more outlets covered this"
+   },
+   "davon_europa": {
+    "zh": "欧洲一共 {n} 家",
+    "de": "insgesamt {n} aus Europa",
+    "en": "{n} from Europe in total"
+   },
+   "aus_europa": {
+    "zh": "欧洲媒体",
+    "de": "aus Europa",
+    "en": "from Europe"
+   },
+   "erstquelle": {
+    "zh": "官方原文",
+    "de": "Direkt von der Quelle",
+    "en": "Straight from the source"
+   },
+   "nur_titel": {
+    "zh": "这条只根据原文标题写成",
+    "de": "Nur nach der Überschrift des Originals geschrieben",
+    "en": "Summary based on the original headline only"
+   },
+   "umleitung": {
+    "zh": "经 Google 新闻跳转",
+    "de": "Link führt über Google News",
+    "en": "Link goes via Google News"
+   },
+   "zitat_original": {
+    "zh": "原话",
+    "de": "Im Original",
+    "en": "In the original"
+   },
+   "aufklappen": {
+    "zh": "展开",
+    "de": "Mehr dazu",
+    "en": "More"
+   },
+   "zuklappen": {
+    "zh": "收起",
+    "de": "Weniger",
+    "en": "Less"
+   },
+   "merken": {
+    "zh": "收藏",
+    "de": "Merken",
+    "en": "Save"
+   },
+   "gemerkt": {
+    "zh": "已收藏",
+    "de": "Gemerkt",
+    "en": "Saved"
+   },
+   "nicht_mehr_merken": {
+    "zh": "取消收藏",
+    "de": "Nicht mehr merken",
+    "en": "Remove from saved"
+   },
+   "teilen": {
+    "zh": "分享",
+    "de": "Teilen",
+    "en": "Share"
+   },
+   "link_kopieren": {
+    "zh": "复制链接",
+    "de": "Link kopieren",
+    "en": "Copy link"
+   },
+   "link_kopiert": {
+    "zh": "链接已复制",
+    "de": "Link kopiert",
+    "en": "Link copied"
+   },
+   "an_ki": {
+    "zh": "交给我的 AI",
+    "de": "An meine KI geben",
+    "en": "Give to my AI"
+   },
+   "gelesen": {
+    "zh": "看过了",
+    "de": "Gelesen",
+    "en": "Read"
+   },
+   "bild_ki": {
+    "zh": "配图是插画，不是现场照片",
+    "de": "Illustration, kein Foto vom Geschehen",
+    "en": "Illustration, not a photo of the event"
+   }
+  },
+  "europa": {
+   "titel": {
+    "zh": "欧洲刚刚发生的",
+    "de": "Gerade in Europa",
+    "en": "Just in from Europe"
+   },
+   "vorspann": {
+    "zh": "来自{laender}的媒体，最新的在最上面。",
+    "de": "Aus Redaktionen in {laender}. Das Neueste steht oben.",
+    "en": "From newsrooms in {laender}. Newest first."
+   },
+   "neueste": {
+    "zh": "最新一条：{vor}，{quelle}",
+    "de": "Zuletzt: {vor}, {quelle}",
+    "en": "Latest: {vor}, {quelle}"
+   },
+   "umfang": {
+    "zh": "最近两天，{n} 条",
+    "de": "{n} Meldungen aus den letzten zwei Tagen",
+    "en": "{n} stories from the past two days"
+   },
+   "alle_laender": {
+    "zh": "全部",
+    "de": "Alle",
+    "en": "All"
+   },
+   "nach_land": {
+    "zh": "按媒体所在国家看",
+    "de": "Nach Land des Mediums",
+    "en": "By the outlet’s country"
+   },
+   "geschehen_in": {
+    "zh": "事情发生在{ort}",
+    "de": "Ort: {ort}",
+    "en": "Location: {ort}"
+   },
+   "redaktion_in": {
+    "zh": "媒体在{ort}",
+    "de": "Redaktion: {ort}",
+    "en": "Newsroom: {ort}"
+   }
+  },
+  "hitze": {
+   "titel": {
+    "zh": "什么在变热",
+    "de": "Was gerade heiß ist",
+    "en": "What’s heating up"
+   },
+   "zusammenfassung": {
+    "zh": "几句话说清楚",
+    "de": "Kurz gesagt",
+    "en": "In short"
+   },
+   "wird_heisser": {
+    "zh": "升得最快",
+    "de": "Wird heißer",
+    "en": "Heating up"
+   },
+   "kuehlt_ab": {
+    "zh": "降得最快",
+    "de": "Kühlt ab",
+    "en": "Cooling down"
+   },
+   "punkte_plus": {
+    "zh": "比前一天多 {n} 个百分点",
+    "de": "{n} Prozentpunkte mehr als am Tag davor",
+    "en": "up {n} percentage points on the day before"
+   },
+   "punkte_minus": {
+    "zh": "比前一天少 {n} 个百分点",
+    "de": "{n} Prozentpunkte weniger als am Tag davor",
+    "en": "down {n} percentage points on the day before"
+   },
+   "quellen_davon": {
+    "zh": "{gesamt} 家里有 {n} 家在写",
+    "de": "{n} von {gesamt} Quellen",
+    "en": "{n} of {gesamt} sources"
+   },
+   "karte": {
+    "zh": "最近七天，每天每个话题有多热",
+    "de": "Sieben Tage, siebzehn Themen",
+    "en": "Seven days, seventeen topics"
+   },
+   "kalt": {
+    "zh": "没人写",
+    "de": "kein Thema",
+    "en": "no coverage"
+   },
+   "heiss": {
+    "zh": "大家都在写",
+    "de": "überall Thema",
+    "en": "everywhere"
+   },
+   "wenig_daten": {
+    "zh": "这天写 AI 的来源少，只作参考",
+    "de": "Wenige Quellen an diesem Tag, nur ein Anhaltspunkt",
+    "en": "Few sources that day, a rough guide only"
+   },
+   "top10": {
+    "zh": "最热的十件事",
+    "de": "Die zehn heißesten Geschichten",
+    "en": "The ten hottest stories"
+   },
+   "top10_zusatz": {
+    "zh": "最近 48 小时",
+    "de": "der letzten 48 Stunden",
+    "en": "of the past 48 hours"
+   },
+   "platz": {
+    "zh": "第 {n} 名",
+    "de": "Platz {n}",
+    "en": "Number {n}"
+   },
+   "rauf": {
+    "zh": "升 {n} 名",
+    "de": "{n} rauf",
+    "en": "up {n}"
+   },
+   "runter": {
+    "zh": "降 {n} 名",
+    "de": "{n} runter",
+    "en": "down {n}"
+   },
+   "gleich": {
+    "zh": "名次没变",
+    "de": "unverändert",
+    "en": "no change"
+   },
+   "neu_dabei": {
+    "zh": "新上榜",
+    "de": "neu dabei",
+    "en": "new entry"
+   },
+   "medien": {
+    "zh": "{n} 家在报",
+    "de": "{n} Medien berichten",
+    "en": "{n} outlets"
+   },
+   "verlauf": {
+    "zh": "最近 48 小时的走势",
+    "de": "Verlauf der letzten 48 Stunden",
+    "en": "Trend over the past 48 hours"
+   },
+   "wie_gerechnet": {
+    "zh": "这个热度怎么算的",
+    "de": "So rechnen wir",
+    "en": "How we work this out"
+   },
+   "dazu": {
+    "zh": "相关新闻",
+    "de": "Die Meldungen dazu",
+    "en": "The stories behind it"
+   }
+  },
+  "meins": {
+   "titel": {
+    "zh": "我的",
+    "de": "Meins",
+    "en": "Mine"
+   },
+   "vorspann": {
+    "zh": "你关心的话题、收藏的新闻、存下的提示词，都在这儿。不用注册。",
+    "de": "Deine Themen, deine gemerkten Meldungen, deine Prompts. Ganz ohne Anmeldung.",
+    "en": "Your topics, your saved stories, your prompts. No sign-up needed."
+   },
+   "ki_titel": {
+    "zh": "把今天交给你的 AI",
+    "de": "Gib deiner KI die Nachrichten von heute",
+    "en": "Hand today’s news to your AI"
+   },
+   "ki_vorspann": {
+    "zh": "点几下，这段话就写好了。复制，贴进你常用的 AI。",
+    "de": "Ein paar Klicks, und der Text steht. Kopieren und in deine KI einfügen.",
+    "en": "A few taps and the text is ready. Copy it and paste it into your AI."
+   },
+   "frage_rolle": {
+    "zh": "我是",
+    "de": "Wer bist du?",
+    "en": "Who are you?"
+   },
+   "frage_themen": {
+    "zh": "我关心",
+    "de": "Was interessiert dich?",
+    "en": "What are you into?"
+   },
+   "frage_anzahl": {
+    "zh": "要几条",
+    "de": "Wie viele Meldungen?",
+    "en": "How many stories?"
+   },
+   "frage_sprache": {
+    "zh": "用什么语言回答",
+    "de": "In welcher Sprache?",
+    "en": "In which language?"
+   },
+   "frage_ton": {
+    "zh": "写成什么样",
+    "de": "In welcher Form?",
+    "en": "In what form?"
+   },
+   "mehrere_moeglich": {
+    "zh": "可以选好几个",
+    "de": "Mehrere möglich",
+    "en": "Pick as many as you like"
+   },
+   "alle_themen": {
+    "zh": "话题不限",
+    "de": "Alle Themen",
+    "en": "All topics"
+   },
+   "dein_prompt": {
+    "zh": "你的提示词",
+    "de": "Dein Prompt",
+    "en": "Your prompt"
+   },
+   "kopieren": {
+    "zh": "复制",
+    "de": "Kopieren",
+    "en": "Copy"
+   },
+   "kopiert": {
+    "zh": "复制好了，去贴给你的 AI 吧",
+    "de": "Kopiert. Jetzt in deine KI einfügen.",
+    "en": "Copied. Now paste it into your AI."
+   },
+   "kopieren_ging_nicht": {
+    "zh": "没能自动复制。请选中这段文字，手动复制。",
+    "de": "Automatisch kopieren ging nicht. Markier den Text und kopier ihn von Hand.",
+    "en": "Couldn’t copy automatically. Select the text and copy it by hand."
+   },
+   "mit_meldungen": {
+    "zh": "把新闻也一起复制",
+    "de": "Meldungen gleich mitkopieren",
+    "en": "Include the stories"
+   },
+   "mit_meldungen_hilfe": {
+    "zh": "你的 AI 打不开网页，就选这个。",
+    "de": "Für KIs, die keine Webseiten öffnen können.",
+    "en": "For AIs that can’t open web pages."
+   },
+   "speichern": {
+    "zh": "存成我的提示词",
+    "de": "Als meinen Prompt speichern",
+    "en": "Save as my prompt"
+   },
+   "gespeichert": {
+    "zh": "存好了，只在这台设备上",
+    "de": "Gespeichert, nur auf diesem Gerät",
+    "en": "Saved, on this device only"
+   },
+   "prompt_name": {
+    "zh": "起个名字",
+    "de": "Name",
+    "en": "Name"
+   },
+   "prompt_name_vorschlag": {
+    "zh": "比如：早上的选题",
+    "de": "Zum Beispiel: Themen am Morgen",
+    "en": "For example: morning topics"
+   },
+   "meine_prompts": {
+    "zh": "我的提示词",
+    "de": "Meine Prompts",
+    "en": "My prompts"
+   },
+   "laden": {
+    "zh": "用这个",
+    "de": "Verwenden",
+    "en": "Use this"
+   },
+   "loeschen": {
+    "zh": "删掉",
+    "de": "Löschen",
+    "en": "Delete"
+   },
+   "geloescht": {
+    "zh": "已删掉",
+    "de": "Gelöscht",
+    "en": "Deleted"
+   },
+   "rueckgaengig": {
+    "zh": "撤销",
+    "de": "Rückgängig",
+    "en": "Undo"
+   },
+   "karten_titel": {
+    "zh": "现成的，拿去就用",
+    "de": "Fertige Prompts zum Mitnehmen",
+    "en": "Ready-made prompts to take away"
+   },
+   "karten_vorspann": {
+    "zh": "示例都是用这几天的真新闻写的。",
+    "de": "Die Beispiele sind mit echten Meldungen der letzten Tage geschrieben.",
+    "en": "The examples are written with real stories from the past few days."
+   },
+   "karte_wann": {
+    "zh": "什么时候用",
+    "de": "Wann?",
+    "en": "When?"
+   },
+   "karte_prompt": {
+    "zh": "提示词",
+    "de": "Der Prompt",
+    "en": "The prompt"
+   },
+   "karte_beispiel": {
+    "zh": "出来是这样",
+    "de": "Das kommt dabei heraus",
+    "en": "What you get"
+   },
+   "meine_themen": {
+    "zh": "我关注的话题",
+    "de": "Meine Themen",
+    "en": "My topics"
+   },
+   "gemerkte": {
+    "zh": "我的收藏",
+    "de": "Gemerkte Meldungen",
+    "en": "Saved stories"
+   },
+   "ungelesen": {
+    "zh": "还没看的",
+    "de": "Noch nicht gelesen",
+    "en": "Not read yet"
+   },
+   "nur_ungelesene": {
+    "zh": "只看没读过的",
+    "de": "Nur Ungelesenes zeigen",
+    "en": "Unread only"
+   },
+   "alles_zuruecksetzen": {
+    "zh": "清空这台设备上的记录",
+    "de": "Alles auf diesem Gerät löschen",
+    "en": "Clear everything on this device"
+   },
+   "wirklich_loeschen": {
+    "zh": "收藏、话题和提示词都会清掉，找不回来。确定吗？",
+    "de": "Gemerktes, Themen und Prompts sind dann weg. Wirklich löschen?",
+    "en": "Your saved stories, topics and prompts will be gone for good. Delete them?"
+   },
+   "ja_loeschen": {
+    "zh": "清空",
+    "de": "Ja, löschen",
+    "en": "Yes, delete"
+   },
+   "abbrechen": {
+    "zh": "算了",
+    "de": "Abbrechen",
+    "en": "Cancel"
+   }
+  },
+  "leer": {
+   "gemerkte": {
+    "zh": "还没有收藏。看到想留的，点一下“收藏”。",
+    "de": "Noch nichts gemerkt. Tipp bei einer Meldung auf „Merken“, dann findest du sie hier wieder.",
+    "en": "Nothing saved yet. Tap “Save” on a story and you’ll find it here."
+   },
+   "ungelesen": {
+    "zh": "都看完了。",
+    "de": "Alles gelesen.",
+    "en": "All caught up."
+   },
+   "prompts": {
+    "zh": "还没有自己的提示词。上面拼一段，存下来就会出现在这里。",
+    "de": "Noch keine eigenen Prompts. Stell dir oben einen zusammen und speicher ihn.",
+    "en": "No prompts of your own yet. Put one together above and save it."
+   },
+   "themen": {
+    "zh": "还没选话题。选几个，相关的新闻会先给你看。",
+    "de": "Noch keine Themen gewählt. Such dir welche aus, dann stehen passende Meldungen oben.",
+    "en": "No topics yet. Pick a few and matching stories will come first."
+   },
+   "thema_ohne_meldung": {
+    "zh": "这个话题今天没有新闻。",
+    "de": "Zu diesem Thema gibt es heute nichts.",
+    "en": "Nothing on this topic today."
+   },
+   "land_ohne_meldung": {
+    "zh": "这个国家的媒体最近两天没有相关报道。",
+    "de": "Aus diesem Land gab es in den letzten zwei Tagen nichts.",
+    "en": "Nothing from this country in the past two days."
+   },
+   "laden_fehler": {
+    "zh": "新闻没加载出来，刷新一下试试。",
+    "de": "Die Meldungen konnten nicht geladen werden. Lade die Seite bitte neu.",
+    "en": "The stories didn’t load. Please refresh the page."
+   }
+  },
+  "fuss": {
+   "impressum": {
+    "zh": "网站主体信息",
+    "de": "Impressum",
+    "en": "Legal notice"
+   },
+   "datenschutz": {
+    "zh": "隐私说明",
+    "de": "Datenschutz",
+    "en": "Privacy"
+   },
+   "quellen": {
+    "zh": "信源清单",
+    "de": "Unsere Quellen",
+    "en": "Our sources"
+   },
+   "archiv": {
+    "zh": "往期",
+    "de": "Archiv",
+    "en": "Archive"
+   },
+   "schnittstelle": {
+    "zh": "给开发者",
+    "de": "Für Entwickler",
+    "en": "For developers"
+   },
+   "rss": {
+    "zh": "RSS 订阅",
+    "de": "RSS-Feed",
+    "en": "RSS feed"
+   },
+   "ki_hinweis": {
+    "zh": "筛选、标题翻译和摘要都由 AI 辅助完成，以原文为准。",
+    "de": "Auswahl, übersetzte Titel und Kurztexte entstehen mit KI-Hilfe. Es gilt das Original.",
+    "en": "Stories are picked, translated and summarised with the help of AI. The original is what counts."
+   },
+   "bild_hinweis": {
+    "zh": "新闻配图都是真图：每张下面写着谁拍的、凭什么能用。",
+    "de": "Alle Nachrichtenbilder sind echt. Darunter steht, von wem sie sind und warum wir sie zeigen dürfen.",
+    "en": "Every news picture is real. Below it you can see who made it and why we may use it."
+   },
+   "privat": {
+    "zh": "不用 cookie，不做统计。你的设置和收藏只留在这台设备上。",
+    "de": "Keine Cookies, keine Statistik. Deine Einstellungen und gemerkten Meldungen bleiben auf diesem Gerät.",
+    "en": "No cookies, no analytics. Your settings and saved stories stay on this device."
+   },
+   "fehler_melden": {
+    "zh": "发现写错了？告诉我们",
+    "de": "Fehler entdeckt? Sag uns Bescheid",
+    "en": "Spotted a mistake? Let us know"
+   },
+   "neues": {
+    "zh": "更新日志",
+    "de": "Was ist neu",
+    "en": "What’s new"
+   }
+  },
+  "kategorien": {
+   "titel": {
+    "zh": "按分类看",
+    "de": "Nach Thema",
+    "en": "By topic"
+   },
+   "alle": {
+    "zh": "全部",
+    "de": "Alle",
+    "en": "All"
+   },
+   "erste_hand": {
+    "zh": "一手",
+    "de": "Aus erster Hand",
+    "en": "First-hand"
+   },
+   "erste_hand_hilfe": {
+    "zh": "一手：公司、机构或研究者自己发的，不是媒体转述。",
+    "de": "Aus erster Hand: von Firmen, Behörden oder Forschenden selbst veröffentlicht, nicht von Medien nacherzählt.",
+    "en": "First-hand: published by the company, agency or researchers themselves, not retold by the media."
+   },
+   "heute": {
+    "zh": "今天 {n} 条",
+    "de": "Heute {n} Meldungen",
+    "en": "{n} stories today"
+   },
+   "heute_eins": {
+    "zh": "今天 1 条",
+    "de": "Heute 1 Meldung",
+    "en": "1 story today"
+   },
+   "heute_keine": {
+    "zh": "今天没有",
+    "de": "heute nichts",
+    "en": "nothing today"
+   },
+   "im_archiv": {
+    "zh": "往期里的也看看",
+    "de": "Auch im Archiv nachsehen",
+    "en": "Look in the archive too"
+   },
+   "zurueck": {
+    "zh": "回到全部",
+    "de": "Zurück zu allen",
+    "en": "Back to all"
+   }
+  },
+  "suche": {
+   "titel": {
+    "zh": "搜索和全部新闻",
+    "de": "Suche und alle Meldungen",
+    "en": "Search and all stories"
+   },
+   "feld": {
+    "zh": "搜今天和往期",
+    "de": "Heute und Archiv durchsuchen",
+    "en": "Search today and the archive"
+   },
+   "platzhalter": {
+    "zh": "比如：眼镜",
+    "de": "Zum Beispiel: Brille",
+    "en": "For example: glasses"
+   },
+   "leeren": {
+    "zh": "清空",
+    "de": "Leeren",
+    "en": "Clear"
+   },
+   "treffer": {
+    "zh": "找到 {n} 条",
+    "de": "{n} Treffer",
+    "en": "{n} results"
+   },
+   "treffer_eins": {
+    "zh": "找到 1 条",
+    "de": "1 Treffer",
+    "en": "1 result"
+   },
+   "alle": {
+    "zh": "一共 {n} 条，新的在前",
+    "de": "{n} Meldungen, die neuesten zuerst",
+    "en": "{n} stories, newest first"
+   },
+   "keine": {
+    "zh": "没找到。换个短一点的词，或者点「全部」再试。",
+    "de": "Nichts gefunden. Nimm ein kürzeres Wort oder tippe auf „Alle“.",
+    "en": "Nothing found. Try a shorter word, or tap “All”."
+   },
+   "laedt": {
+    "zh": "正在把往期拿过来",
+    "de": "Das Archiv wird geladen",
+    "en": "Loading the archive"
+   },
+   "fehler": {
+    "zh": "往期没拿到，现在只搜得到今天的。",
+    "de": "Das Archiv ist gerade nicht erreichbar. Du siehst nur die aktuellen Meldungen.",
+    "en": "The archive can’t be reached right now. You are only seeing current stories."
+   },
+   "nochmal": {
+    "zh": "再试一次",
+    "de": "Noch mal versuchen",
+    "en": "Try again"
+   },
+   "mehr": {
+    "zh": "再看 {n} 条",
+    "de": "{n} weitere zeigen",
+    "en": "Show {n} more"
+   },
+   "aus_archiv": {
+    "zh": "往期",
+    "de": "Archiv",
+    "en": "Archive"
+   },
+   "unuebersetzt": {
+    "zh": "标题暂时没有中文",
+    "de": "Titel noch nicht auf Deutsch",
+    "en": "Headline not yet in English"
+   },
+   "auch_rest": {
+    "zh": "没入选的也列出来",
+    "de": "Auch nicht ausgewählte zeigen",
+    "en": "Show stories we didn’t pick too"
+   },
+   "rest": {
+    "zh": "没入选，点标题去原文",
+    "de": "nicht ausgewählt, Titel führt zum Original",
+    "en": "not picked, headline opens the original"
+   }
+  },
+  "fehler": {
+   "frage": {
+    "zh": "写错了？告诉我们",
+    "de": "Fehler entdeckt? Sag uns Bescheid",
+    "en": "Spotted a mistake? Tell us"
+   },
+   "hilfe": {
+    "zh": "写一句哪里不对就行，不用注册。标题和网址已经替你填好。",
+    "de": "Ein Satz genügt, ohne Anmeldung. Titel und Adresse sind schon eingetragen.",
+    "en": "One sentence is enough, no sign-up. The headline and link are already filled in."
+   },
+   "feld": {
+    "zh": "哪里不对",
+    "de": "Was stimmt nicht?",
+    "en": "What is wrong?"
+   },
+   "senden": {
+    "zh": "用邮件发给我们",
+    "de": "Per E-Mail schicken",
+    "en": "Send by email"
+   },
+   "kopieren": {
+    "zh": "复制这段话",
+    "de": "Text kopieren",
+    "en": "Copy the text"
+   },
+   "adresse": {
+    "zh": "收件地址：{adresse}",
+    "de": "Adresse: {adresse}",
+    "en": "Address: {adresse}"
+   },
+   "betreff": {
+    "zh": "写错了：{titel}",
+    "de": "Fehler gefunden: {titel}",
+    "en": "Mistake spotted: {titel}"
+   },
+   "titel": {
+    "zh": "标题",
+    "de": "Titel",
+    "en": "Headline"
+   },
+   "seite": {
+    "zh": "网页",
+    "de": "Seite",
+    "en": "Page"
+   },
+   "original": {
+    "zh": "原文",
+    "de": "Original",
+    "en": "Original"
+   },
+   "allgemein": {
+    "zh": "整个网站",
+    "de": "Die ganze Website",
+    "en": "The whole website"
+   },
+   "github": {
+    "zh": "在 GitHub 上报（要有账号）",
+    "de": "Auf GitHub melden (mit Konto)",
+    "en": "Report on GitHub (account needed)"
+   }
+  },
+  "foto": {
+   "gross": {
+    "zh": "看大图",
+    "de": "Bild vergrößern",
+    "en": "Enlarge picture"
+   },
+   "ziehen": {
+    "zh": "点一下放大，往下拉就关上",
+    "de": "Tippen vergrößert, nach unten ziehen schließt",
+    "en": "Tap to zoom, pull down to close"
+   },
+   "nachweise": {
+    "zh": "图片出处一览",
+    "de": "Alle Bildnachweise",
+    "en": "All picture credits"
+   },
+   "nachweise_n": {
+    "zh": "{n} 张，谁拍的、什么许可",
+    "de": "{n} Bilder mit Urheber und Lizenz",
+    "en": "{n} pictures with maker and licence"
+   },
+   "seite": {
+    "zh": "图的页面",
+    "de": "Zur Bildseite",
+    "en": "Picture page"
+   },
+   "lizenz": {
+    "zh": "许可",
+    "de": "Lizenz",
+    "en": "Licence"
+   }
+  },
+  "umzug": {
+   "titel": {
+    "zh": "备份和搬家",
+    "de": "Sichern und umziehen",
+    "en": "Back up and move"
+   },
+   "hilfe": {
+    "zh": "收藏只存在这台设备上。换手机、换浏览器之前，先带走一份。",
+    "de": "Deine gemerkten Meldungen liegen nur auf diesem Gerät. Nimm sie mit, bevor du Handy oder Browser wechselst.",
+    "en": "Your saved stories live only on this device. Take a copy before you switch phone or browser."
+   },
+   "datei": {
+    "zh": "下载备份文件",
+    "de": "Sicherung herunterladen",
+    "en": "Download backup"
+   },
+   "text": {
+    "zh": "复制备份内容",
+    "de": "Sicherung kopieren",
+    "en": "Copy backup"
+   },
+   "text_kopiert": {
+    "zh": "备份复制好了，一共 {n} 条",
+    "de": "Sicherung kopiert: {n} Meldungen",
+    "en": "Backup copied: {n} stories"
+   },
+   "link": {
+    "zh": "复制搬家链接",
+    "de": "Umzugslink kopieren",
+    "en": "Copy moving link"
+   },
+   "link_kopiert": {
+    "zh": "链接复制好了，在新浏览器里打开就行，一共 {n} 条",
+    "de": "Link kopiert, {n} Meldungen. Öffne ihn im neuen Browser.",
+    "en": "Link copied with {n} stories. Open it in the new browser."
+   },
+   "link_lang": {
+    "zh": "收藏太多，链接装不下。请用备份文件。",
+    "de": "Zu viele Meldungen für einen Link. Nimm bitte die Sicherungsdatei.",
+    "en": "Too many stories for a link. Please use the backup file."
+   },
+   "oeffnen": {
+    "zh": "从备份恢复",
+    "de": "Aus Sicherung holen",
+    "en": "Restore a backup"
+   },
+   "waehlen": {
+    "zh": "选备份文件",
+    "de": "Datei auswählen",
+    "en": "Choose a file"
+   },
+   "einfuegen": {
+    "zh": "或者把备份内容贴在这里",
+    "de": "Oder den Inhalt hier einfügen",
+    "en": "Or paste the backup here"
+   },
+   "holen": {
+    "zh": "恢复",
+    "de": "Übernehmen",
+    "en": "Restore"
+   },
+   "fertig": {
+    "zh": "备份里有 {n} 条，新添了 {m} 条",
+    "de": "{n} Meldungen in der Sicherung, {m} neu dazu",
+    "en": "{n} stories in the backup, {m} newly added"
+   },
+   "kaputt": {
+    "zh": "这不是我们的备份，读不出来。",
+    "de": "Das ist keine Sicherung von uns.",
+    "en": "This isn’t one of our backups."
+   },
+   "nichts": {
+    "zh": "还没有收藏，没什么可带的。",
+    "de": "Noch nichts gemerkt, also nichts zu sichern.",
+    "en": "Nothing saved yet, so nothing to back up."
+   }
+  },
+  "wie": {
+   "titel": {
+    "zh": "我们怎么选新闻",
+    "de": "Wie wir auswählen",
+    "en": "How we choose the news"
+   },
+   "sammeln": {
+    "zh": "我们每天从官方博客、论文库、开源社区和各国媒体等公开来源收集消息。同一件事有几家报道，就合成一条，写明有几家。",
+    "de": "Wir sammeln täglich Meldungen aus öffentlichen Quellen: offizielle Blogs, Preprint-Server, Open-Source-Communitys und Medien aus vielen Ländern. Berichten mehrere über dasselbe Ereignis, wird daraus eine Meldung, und wir nennen die Zahl der Medien.",
+    "en": "Every day we collect stories from public sources: official blogs, preprint servers, open-source communities and media from many countries. When several outlets cover the same event, we merge them into one story and say how many there are."
+   },
+   "waehlen": {
+    "zh": "头条和要闻在 AI 的帮助下挑：看有多少家在报、消息有多新，同一件事只占一个位置。「当前热点」只按数字排，算法写在「热度」页。",
+    "de": "Schlagzeile und wichtige Meldungen wählen wir mit KI-Hilfe: Es zählt, wie viele Medien berichten und wie neu die Nachricht ist. Dasselbe Ereignis belegt nur einen Platz. „Gerade im Gespräch“ folgt allein den Zahlen; wie wir rechnen, steht unter „Trends“.",
+    "en": "We pick the lead and the key stories with the help of AI: what matters is how many outlets report it and how new it is. One event only takes one slot. “Being talked about now” follows the numbers alone; the method is explained under “Trends”."
+   },
+   "original": {
+    "zh": "标题和摘要只是目录，不能代替原文。写错了，或者排得不对，请点「写错了？告诉我们」。",
+    "de": "Titel und Kurztexte sind nur ein Verzeichnis und ersetzen das Original nicht. Stimmt etwas nicht, sag uns über „Fehler entdeckt?“ Bescheid.",
+    "en": "Headlines and summaries are only an index and do not replace the original. If something is wrong, use “Spotted a mistake?”."
+   }
+  }
+ },
+ "links": {
+  "impressum": "https://news.aiimmigrant.de/about.html#impressum",
+  "datenschutz": "https://news.aiimmigrant.de/about.html#datenschutz",
+  "quellen": "https://news.aiimmigrant.de/api/v1/sources.json",
+  "archiv": "https://news.aiimmigrant.de/archive/",
+  "schnittstelle": "https://news.aiimmigrant.de/agents/",
+  "rss": "https://news.aiimmigrant.de/feed.xml",
+  "fehler_melden": "https://github.com/sunxiaoxi2039-star/aiimmigrant-news/issues",
+  "fehler_post": "redaktion@example.org",
+  "neues": "https://news.aiimmigrant.de/updates/"
+ },
+ "meins": {
+  "rollen": [
+   {
+    "id": "inhalte",
+    "name": {
+     "zh": "写内容的",
+     "de": "Ich mache Content",
+     "en": "I create content"
+    },
+    "im_satz": {
+     "zh": "我是写内容的，每天要从新闻里找选题。",
+     "de": "Ich mache Content und suche jeden Tag nach Themen.",
+     "en": "I create content and need story ideas every day."
+    }
+   },
+   {
+    "id": "firma",
+    "name": {
+     "zh": "开公司的",
+     "de": "Ich führe eine Firma",
+     "en": "I run a company"
+    },
+    "im_satz": {
+     "zh": "我自己开公司，想知道哪些事会影响生意。",
+     "de": "Ich führe eine Firma und will wissen, was davon mein Geschäft betrifft.",
+     "en": "I run a company and want to know what affects my business."
+    }
+   },
+   {
+    "id": "invest",
+    "name": {
+     "zh": "做投资的",
+     "de": "Ich investiere",
+     "en": "I invest"
+    },
+    "im_satz": {
+     "zh": "我做投资，想看清钱往哪儿走、风险在哪儿。",
+     "de": "Ich investiere und will sehen, wohin das Geld fließt und wo die Risiken liegen.",
+     "en": "I invest and want to see where the money is going and where the risks are."
+    }
+   },
+   {
+    "id": "code",
+    "name": {
+     "zh": "写代码的",
+     "de": "Ich programmiere",
+     "en": "I write code"
+    },
+    "im_satz": {
+     "zh": "我写代码，想知道哪些东西现在就能用上。",
+     "de": "Ich programmiere und will wissen, was ich davon jetzt schon nutzen kann.",
+     "en": "I write code and want to know what I can use right now."
+    }
+   },
+   {
+    "id": "neugier",
+    "name": {
+     "zh": "随便看看",
+     "de": "Ich schaue nur mal",
+     "en": "Just looking"
+    },
+    "im_satz": {
+     "zh": "我不是内行，只想知道今天发生了什么。",
+     "de": "Ich bin nicht vom Fach und will einfach wissen, was heute los war.",
+     "en": "I’m no expert, I just want to know what happened today."
+    }
+   }
+  ],
+  "anzahl": [
+   3,
+   5,
+   10
+  ],
+  "sprachen": [
+   {
+    "id": "zh",
+    "name": {
+     "zh": "中文",
+     "de": "Chinesisch",
+     "en": "Chinese"
+    },
+    "im_satz": {
+     "zh": "用中文回答我。",
+     "de": "Antworte auf Chinesisch.",
+     "en": "Answer in Chinese."
+    }
+   },
+   {
+    "id": "de",
+    "name": {
+     "zh": "德语",
+     "de": "Deutsch",
+     "en": "German"
+    },
+    "im_satz": {
+     "zh": "用德语回答我。",
+     "de": "Antworte auf Deutsch.",
+     "en": "Answer in German."
+    }
+   },
+   {
+    "id": "en",
+    "name": {
+     "zh": "英语",
+     "de": "Englisch",
+     "en": "English"
+    },
+    "im_satz": {
+     "zh": "用英语回答我。",
+     "de": "Antworte auf Englisch.",
+     "en": "Answer in English."
+    }
+   }
+  ],
+  "toene": [
+   {
+    "id": "briefing",
+    "name": {
+     "zh": "简报",
+     "de": "Kurzbriefing",
+     "en": "Briefing"
+    },
+    "im_satz": {
+     "zh": "写成简报：每条一个标题，一句话说发生了什么，再一句说为什么要紧。",
+     "de": "Schreib daraus ein Kurzbriefing: pro Meldung eine Überschrift, ein Satz dazu, was passiert ist, und einer, warum das wichtig ist.",
+     "en": "Write it up as a briefing: for each story a headline, one sentence on what happened and one on why it matters."
+    }
+   },
+   {
+    "id": "sprechtext",
+    "name": {
+     "zh": "口播稿",
+     "de": "Sprechtext",
+     "en": "Script"
+    },
+    "im_satz": {
+     "zh": "写成一分钟的口播稿，像平时说话那样，第一句就要让人想听下去。",
+     "de": "Mach daraus einen Sprechtext für eine Minute, so wie man wirklich redet. Der erste Satz muss neugierig machen.",
+     "en": "Turn it into a one-minute script that sounds the way people really talk. The first line has to make me want to hear more."
+    }
+   },
+   {
+    "id": "post",
+    "name": {
+     "zh": "发帖",
+     "de": "Post",
+     "en": "Social post"
+    },
+    "im_satz": {
+     "zh": "写成一条能直接发的帖子，最有意思的放最前面，标签最多两个。",
+     "de": "Mach daraus einen Post, den ich direkt veröffentlichen kann. Das Spannendste kommt zuerst, mehr als zwei Hashtags brauche ich nicht.",
+     "en": "Turn it into a post I can publish as is. Put the most interesting part first and use two hashtags at most."
+    }
+   },
+   {
+    "id": "chefetage",
+    "name": {
+     "zh": "给老板的三句话",
+     "de": "Drei Sätze für die Chefetage",
+     "en": "Three sentences for the boss"
+    },
+    "im_satz": {
+     "zh": "最后压成三句话，我直接发给老板：发生了什么，跟我们有什么关系，要不要做点什么。",
+     "de": "Fass am Ende alles in drei Sätzen für die Chefetage zusammen: Was ist passiert, was heißt das für uns, müssen wir etwas tun?",
+     "en": "Then boil it all down to three sentences for my boss: what happened, what it means for us, and whether we need to do anything."
+    }
+   }
+  ],
+  "adressen": [
+   {
+    "id": "json",
+    "url": "https://news.aiimmigrant.de/api/v1/latest.json",
+    "name": {
+     "zh": "最新新闻",
+     "de": "Aktuelle Meldungen",
+     "en": "Latest stories"
+    },
+    "text": {
+     "zh": "给 AI 和程序读的。精选新闻的标题和一句话有中、德、英三种语言。",
+     "de": "Für KI und Programme. Bei den ausgewählten Meldungen gibt es Titel und Kurztext auf Deutsch, Englisch und Chinesisch.",
+     "en": "For AI and software. The selected stories have headlines and summaries in English, German and Chinese."
+    }
+   },
+   {
+    "id": "rss",
+    "url": "https://news.aiimmigrant.de/feed.xml",
+    "name": {
+     "zh": "RSS 订阅",
+     "de": "RSS-Feed",
+     "en": "RSS feed"
+    },
+    "text": {
+     "zh": "放进任何一个阅读器都能用。",
+     "de": "Läuft in jedem Feedreader.",
+     "en": "Works in any feed reader."
+    }
+   },
+   {
+    "id": "llms",
+    "url": "https://news.aiimmigrant.de/llms.txt",
+    "name": {
+     "zh": "说明书",
+     "de": "Anleitung",
+     "en": "Guide"
+    },
+    "text": {
+     "zh": "告诉你的 AI，每个字段是什么意思。",
+     "de": "Erklärt deiner KI, was in den Daten steht.",
+     "en": "Tells your AI what each field means."
+    }
+   }
+  ],
+  "vorlage": {
+   "reihenfolge": [
+    "oeffnen",
+    "rolle",
+    "auswahl",
+    "themen",
+    "ton",
+    "sprache",
+    "regeln"
+   ],
+   "trenner": {
+    "zh": "\n",
+    "de": "\n",
+    "en": "\n"
+   },
+   "themen_trenner": {
+    "zh": "、",
+    "de": ", ",
+    "en": ", "
+   },
+   "saetze": {
+    "oeffnen": {
+     "zh": "打开这个网址，里面是最新的 AI 新闻：\n{json}\n打不开就换成 RSS：{rss}\n字段是什么意思，看这里：{llms}",
+     "de": "Öffne diese Adresse, dort stehen die neuesten KI-Meldungen:\n{json}\nFalls das nicht klappt, nimm den RSS-Feed: {rss}\nWas die Felder bedeuten, steht hier: {llms}",
+     "en": "Open this address for the latest AI news:\n{json}\nIf that doesn’t work, use the RSS feed: {rss}\nWhat the fields mean: {llms}"
+    },
+    "rolle": {
+     "zh": "{rolle}",
+     "de": "{rolle}",
+     "en": "{rolle}"
+    },
+    "auswahl": {
+     "zh": "替我挑出最值得看的 {anzahl} 条。",
+     "de": "Such mir die {anzahl} Meldungen heraus, die sich für mich wirklich lohnen.",
+     "en": "Pick the {anzahl} stories that are really worth my time."
+    },
+    "themen": {
+     "zh": "话题以这些为主：{themen}。",
+     "de": "Am wichtigsten sind mir diese Themen: {themen}.",
+     "en": "These topics matter most to me: {themen}."
+    },
+    "themen_eins": {
+     "zh": "这个话题最要紧：{themen}。",
+     "de": "Am wichtigsten ist mir dieses Thema: {themen}.",
+     "en": "This topic matters most to me: {themen}."
+    },
+    "themen_egal": {
+     "zh": "话题不限，要紧的都行。",
+     "de": "Das Thema ist mir egal, Hauptsache, es ist wichtig.",
+     "en": "Any topic is fine, as long as it matters."
+    },
+    "ton": {
+     "zh": "{ton}",
+     "de": "{ton}",
+     "en": "{ton}"
+    },
+    "sprache": {
+     "zh": "{sprache}",
+     "de": "{sprache}",
+     "en": "{sprache}"
+    },
+    "regeln": {
+     "zh": "每条都附上原文链接。只写新闻里有的内容，别自己加。要是网址打不开，直接告诉我，不要凭记忆写。",
+     "de": "Gib zu jeder Meldung den Link zum Original an. Schreib nur, was dort steht, und erfinde nichts dazu. Wenn du die Seite nicht öffnen kannst, sag mir das, statt aus dem Gedächtnis zu schreiben.",
+     "en": "Link to the original for every story. Stick to what the stories say and don’t add anything. If you can’t open the page, tell me instead of writing from memory."
+    }
+   },
+   "saetze_mit_meldungen": {
+    "oeffnen": {
+     "zh": "下面是今天的 AI 新闻，来自 news.aiimmigrant.de。",
+     "de": "Unten stehen die KI-Meldungen von heute, zusammengestellt von news.aiimmigrant.de.",
+     "en": "Below is today’s AI news, collected by news.aiimmigrant.de."
+    },
+    "regeln": {
+     "zh": "每条都附上原文链接。只写新闻里有的内容，别自己加。",
+     "de": "Gib zu jeder Meldung den Link zum Original an. Schreib nur, was dort steht, und erfinde nichts dazu.",
+     "en": "Link to the original for every story. Stick to what the stories say and don’t add anything."
+    },
+    "meldung": {
+     "zh": "- {titel}：{satz}（{quelle}，{url}）",
+     "de": "- {titel}: {satz} ({quelle}, {url})",
+     "en": "- {titel}: {satz} ({quelle}, {url})"
+    }
+   }
+  },
+  "vorauswahl": {
+   "rolle": "inhalte",
+   "themen": [
+    "agenten",
+    "chips",
+    "eu"
+   ],
+   "anzahl": 5,
+   "ton": "briefing",
+   "sprache": {
+    "zh": "zh",
+    "de": "de",
+    "en": "en"
+   }
+  },
+  "beispiel_prompt": {
+   "zh": "打开这个网址，里面是最新的 AI 新闻：\nhttps://news.aiimmigrant.de/api/v1/latest.json\n打不开就换成 RSS：https://news.aiimmigrant.de/feed.xml\n字段是什么意思，看这里：https://news.aiimmigrant.de/llms.txt\n我是写内容的，每天要从新闻里找选题。\n替我挑出最值得看的 5 条。\n话题以这些为主：智能体、芯片算力、欧盟。\n写成简报：每条一个标题，一句话说发生了什么，再一句说为什么要紧。\n用中文回答我。\n每条都附上原文链接。只写新闻里有的内容，别自己加。要是网址打不开，直接告诉我，不要凭记忆写。",
+   "de": "Öffne diese Adresse, dort stehen die neuesten KI-Meldungen:\nhttps://news.aiimmigrant.de/api/v1/latest.json\nFalls das nicht klappt, nimm den RSS-Feed: https://news.aiimmigrant.de/feed.xml\nWas die Felder bedeuten, steht hier: https://news.aiimmigrant.de/llms.txt\nIch mache Content und suche jeden Tag nach Themen.\nSuch mir die 5 Meldungen heraus, die sich für mich wirklich lohnen.\nAm wichtigsten sind mir diese Themen: KI-Agenten, Chips & Rechenleistung, EU.\nSchreib daraus ein Kurzbriefing: pro Meldung eine Überschrift, ein Satz dazu, was passiert ist, und einer, warum das wichtig ist.\nAntworte auf Deutsch.\nGib zu jeder Meldung den Link zum Original an. Schreib nur, was dort steht, und erfinde nichts dazu. Wenn du die Seite nicht öffnen kannst, sag mir das, statt aus dem Gedächtnis zu schreiben.",
+   "en": "Open this address for the latest AI news:\nhttps://news.aiimmigrant.de/api/v1/latest.json\nIf that doesn’t work, use the RSS feed: https://news.aiimmigrant.de/feed.xml\nWhat the fields mean: https://news.aiimmigrant.de/llms.txt\nI create content and need story ideas every day.\nPick the 5 stories that are really worth my time.\nThese topics matter most to me: AI agents, Chips & computing, EU.\nWrite it up as a briefing: for each story a headline, one sentence on what happened and one on why it matters.\nAnswer in English.\nLink to the original for every story. Stick to what the stories say and don’t add anything. If you can’t open the page, tell me instead of writing from memory."
+  }
+ },
+ "abschluss": {
+  "heute": {
+   "zh": "{n} 条都在这儿了，今天就看到这里。",
+   "de": "Das waren die {n} Meldungen von heute.",
+   "en": "That was all {n} of today’s stories."
+  },
+  "tag": {
+   "zh": "{n} 条都在这儿了，今天就看到这里。",
+   "de": "Das waren die {n} Meldungen der letzten 24 Stunden.",
+   "en": "That was all {n} stories from the past 24 hours."
+  }
+ },
+ "gruss": {
+  "12-24": {
+   "zh": "平安夜快乐！",
+   "de": "Einen schönen Heiligabend!",
+   "en": "Have a lovely Christmas Eve!"
+  },
+  "12-25": {
+   "zh": "圣诞快乐！",
+   "de": "Frohe Weihnachten!",
+   "en": "Merry Christmas!"
+  },
+  "12-26": {
+   "zh": "圣诞快乐！",
+   "de": "Frohe Weihnachten!",
+   "en": "Merry Christmas!"
+  },
+  "12-31": {
+   "zh": "新年见！",
+   "de": "Guten Rutsch!",
+   "en": "Happy New Year!"
+  },
+  "01-01": {
+   "zh": "新年快乐！",
+   "de": "Ein frohes neues Jahr!",
+   "en": "Happy New Year!"
+  },
+  "sonst": {
+   "zh": "明天见。",
+   "de": "Bis morgen!",
+   "en": "See you tomorrow!"
+  }
+ },
+ "orte": [
+  {
+   "name": {
+    "zh": "美国",
+    "de": "USA",
+    "en": "USA"
+   },
+   "rx": "\\bUSA?\\b|\\bU\\.S\\.|\\bAmerican?s?\\b|amerikanisch|\\bUS-|[EÉ]tats-Unis|EE\\.? ?UU|美国|\\bPentagon\\b|\\bCongress\\b|\\bWhite House\\b|\\bWashington\\b|白宫|五角大楼|美军|\\bTrump\\b|特朗普|\\bFTC\\b"
+  },
+  {
+   "name": {
+    "zh": "加州",
+    "de": "Kalifornien",
+    "en": "California"
+   },
+   "rx": "\\bCaliforni|\\bKaliforni|加州|加利福尼亚|\\bSan Francisco\\b|旧金山|Silicon Valley|硅谷"
+  },
+  {
+   "name": {
+    "zh": "纽约",
+    "de": "New York",
+    "en": "New York"
+   },
+   "rx": "\\bNew York(?!er\\b| Times)|纽约(?!时报)"
+  },
+  {
+   "name": {
+    "zh": "德州",
+    "de": "Texas",
+    "en": "Texas"
+   },
+   "rx": "\\bTexas\\b|德州|得州"
+  },
+  {
+   "name": {
+    "zh": "柏林",
+    "de": "Berlin",
+    "en": "Berlin"
+   },
+   "rx": "\\bBerlin|柏林"
+  },
+  {
+   "name": {
+    "zh": "慕尼黑",
+    "de": "München",
+    "en": "Munich"
+   },
+   "rx": "\\bM(?:ü|ue)nch(?:en|ner)|\\bMunich\\b|慕尼黑"
+  },
+  {
+   "name": {
+    "zh": "汉堡",
+    "de": "Hamburg",
+    "en": "Hamburg"
+   },
+   "rx": "\\bHamburg|汉堡市"
+  },
+  {
+   "name": {
+    "zh": "杜塞尔多夫",
+    "de": "Düsseldorf",
+    "en": "Düsseldorf"
+   },
+   "rx": "\\bD(?:ü|ue)sseldorf|杜塞尔多夫"
+  },
+  {
+   "name": {
+    "zh": "科隆",
+    "de": "Köln",
+    "en": "Cologne"
+   },
+   "rx": "\\bK(?:ö|oe)ln|\\bCologne\\b|科隆"
+  },
+  {
+   "name": {
+    "zh": "法兰克福",
+    "de": "Frankfurt",
+    "en": "Frankfurt"
+   },
+   "rx": "\\bFrankfurt|法兰克福(?!汇报)"
+  },
+  {
+   "name": {
+    "zh": "斯图加特",
+    "de": "Stuttgart",
+    "en": "Stuttgart"
+   },
+   "rx": "\\bStuttgart|斯图加特"
+  },
+  {
+   "name": {
+    "zh": "德国",
+    "de": "Deutschland",
+    "en": "Germany"
+   },
+   "rx": "\\bDeutsch(?:land|e[nrs]?)\\b|\\bGerman(?:y|s)?\\b|\\bAllemagne\\b|\\bBundes(?:regierung|tag|rat|kabinett|amt|kartellamt|wehr|netzagentur|minister|land|länder|gerichtshof)|德国"
+  },
+  {
+   "name": {
+    "zh": "维也纳",
+    "de": "Wien",
+    "en": "Vienna"
+   },
+   "rx": "\\bWien(?:er)?\\b|\\bVienna\\b|维也纳"
+  },
+  {
+   "name": {
+    "zh": "奥地利",
+    "de": "Österreich",
+    "en": "Austria"
+   },
+   "rx": "(?:Ö|Oe)sterreich|\\bAustria|奥地利"
+  },
+  {
+   "name": {
+    "zh": "苏黎世",
+    "de": "Zürich",
+    "en": "Zurich"
+   },
+   "rx": "\\bZ(?:ü|ue)rich|\\bZurich\\b|苏黎世(?!报)"
+  },
+  {
+   "name": {
+    "zh": "瑞士",
+    "de": "Schweiz",
+    "en": "Switzerland"
+   },
+   "rx": "\\bSchweiz|\\bSwiss\\b|\\bSwitzerland\\b|\\bSuisse\\b|瑞士"
+  },
+  {
+   "name": {
+    "zh": "巴黎",
+    "de": "Paris",
+    "en": "Paris"
+   },
+   "rx": "\\bParis(?:er)?\\b|巴黎"
+  },
+  {
+   "name": {
+    "zh": "法国",
+    "de": "Frankreich",
+    "en": "France"
+   },
+   "rx": "\\bFrankreich|\\bfranz(?:ö|oe)sisch|\\bFrance\\b|\\bFrench\\b|\\bfrançais|法国"
+  },
+  {
+   "name": {
+    "zh": "荷兰",
+    "de": "Niederlande",
+    "en": "Netherlands"
+   },
+   "rx": "\\bNiederl(?:and|änd)|\\bNetherlands\\b|\\bDutch\\b|\\bPays-Bas\\b|荷兰"
+  },
+  {
+   "name": {
+    "zh": "比利时",
+    "de": "Belgien",
+    "en": "Belgium"
+   },
+   "rx": "\\bBelgi(?:en|sch|um|an|que)|比利时"
+  },
+  {
+   "name": {
+    "zh": "英国",
+    "de": "Großbritannien",
+    "en": "UK"
+   },
+   "rx": "Gro(?:ß|ss)britannien|\\bbritisch|\\bBritain\\b|\\bBritish\\b|\\bUK\\b|\\bLondon\\b|伦敦|英国"
+  },
+  {
+   "name": {
+    "zh": "爱尔兰",
+    "de": "Irland",
+    "en": "Ireland"
+   },
+   "rx": "\\bIrland|\\bIrish\\b|\\bIreland\\b|\\bIrlande\\b|爱尔兰"
+  },
+  {
+   "name": {
+    "zh": "意大利",
+    "de": "Italien",
+    "en": "Italy"
+   },
+   "rx": "\\bItali(?:en|an)|\\bItaly\\b|\\bItalie\\b|意大利"
+  },
+  {
+   "name": {
+    "zh": "西班牙",
+    "de": "Spanien",
+    "en": "Spain"
+   },
+   "rx": "\\bSpani(?:en|sch)|\\bSpain\\b|\\bSpanish\\b|\\bEspa(?:ñ|gne)|西班牙"
+  },
+  {
+   "name": {
+    "zh": "葡萄牙",
+    "de": "Portugal",
+    "en": "Portugal"
+   },
+   "rx": "\\bPortug|葡萄牙"
+  },
+  {
+   "name": {
+    "zh": "波兰",
+    "de": "Polen",
+    "en": "Poland"
+   },
+   "rx": "\\bPolen\\b|\\bpolnisch|\\bPoland\\b|\\bPolish\\b|波兰"
+  },
+  {
+   "name": {
+    "zh": "丹麦",
+    "de": "Dänemark",
+    "en": "Denmark"
+   },
+   "rx": "\\bD(?:ä|ae)nemark|\\bDanish\\b|\\bDenmark\\b|丹麦"
+  },
+  {
+   "name": {
+    "zh": "瑞典",
+    "de": "Schweden",
+    "en": "Sweden"
+   },
+   "rx": "\\bSchwed|\\bSweden\\b|\\bSwedish\\b|瑞典"
+  },
+  {
+   "name": {
+    "zh": "挪威",
+    "de": "Norwegen",
+    "en": "Norway"
+   },
+   "rx": "\\bNorweg|\\bNorway\\b|挪威"
+  },
+  {
+   "name": {
+    "zh": "芬兰",
+    "de": "Finnland",
+    "en": "Finland"
+   },
+   "rx": "\\bFinn(?:land|isch)|\\bFinland\\b|\\bFinnish\\b|芬兰"
+  },
+  {
+   "name": {
+    "zh": "希腊",
+    "de": "Griechenland",
+    "en": "Greece"
+   },
+   "rx": "\\bGriech|\\bGreece\\b|\\bGreek\\b|希腊"
+  },
+  {
+   "name": {
+    "zh": "乌克兰",
+    "de": "Ukraine",
+    "en": "Ukraine"
+   },
+   "rx": "\\bUkrain|乌克兰"
+  },
+  {
+   "name": {
+    "zh": "俄罗斯",
+    "de": "Russland",
+    "en": "Russia"
+   },
+   "rx": "\\bRuss(?:land|isch|ia|ian)|俄罗斯"
+  },
+  {
+   "name": {
+    "zh": "欧盟",
+    "de": "EU",
+    "en": "EU"
+   },
+   "rx": "\\bEU\\b|\\bEU-|EU-Kommission|\\bBr(?:ü|ue)ssel|\\bBrussels\\b|\\bBruxelles\\b|\\bEuropean (?:Union|Commission|Parliament)\\b|欧盟"
+  },
+  {
+   "name": {
+    "zh": "欧洲",
+    "de": "Europa",
+    "en": "Europe"
+   },
+   "rx": "\\bEurop(?:a|as|e|äisch\\w*|ean)\\b(?! (?:Union|Commission|Parliament))|\\beurop[ée]en|欧洲"
+  },
+  {
+   "name": {
+    "zh": "上海",
+    "de": "Shanghai",
+    "en": "Shanghai"
+   },
+   "rx": "\\bShanghai\\b|上海"
+  },
+  {
+   "name": {
+    "zh": "北京",
+    "de": "Peking",
+    "en": "Beijing"
+   },
+   "rx": "\\bPeking|\\bBeijing\\b|北京"
+  },
+  {
+   "name": {
+    "zh": "深圳",
+    "de": "Shenzhen",
+    "en": "Shenzhen"
+   },
+   "rx": "\\bShenzhen\\b|深圳"
+  },
+  {
+   "name": {
+    "zh": "中国",
+    "de": "China",
+    "en": "China"
+   },
+   "rx": "\\bChin(?:a|as|ese)\\b|\\bchinesisch|\\bchinois|\\bChine\\b|中国|国产|国内"
+  },
+  {
+   "name": {
+    "zh": "香港",
+    "de": "Hongkong",
+    "en": "Hong Kong"
+   },
+   "rx": "\\bHong ?[Kk]ong\\b|香港"
+  },
+  {
+   "name": {
+    "zh": "台湾",
+    "de": "Taiwan",
+    "en": "Taiwan"
+   },
+   "rx": "\\bTaiwan|台湾"
+  },
+  {
+   "name": {
+    "zh": "日本",
+    "de": "Japan",
+    "en": "Japan"
+   },
+   "rx": "\\bJapan|\\bTok(?:io|yo)\\b|日本|东京"
+  },
+  {
+   "name": {
+    "zh": "韩国",
+    "de": "Südkorea",
+    "en": "South Korea"
+   },
+   "rx": "\\bS(?:ü|ue)dkorea|\\bKorea(?:n|nisch\\w*)?\\b|\\bCor[ée]e\\b|\\bSeoul\\b|韩国"
+  },
+  {
+   "name": {
+    "zh": "新加坡",
+    "de": "Singapur",
+    "en": "Singapore"
+   },
+   "rx": "\\bSingap|新加坡"
+  },
+  {
+   "name": {
+    "zh": "印度",
+    "de": "Indien",
+    "en": "India"
+   },
+   "rx": "\\bIndien\\b|\\bindisch|\\bIndia\\b|\\bIndian\\b|印度(?!尼)"
+  },
+  {
+   "name": {
+    "zh": "以色列",
+    "de": "Israel",
+    "en": "Israel"
+   },
+   "rx": "\\bIsrael|以色列"
+  },
+  {
+   "name": {
+    "zh": "伊朗",
+    "de": "Iran",
+    "en": "Iran"
+   },
+   "rx": "\\bIran|伊朗"
+  },
+  {
+   "name": {
+    "zh": "阿联酋",
+    "de": "Vereinigte Arabische Emirate",
+    "en": "UAE"
+   },
+   "rx": "\\bUAE\\b|\\bEmirat|\\bDubai\\b|\\bAbu Dhabi\\b|阿联酋|迪拜"
+  },
+  {
+   "name": {
+    "zh": "沙特",
+    "de": "Saudi-Arabien",
+    "en": "Saudi Arabia"
+   },
+   "rx": "\\bSaudi|沙特"
+  },
+  {
+   "name": {
+    "zh": "加拿大",
+    "de": "Kanada",
+    "en": "Canada"
+   },
+   "rx": "\\bKanad|\\bCanad(?:a|ian)\\b|加拿大"
+  },
+  {
+   "name": {
+    "zh": "澳大利亚",
+    "de": "Australien",
+    "en": "Australia"
+   },
+   "rx": "\\bAustrali|澳大利亚|澳洲"
+  },
+  {
+   "name": {
+    "zh": "巴西",
+    "de": "Brasilien",
+    "en": "Brazil"
+   },
+   "rx": "\\bBra[sz]il|巴西"
+  }
+ ],
+ "firmensitz": {
+  "US": "OpenAI|Anthropic|Claude|ChatGPT|Codex|Google|Alphabet|Gemini|DeepMind|Microsoft|Copilot|Apple|Siri|Amazon|AWS|Meta|Nvidia|Tesla|xAI|Grok|Elon Musk|SpaceX|Intel|AMD|Qualcomm|IBM|Oracle|Salesforce|Adobe|Netflix|Disney|Uber|Waymo|Reddit|GitHub|Hugging Face|Perplexity|Cursor|Palantir|Broadcom|Micron|Figure AI|Boston Dynamics|Midjourney|Y Combinator|Epic Games|Steam|Cloudflare|Databricks|Snowflake|Pinterest|Snap|Walmart|Shutterstock|谷歌|微软|苹果|亚马逊|英伟达|特斯拉|马斯克|英特尔|奥特曼",
+  "CN": "Alibaba|Qwen|ByteDance|Doubao|Tencent|Baidu|Huawei|DeepSeek|Moonshot|Kimi|Xiaomi|Unitree|Zhipu|MiniMax|Pony\\.ai|BYD|DJI|阿里|字节|豆包|腾讯|百度|华为|小米|宇树|智谱|月之暗面|美团|京东|比亚迪|大疆|火山引擎|科大讯飞",
+  "DE": "SAP|Siemens|Bosch|Infineon|Telekom|Volkswagen|VW|BMW|Mercedes|Porsche|Zalando|Otto|DHL|Lufthansa|Aleph Alpha|DeepL|Helsing|Quantum Systems|Black Forest Labs|Allianz|Commerzbank|Bahn|Fraunhofer|Bertelsmann|Axel Springer|Rheinmetall|Trade Republic|n8n|Celonis",
+  "FR": "Mistral|Dassault|Orange|Capgemini|Pigment|Renault|Airbus|LVMH",
+  "GB": "Arm|Wayve|Synthesia|ElevenLabs|Stability AI|Revolut|Isomorphic",
+  "SE": "Spotify|Klarna|Ericsson|Lovable",
+  "NL": "ASML|Philips|Booking\\.com|NXP",
+  "CH": "Nestl[ée]|Novartis|Roche|UBS|Logitech",
+  "KR": "Samsung|SK Hynix|Hyundai|Naver|三星",
+  "JP": "Sony|SoftBank|Toyota|Nintendo|Sakana AI|软银|索尼",
+  "TW": "TSMC|Foxconn|台积电",
+  "FI": "Nokia",
+  "DK": "Novo Nordisk|Lego"
+ },
+ "themenmotiv": {
+  "modelle": {
+   "motiv": {
+    "zh": "发光的方块 + 工作台",
+    "de": "leuchtender Würfel + Werkbank",
+    "en": "glowing cube + workbench"
+   },
+   "bildidee": {
+    "zh": "工作台上放着一只发光的方块，旁边搁着一副手套",
+    "en": "a softly glowing cube on a wooden workbench, a pair of gloves lying beside it"
+   }
+  },
+  "agenten": {
+   "motiv": {
+    "zh": "机械手 + 待办清单",
+    "de": "Roboterhand + To-do-Liste",
+    "en": "robot hand + to-do list"
+   },
+   "bildidee": {
+    "zh": "一只小机械手在纸质待办清单上打勾",
+    "en": "a small robot hand ticking off items on a paper to-do list, tidy desk, soft daylight"
+   }
+  },
+  "chips": {
+   "motiv": {
+    "zh": "芯片 + 镊子",
+    "de": "Chip + Pinzette",
+    "en": "chip + tweezers"
+   },
+   "bildidee": {
+    "zh": "一把镊子夹着一枚芯片，下面是绿色电路板",
+    "en": "tweezers holding a tiny microchip above a green circuit board, clean workshop light"
+   }
+  },
+  "roboter": {
+   "motiv": {
+    "zh": "机械臂 + 工具箱",
+    "de": "Roboterarm + Werkzeugkasten",
+    "en": "robot arm + toolbox"
+   },
+   "bildidee": {
+    "zh": "机械臂从打开的工具箱里取出一把扳手",
+    "en": "a robot arm picking a wrench out of an open toolbox on a workshop floor"
+   }
+  },
+  "recht": {
+   "motiv": {
+    "zh": "法槌 + 文件夹",
+    "de": "Richterhammer + Aktenordner",
+    "en": "gavel + file folder"
+   },
+   "bildidee": {
+    "zh": "一只法槌压在厚厚的文件夹上",
+    "en": "a wooden gavel resting on a thick file folder, quiet courtroom light"
+   }
+  },
+  "eu": {
+   "motiv": {
+    "zh": "一圈星星 + 会议桌",
+    "de": "Sternenkreis + Konferenztisch",
+    "en": "ring of stars + conference table"
+   },
+   "bildidee": {
+    "zh": "长会议桌上方挂着一圈金色的星星",
+    "en": "a ring of golden stars hanging above a long empty conference table"
+   }
+  },
+  "geld": {
+   "motiv": {
+    "zh": "硬币 + 合同",
+    "de": "Münzstapel + Vertrag",
+    "en": "stack of coins + contract"
+   },
+   "bildidee": {
+    "zh": "一叠硬币旁边放着待签的合同和一支笔",
+    "en": "a stack of coins next to a contract waiting to be signed, a pen on top"
+   }
+  },
+  "arbeit": {
+   "motiv": {
+    "zh": "办公椅 + 纸箱",
+    "de": "Bürostuhl + Umzugskarton",
+    "en": "office chair + cardboard box"
+   },
+   "bildidee": {
+    "zh": "空办公椅旁边放着一只装了绿植的纸箱",
+    "en": "an empty office chair next to a cardboard box with a small plant in it"
+   }
+  },
+  "opensource": {
+   "motiv": {
+    "zh": "打开的工具箱 + 钥匙",
+    "de": "offener Werkzeugkasten + Schlüssel",
+    "en": "open toolbox + key"
+   },
+   "bildidee": {
+    "zh": "工具箱敞开着，盖子上挂着一把钥匙",
+    "en": "an open toolbox with a key hanging from its lid, tools neatly in place"
+   }
+  },
+  "sicherheit": {
+   "motiv": {
+    "zh": "挂锁 + 网线",
+    "de": "Vorhängeschloss + Netzwerkkabel",
+    "en": "padlock + network cable"
+   },
+   "bildidee": {
+    "zh": "一把挂锁锁住一束蓝色网线",
+    "en": "a padlock closed around a bundle of blue network cables"
+   }
+  },
+  "medizin": {
+   "motiv": {
+    "zh": "听诊器 + 屏幕",
+    "de": "Stethoskop + Bildschirm",
+    "en": "stethoscope + screen"
+   },
+   "bildidee": {
+    "zh": "听诊器搭在一块亮着的屏幕上",
+    "en": "a stethoscope draped over a softly lit computer screen on a doctor's desk"
+   }
+  },
+  "bildung": {
+   "motiv": {
+    "zh": "黑板 + 平板电脑",
+    "de": "Schultafel + Tablet",
+    "en": "blackboard + tablet"
+   },
+   "bildidee": {
+    "zh": "教室黑板前的课桌上放着一台平板电脑",
+    "en": "a tablet on a school desk in front of a blackboard, morning light"
+   }
+  },
+  "medien": {
+   "motiv": {
+    "zh": "摄像机 + 画框",
+    "de": "Filmkamera + Bilderrahmen",
+    "en": "film camera + picture frame"
+   },
+   "bildidee": {
+    "zh": "老式摄像机对着墙上一只空画框",
+    "en": "an old film camera pointed at an empty picture frame on a wall"
+   }
+  },
+  "auto": {
+   "motiv": {
+    "zh": "汽车 + 没人握的方向盘",
+    "de": "Auto + leeres Lenkrad",
+    "en": "car + empty steering wheel"
+   },
+   "bildidee": {
+    "zh": "从车里看出去，方向盘前没有人，前方是空旷的街道",
+    "en": "view from inside a car with nobody at the steering wheel, an empty street ahead"
+   }
+  },
+  "forschung": {
+   "motiv": {
+    "zh": "显微镜 + 笔记本",
+    "de": "Mikroskop + Notizbuch",
+    "en": "microscope + notebook"
+   },
+   "bildidee": {
+    "zh": "显微镜旁边摊开一本写满字的笔记本",
+    "en": "a microscope next to an open notebook full of handwriting, quiet laboratory"
+   }
+  },
+  "china": {
+   "motiv": {
+    "zh": "灯笼 + 电路板",
+    "de": "Laterne + Platine",
+    "en": "lantern + circuit board"
+   },
+   "bildidee": {
+    "zh": "红灯笼的光照在一块电路板上",
+    "en": "a red lantern casting warm light on a circuit board"
+   }
+  },
+  "marketing": {
+   "motiv": {
+    "zh": "购物袋 + 扩音器",
+    "de": "Einkaufstasche + Megafon",
+    "en": "shopping bag + megaphone"
+   },
+   "bildidee": {
+    "zh": "纸质购物袋里露出一只扩音器",
+    "en": "a megaphone sticking out of a paper shopping bag on a shop counter"
+   }
+  }
+ }
+}

@@ -283,8 +283,8 @@ PAGES = {
 }
 LOCALE = {"de": "de_DE", "en": "en_GB", "zh": "zh_CN"}
 MARK = {"de": "KI-Nachrichten", "en": "AI News", "zh": "AI 资讯时间线"}
-_CANON = ('<script>(function(){var m=/[?&]lang=(de|en|zh)(?:&|$)/.exec(location.search),l=document.createElement("link");'
-          'l.rel="canonical";l.href="%s"+(m?"?lang="+m[1]:"");document.head.appendChild(l)})();</script>')
+_CANON = ('<link rel="canonical" href="%s"><script>(function(){var m=/[?&]lang=(de|en|zh)(?:&|$)/.exec(location.search);'
+          'if(m)document.querySelector(\'link[rel=canonical]\').href+="?lang="+m[1]})();</script>')
 
 
 def alternates(path):
@@ -716,13 +716,13 @@ def outputs(b, seed, items, archive, pics):
 # ---------------------------------------------------------------------------
 # 单独运行：整站重新生成 + 核对三处放行名单
 # ---------------------------------------------------------------------------
-def live_files():
-    """发布链的 LIVE_FILES。只读那份文件的文字，不执行它。"""
+def live_files(name="LIVE_FILES"):
+    """发布链的 LIVE_FILES（或者新网站的 NEW_FILES、NEW_DIRS）。只读那份文件的文字，不执行它。"""
     import ast
     for node in ast.parse((REPO / "引擎" / "发布链.py").read_text(encoding="utf-8")).body:
-        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "LIVE_FILES":
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == name:
             return list(ast.literal_eval(node.value))
-    raise SystemExit("[extras] 在 发布链.py 里没找到 LIVE_FILES")
+    raise SystemExit("[extras] 在 发布链.py 里没找到 " + name)
 
 
 def check():
@@ -733,9 +733,27 @@ def check():
     bad += ["%s 不存在" % f for f in live if not (REPO / f).is_file()]
     r = subprocess.run(["git", "-c", "core.quotePath=false", "check-ignore", "--no-index"] + live, cwd=REPO, capture_output=True, text=True)
     bad += ["%s 被 .gitignore 挡住" % f for f in r.stdout.split("\n") if f]
+    bad += new_site(sorted(live_files("NEW_FILES") + live_files("NEW_DIRS")))
     if bad:
         raise SystemExit("[extras] 名单不齐：\n  " + "\n  ".join(bad))
     print("[extras] 三处名单都齐：%d 个文件" % len(live))
+
+
+def new_site(names):
+    """新网站（新站/成品/）：发布链、pages-deploy.yml 的 NEU、出站.py 的 ENDUNGEN 三处一样，成品也都在、没被 git 挡住。"""
+    yml = (REPO / ".github/workflows/pages-deploy.yml").read_text(encoding="utf-8")
+    m = re.search(r"<<'NEU'\n(.*?)\n *NEU\n", yml, re.S)
+    listed = sorted(x for x in map(str.strip, m[1].split("\n")) if x) if m else []
+    bad = ["新网站的 %s 只在一处名单里" % f for f in sorted(set(names) ^ set(listed))]
+    src = (REPO / "新站/出站.py").read_text(encoding="utf-8")
+    ends = re.search(r"^ENDUNGEN = \{(.*?)\}", src, re.S | re.M)
+    dirs = sorted(re.findall(r'"([^"]+/)":', ends[1])) if ends else []
+    bad += ["新网站的文件夹 %s 只在一处名单里（出站.py 的 ENDUNGEN）" % f for f in sorted(set(dirs) ^ {f for f in names if f.endswith("/")})]
+    root = REPO / "新站/成品"
+    bad += ["新站/成品/%s 不存在" % f for f in names if not (root / f).exists()]
+    every = [str(p.relative_to(REPO)) for p in root.rglob("*") if p.is_file()]
+    r = subprocess.run(["git", "-c", "core.quotePath=false", "check-ignore", "--no-index", "--stdin"], input="\n".join(every), cwd=REPO, capture_output=True, text=True)
+    return bad + ["%s 被 .gitignore 挡住" % f for f in r.stdout.split("\n") if f][:10]
 
 
 def rebuild():

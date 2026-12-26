@@ -1,0 +1,19 @@
+/* 关于页的动画：信、桌面、台灯。颜色跟着整站的亮暗走 */
+.film{--brief:#fffdf7;--falz:#d9cfb8;container-type:inline-size}[data-modus=nacht] .film{--brief:#efe3c8;--falz:#bfa97c}
+.f-buehne{position:relative;aspect-ratio:16/11;overflow:hidden;border-radius:16px;background:linear-gradient(#f4f8f7,#dbe5e5);isolation:isolate}
+[data-modus=nacht] .f-buehne{background:linear-gradient(#17353e,#102a33)}
+.f-tisch{position:absolute;inset:56% 0 0;background:linear-gradient(#ecc792,#d4a267);border-top:2px solid #f6dcb3;z-index:0}.f-tisch::after{content:"";position:absolute;inset:auto 0 0;height:6%;background:#a8743d}
+[data-modus=nacht] .f-tisch{background:linear-gradient(#7d5a35,#5f4124);border-color:#97714a}[data-modus=nacht] .f-tisch::after{background:#432c16}
+.f-licht{position:absolute;left:43%;top:20%;width:62%;height:86%;z-index:1;background:radial-gradient(ellipse at 50% 58%,#ffe9a8e6 0,#ffdf8f8c 34%,#ffdf8f00 68%);pointer-events:none}[data-modus=nacht] .f-licht{background:radial-gradient(ellipse at 50% 58%,#ffd98acc 0,#ffcf6e66 36%,#ffcf6e00 68%)}
+.f-reihe{position:relative;z-index:2;display:flex;justify-content:space-around;gap:4px;padding:2.2% 6% 0 2%}.f-reihe+.f-reihe{padding:1.6% 21% 0 3%}
+.f-land{padding:.2em .5em .25em;border-radius:6px;background:var(--papier);color:var(--papier-tinte);font-weight:600;font-size:clamp(15px,2.7cqw,16px);line-height:1.25;white-space:nowrap;box-shadow:0 2px 6px #0002}
+.f-briefe{position:absolute;inset:0;z-index:3}
+.b{position:absolute;width:8.4%;aspect-ratio:3/2;margin:-2.8% 0 0 -4.2%;rotate:var(--d,0deg);border-radius:6%/9%;background:radial-gradient(circle at 82% 26%,var(--f) 0 9%,#0000 10%),linear-gradient(to bottom right,#0000 calc(50% - .8px),var(--falz) calc(50% - .8px) calc(50% + .8px),#0000 calc(50% + .8px)) 0 0/50% 62% no-repeat,linear-gradient(to bottom left,#0000 calc(50% - .8px),var(--falz) calc(50% - .8px) calc(50% + .8px),#0000 calc(50% + .8px)) 100% 0/50% 62% no-repeat,var(--brief);box-shadow:0 1px 2px #3a240b66,0 0 0 .5px #3a240b33}
+.bleibt{width:15%;margin:-5% 0 0 -7.5%}
+.flug{z-index:4}.gespielt .flug,.gespielt .f-bahn{display:none}
+.f-bahn{position:absolute;inset:0;width:100%;height:100%;z-index:2}.f-bahn path{fill:none;stroke:var(--leise);stroke-width:1.6;stroke-dasharray:1 5;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.7}
+.f-lampe{position:absolute;z-index:4;right:3.5%;top:18%;width:34%;height:auto;pointer-events:none}.f-lampe.ln,[data-modus=nacht] .f-lampe.lt{display:none}[data-modus=nacht] .f-lampe.ln{display:block}
+.f-zahlen{display:flex;justify-content:space-between;gap:20px;margin-top:14px;color:var(--leise);font-weight:600}.f-zahlen b{display:inline-block;min-width:1.7em;font:750 clamp(34px,9cqw,56px)/1 var(--titel);color:var(--tinte)}.f-m{text-align:right}.f-m b{color:var(--akzent);min-width:0}
+.f-satz{font:650 20px/1.4 var(--titel);margin-top:18px}.f-text{margin-top:8px;text-wrap:pretty;max-width:38em}.f-knopf{margin-top:18px}
+.film-auf{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:inherit}
+@media (max-width:480px){.f-reihe{gap:0;padding-inline:0;left:4px;right:4px;width:auto}.f-land{padding:.15em .22em .2em;letter-spacing:-.02em}}

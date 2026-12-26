@@ -1,0 +1,113 @@
+/* 事件页：颜色、字体、标题、新闻条用书桌的 haus.css 和翻期的 ausgaben.css，这里只写多出来的：一根红线串起来的进展、48 小时的线、谁在报。 */
+.laeuft{display:inline-flex;align-items:center;gap:7px;color:var(--akzent)!important;font-weight:700;white-space:nowrap}
+.laeuft::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--akzent)}
+.klein{font-size:15px;line-height:1.5;color:var(--leise)}
+.ereignis h2{text-wrap:balance}
+.ereignis :is(.satz,.was,.stand p,dd,.klein,.lead){text-wrap:pretty}
+.ereignis a:focus-visible{outline-offset:3px}
+
+/* 开头 */
+.heft .e-kopf .stueck{min-height:0;gap:0 44px;padding-bottom:26px;align-items:center}
+.e-kopf .titel{hyphens:auto}
+.e-kopf .satz{max-width:34em;text-wrap:pretty;font-size:clamp(17.5px,1.4vw,20px)}
+.e-kopf .datum{white-space:normal;flex-wrap:wrap;gap:2px 16px;margin-bottom:14px}
+.e-kopf .foto{margin:10px 34px 22px 0}
+.e-kopf .stueck:hover .blatt-foto{transform:none}
+.stand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px 40px;padding:24px 0 26px;border-block:2px solid var(--linie)}
+.heft .stand h2{font-size:clamp(21px,1.75vw,25px);color:var(--akzent)}
+.stand p{font:600 clamp(19px,1.6vw,23px)/1.45 var(--titel);max-width:36em}
+.fragen-e{border-bottom:2px solid var(--linie);padding:24px 0 28px}
+.fragen-e dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px 40px;margin:0}
+.fragen-e dt{font:700 20px/1.3 var(--titel)}.fragen-e dd{margin:5px 0 0;font-size:16.5px;line-height:1.55}
+
+/* 进展：一根红线，每一步一颗图钉，最后那颗最大 */
+.e-tafel{grid-template-columns:minmax(0,1fr) 400px;gap:0 72px;margin-top:46px}
+.ordnung{display:flex;gap:8px}.ordnung[hidden]{display:none}
+.faden{margin:26px 0 14px}
+.schritt{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 58px;padding-bottom:32px}
+.schritt::before{content:"";position:absolute;left:138px;top:14px;bottom:-14px;width:3px;margin-left:-1.5px;background:var(--akzent)}
+.schritt:last-child{padding-bottom:4px}.schritt:last-child::before{display:none}
+.schritt::after{content:"";position:absolute;left:138px;top:6px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--akzent);box-shadow:0 0 0 5px var(--blatt)}
+.schritt.letzter::after{width:23px;height:23px;margin-left:-11.5px;top:2px}
+.schritt time{text-align:right;line-height:1.3}
+.schritt time b{display:block;font:700 19px/1.4 var(--titel);white-space:nowrap}
+.schritt time span{font-size:15px;color:var(--leise)}
+.was{font:600 19.5px/1.5 var(--titel);max-width:32em}
+.roh{font-size:15px;color:var(--leise)}
+.gemeldet{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:3px}
+.gemeldet a{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15.5px;font-weight:600;text-decoration:underline;text-decoration-color:var(--rahmen);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.gemeldet a:hover{text-decoration-color:currentColor}
+.gemeldet small,.haus-name em{font:650 15px/1 var(--text);font-style:normal;color:var(--akzent);text-decoration:none}
+
+/* 为什么热 */
+.heft .e-tafel .neben h2{font:750 clamp(23px,2vw,29px)/1.2 var(--titel);margin-bottom:12px}
+.gross-zahl{font:700 21px/1.35 var(--titel)}.neben-zahl{font-size:16.5px;margin-bottom:8px}
+.warum-e>p:not([class]){font-size:16px;line-height:1.5;color:var(--leise)}
+.waerme{margin:20px 0 8px}.waerme figcaption{font-size:15px;line-height:1.4;color:var(--leise)}
+.ablesen{min-height:26px;margin-top:6px;font-size:16px}.ablesen span{margin-left:6px}
+.kurvenfeld{position:relative;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;margin-right:34px}
+.kurvenfeld svg{display:block;width:100%;height:158px;overflow:visible}.kurvenfeld path{fill:none;vector-effect:non-scaling-stroke}
+.kurvenfeld .linie{stroke:var(--akzent);stroke-width:2.6;stroke-linecap:square}
+.kurvenfeld .loch{stroke:var(--akzent);stroke-width:2.2;stroke-dasharray:2 6;opacity:.8}
+.kurvenfeld .flaeche{fill:var(--akzent);opacity:.1}.kurvenfeld .boden{stroke:var(--rahmen);stroke-width:1.5}.kurvenfeld .tag{stroke:var(--rahmen);stroke-width:1.5;stroke-dasharray:1 5}
+.kurvenfeld i{position:absolute;pointer-events:none}.kurvenfeld i[hidden]{display:none}
+.zeiger{top:8px;bottom:22px;width:2px;margin-left:-1px;background:var(--tinte)}
+.punkt{width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--akzent);box-shadow:0 0 0 3px var(--blatt)}
+.kurvenhoch{position:absolute;left:calc(100% + 13px);transform:translateY(-50%);font:750 22px/1 var(--titel)}
+.kurvenfeld:focus-visible{outline:3px solid var(--akzent);outline-offset:6px;border-radius:6px}
+.tage{position:relative;height:22px;margin:-14px 34px 10px 0;font-size:15px;color:var(--leise)}.tage span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+
+/* 谁在报 */
+.wer{margin-top:56px;padding-top:32px;border-top:2px solid var(--linie)}
+.wer header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;margin-bottom:12px}
+.wer ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.haus{display:grid;grid-template-columns:142px minmax(0,1fr);gap:0 18px;padding:13px 0 11px;border-bottom:1px solid var(--linie);align-content:start}
+.haus-name{line-height:1.35;overflow-wrap:break-word}.haus-name b{display:block;font-weight:650}.haus-name span{display:block;font-size:15px;color:var(--leise)}.haus-name em{display:block;margin-top:5px}
+.bericht{scroll-margin-top:96px;font-size:16px;line-height:1.45}.bericht+.bericht{margin-top:6px}
+.bericht a{display:block;min-height:44px;padding:10px 0 3px;margin-top:-10px;text-decoration:underline;text-decoration-color:var(--rahmen);text-underline-offset:4px;overflow-wrap:break-word;hyphens:auto}.bericht a:hover{text-decoration-color:currentColor}
+.uebersetzt{display:block;margin-top:0;font-size:15.5px;line-height:1.45}.uebersetzt+time{margin-top:0!important}
+.bericht time{display:block;margin-top:-6px;font-size:15px;color:var(--leise)}
+
+/* 相关 */
+.verwandt{margin-top:60px;padding-top:32px;border-top:2px solid var(--linie)}.verwandt .vier{margin-top:16px}
+.verwandt .bild{max-width:210px}.verwandt .satz{margin-top:6px;font-size:16px;line-height:1.5;color:var(--leise)}
+.ereignis .mehr{margin-top:54px}
+
+/* 总览 */
+.e-monat+.e-monat{margin-top:60px;padding-top:32px;border-top:2px solid var(--linie)}
+.e-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 56px;margin-top:18px}
+.e-liste .stueck{display:grid;grid-template-columns:148px minmax(0,1fr);gap:20px;align-items:center}
+.e-liste .titel{font-size:21px;margin-top:4px}.e-liste .lang{font-size:19.5px}.e-liste .sehr-lang{font-size:18px}
+.e-liste .satz{margin-top:6px;font-size:16px;line-height:1.5;color:var(--leise)}
+.e-liste .erste-e{grid-column:1/-1;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:40px;padding-bottom:10px}
+.erste-e .titel{font-size:clamp(26px,2.9vw,40px)}.erste-e .satz{font-size:18px;color:var(--tinte);max-width:36em}
+
+html:lang(zh-CN) .ereignis :is(.was,.stand p,dt){line-break:strict}
+@media (max-width:1100px){
+  .e-tafel{grid-template-columns:minmax(0,1fr)}.e-tafel .neben{max-width:560px;margin-top:40px}
+  .wer ul{grid-template-columns:minmax(0,1fr)}.stand{grid-template-columns:minmax(0,1fr)}
+  .e-liste{grid-template-columns:minmax(0,1fr);gap:26px}.verwandt .vier{grid-template-columns:repeat(3,minmax(0,1fr))}.verwandt .vier.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .verwandt .vier .stueck{display:block}
+}
+@media (max-width:760px){
+  body:has(main.ereignis){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .heft .e-kopf .stueck{padding-bottom:18px}.e-kopf .datum{font-size:15px;margin-bottom:8px}.e-kopf .datum span{display:inline!important}
+  .heft .e-kopf .bild{width:min(56vw,230px);margin:-10px 0 -6px -8px}.e-kopf .foto{width:min(76%,280px);min-width:0;margin:6px 0 12px;--weiss:7px;justify-self:start}
+  .e-kopf .titel{font-size:27px}.e-kopf .titel.lang{font-size:25px!important}.e-kopf .titel.sehr-lang{font-size:23px!important}.e-kopf .satz{font-size:17px}
+  .stand{padding:16px 0 18px;gap:4px}.stand p{font-size:18px}.fragen-e{padding:16px 0 20px}.fragen-e dl{gap:14px;grid-template-columns:minmax(0,1fr)}.fragen-e dt{font-size:18px}.fragen-e dd{font-size:16px;margin-top:2px}
+  .e-tafel{margin-top:32px}.verlauf-e .zwischen{gap:10px}
+  .faden{margin-top:20px}.schritt{grid-template-columns:minmax(0,1fr);padding:0 0 18px 34px}.schritt::before,.schritt::after{left:9px}.schritt::after{top:5px}.schritt.letzter::after{top:1px}
+  .schritt time{text-align:left;display:flex;align-items:baseline;gap:9px}.schritt time b{font-size:17px}.was{font-size:17.5px;margin-top:2px}.gemeldet{gap:0 16px}
+  .wer{margin-top:40px;padding-top:24px}.haus{grid-template-columns:minmax(0,1fr);gap:0;padding:11px 0 9px}.haus-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.haus-name em{margin:0}.bericht a{margin-top:-6px}
+  .verwandt{margin-top:42px;padding-top:24px}.verwandt .vier,.verwandt .vier.n2{grid-template-columns:minmax(0,1fr);gap:16px}.verwandt .vier .stueck{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}.verwandt .bild{margin:0 0 0 -6px}.verwandt .titel{font-size:18px}.verwandt .satz{font-size:15.5px;margin-top:3px}
+  .e-monat+.e-monat{margin-top:40px;padding-top:24px}.e-liste .stueck{grid-template-columns:100px minmax(0,1fr);gap:13px;align-items:start}.e-liste .titel{font-size:18.5px}.e-liste .lang{font-size:17.5px}.e-liste .sehr-lang{font-size:16.5px}.e-liste .satz{font-size:15.5px}
+  .e-liste .erste-e{grid-template-columns:minmax(0,1fr);gap:4px}.erste-e .bild{max-width:210px}.e-liste .erste-e .titel{font-size:24px}.e-liste .erste-e .satz{font-size:16.5px}
+}
+@media print{.ordnung,.wisch{display:none!important}}
+/* 这篇报道收在哪天的报里 */
+.bericht .im-tag{position:relative;display:inline-flex;align-items:center;min-height:44px;margin-left:12px;font-size:15px;color:var(--leise);text-decoration:underline;text-decoration-color:var(--rahmen);text-underline-offset:4px}.bericht .im-tag:hover{color:var(--tinte)}
+
+/* 列表和「相关」里的真图 */
+.verwandt .foto{height:auto;max-width:210px;display:block}.verwandt .foto .rahmen{max-height:150px}
+.e-liste .mit-foto{align-items:start}.e-liste .erste-e.mit-foto{align-items:center}.e-liste .erste-e .foto{max-width:320px}
+@media (max-width:760px){.e-liste .stueck.mit-foto:not(.erste-e){grid-template-columns:128px minmax(0,1fr);gap:14px}.e-liste .erste-e .foto{max-width:220px}.verwandt .foto{max-width:none}}

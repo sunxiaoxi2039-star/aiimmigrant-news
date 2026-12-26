@@ -1,0 +1,15 @@
+/* 分享海报的弹层，和共用的弹层 */
+.zu-leiste .als-bild{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-left:auto;padding:0 6px 0 12px;font-weight:600}
+.als-bild svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.spielblatt .titel{font-size:clamp(25px,3vw,34px);margin:4px 0 16px}
+.p-buehne{position:relative;aspect-ratio:3/4;margin:0 auto;width:min(100%,430px,calc((100dvh - 390px)*.75));min-width:210px;border-radius:12px;background:var(--kachel);box-shadow:0 1px 2px #0003,0 22px 44px -22px #0009;overflow:hidden}
+.p-buehne img{width:100%;height:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}.p-buehne img:not([src]){visibility:hidden}
+.p-malt{position:absolute;inset:0;display:none;place-items:center;font-weight:600;color:var(--leise)}.p-buehne[aria-busy=true] .p-malt{display:grid}.p-buehne[aria-busy=true] img[src]{opacity:.55}.p-buehne[aria-busy=true] img[src]+.p-malt{display:none}
+.p-fehler{padding:30px;font-weight:600}
+.p-regler{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:20px 0 0}.p-wahl{display:flex;gap:8px}
+.p-tun{display:flex;gap:12px;margin:18px auto 0;max-width:430px}.p-tun .knopf{flex:1 1 0}.p-tun .knopf[hidden]{display:none}.p-tun .knopf:disabled{opacity:.55}
+.p-klein{margin-top:12px;text-align:center;font-size:15px;line-height:1.45;color:var(--leise);text-wrap:balance}
+@media (max-width:760px){.p-regler{gap:8px;margin-top:14px;justify-content:space-between}.p-wahl{gap:6px}.p-regler .wahl{padding:7px 12px;font-size:15px}.spielblatt .titel{margin-bottom:10px;font-size:23px}.p-tun{margin-top:12px}}
+@media (max-width:400px){.als-bild,.zu-leiste .teilen{font-size:15.5px}.zu-leiste .als-bild{gap:6px;padding-left:4px}.zu-leiste .teilen{gap:6px;padding-left:8px}}
+.spielblatt [tabindex="-1"]:focus{outline:none}
+:lang(zh-CN) :is(.regal-block .lead,.kal .lead,.kal-klein,.p-klein,.r-satz,.k-blatt .satz){word-break:keep-all;overflow-wrap:anywhere}

@@ -1,0 +1,33 @@
+/* 玩具架。木板从上往下看：先看见一条板面，再是板的厚边，和画里的角度一致 */
+.regal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 56px;margin-top:34px;--holz:#e3b67c;--holz2:#d19f62;--kante:#a8743d;--kante2:#8d5d2e}
+[data-modus=nacht] .regal{--holz:#a97d4c;--holz2:#8d6438;--kante:#6a4524;--kante2:#523318}
+.fach{display:flex;flex-direction:column;min-width:0}
+.fach h3{align-self:flex-start;font:650 17px/1.25 var(--titel);color:var(--leise);margin:0 0 6px;padding:5px 12px 6px 0;border-radius:6px;transform-style:preserve-3d}
+.fach.voll h3{padding-left:12px;background:linear-gradient(#f2cf7c,#d5a33f);color:#3a2708;box-shadow:inset 0 1px 0 #fff8,0 1px 2px #0004}
+.brett{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));isolation:isolate;align-items:end}
+.brett.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.brett li{position:relative;min-width:0;display:grid;justify-items:center;text-align:center}
+.brett li::before,.brett li::after{content:"";position:absolute;z-index:-1;left:-1px;right:-1px;pointer-events:none}.brett li:first-child::before,.brett li:first-child::after{left:0}.brett li:last-child::before,.brett li:last-child::after{right:0}
+.brett li::before{bottom:calc(var(--w) + 13px);height:34px;background:linear-gradient(var(--holz2),var(--holz));}
+.brett li::after{bottom:var(--w);height:13px;background:linear-gradient(var(--kante),var(--kante2));box-shadow:0 14px 18px -10px #0a1c2470}
+.brett{--w:38px}.brett li:first-child::before{border-radius:14px 0 0 0;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}.brett li:last-child::before{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%)}
+.brett li:first-child::after{border-bottom-left-radius:4px}.brett li:last-child::after{border-bottom-right-radius:4px}
+.zeug{display:block;width:100%;min-width:44px;max-width:170px;min-height:44px;margin-bottom:-4px;position:relative}
+.zeug:focus-visible{outline-offset:-2px}
+.zg{transform-origin:46% 88%;transition:translate .2s}.zeug:hover .zg{translate:0 -4px}
+.brett .wort{height:var(--w);padding:17px 2px 0;font-size:15px;line-height:1.25;font-weight:600;white-space:nowrap;margin-top:0}
+.brett li>.zeug,.brett li>.platz{margin-bottom:17px}
+.fehlt .wort{font-weight:450;color:var(--leise)}
+.platz{display:block;width:46%;aspect-ratio:3/1;max-width:74px;border-radius:50%;background:#2b1a0a;opacity:.17;filter:blur(3px)}
+.wartet .zeug{opacity:0}
+.fach.dazu{grid-column:1/-1}.brett.viele{row-gap:22px;grid-template-columns:repeat(8,minmax(0,1fr))}.brett .rand{align-self:stretch}
+.brett.viele li:nth-child(8n+1)::before{clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}.brett.viele li:nth-child(8n)::before{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%)}
+.brett.viele li:nth-child(8n)::before,.brett.viele li:nth-child(8n)::after{right:0}
+.r-zettel{display:none}.r-zettel.da{display:grid;gap:2px;justify-items:start;margin-top:8px;font-size:15.5px;line-height:1.4;color:var(--leise)}.r-zettel b{color:var(--tinte)}.r-zettel a{color:var(--tinte);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.r-fluechtig{margin-top:14px;font-weight:600}.r-leeren{margin-top:26px}
+/* 看完一条，纸上露出来的那一层 */
+.r-neu{margin-top:34px;padding-top:22px;border-top:2px solid var(--linie);overflow:clip;overflow-clip-margin:4px}.r-neu .regal{grid-template-columns:minmax(0,1fr);margin-top:-22px}.r-neu .brett:first-child{margin-top:72px}.r-neu .fach h3{margin-top:52px}.r-satz{font:650 19px/1.35 var(--titel);transition:opacity .25s;min-height:2.7em;margin-top:12px}.still-noch{opacity:0}.r-neu .zeug{pointer-events:none}.r-neu .still{margin-top:6px}
+.schmal{display:none}
+@media (max-width:760px){.schmal{display:inline}}
+@media (max-width:1023px){.regal{gap:38px 34px}.brett .wort{font-size:15px}}
+@media (max-width:760px){.regal{grid-template-columns:minmax(0,1fr);gap:26px;margin-top:20px}.brett li::before{height:26px}.brett li::after{height:11px;bottom:var(--w)}.brett li::before{bottom:calc(var(--w) + 11px)}.brett.viele{grid-template-columns:repeat(4,minmax(0,1fr))}.brett.viele .rand:nth-last-child(-n+4):nth-child(4n+1),.brett.viele .rand:nth-child(4n+1),.brett.viele .rand:nth-child(4n+1)~.rand{display:none}.brett.viele li:nth-child(4n+1)::before{clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}.brett.viele li:nth-child(4n)::before{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%)}.brett.viele li:nth-child(4n)::before,.brett.viele li:nth-child(4n)::after{right:0}.brett.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.brett.n3 .zeug{max-width:112px}.fach h3{margin-bottom:0}}
