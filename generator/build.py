@@ -380,7 +380,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       wie1: "Wir sammeln täglich Meldungen aus öffentlichen Quellen wie offiziellen Blogs, Preprint-Servern, Open-Source-Communities und Tech-Medien; wird dasselbe Ereignis mehrfach berichtet, fassen wir es zu einer Meldung zusammen und nennen die Zahl der Quellen.",
       wie2: "Die Auswahl folgt der Beachtung und Aktualität eines Ereignisses; dasselbe Thema belegt nur einen Platz, Studien stellen höchstens ein Top-Thema, und die Schlagzeile ist bevorzugt keine Studie und hat eine Kurzfassung.",
       wie3: "Titel und Kurzfassungen sind nur ein Verzeichnis und ersetzen das Original nicht; stimmt etwas nicht, bitte „Fehler melden“ auf der Karte nutzen.",
-      f: { sources: "Quellen", archive: "Archiv", home: "Startseite", impressum: "Impressum", privacy: "Datenschutz", api: "API", rss: "RSS",
+      f: { sources: "Quellen", archive: "Archiv", home: "Startseite", updates: "Was ist neu", impressum: "Impressum", privacy: "Datenschutz", api: "API", rss: "RSS",
            note: "Auswahl, Zusammenfassung und Übersetzung KI-gestützt; Links führen zur Originalquelle." }
     },
     en: {
@@ -417,7 +417,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       wie1: "Every day we collect items from public sources such as official blogs, preprint servers, open-source communities and tech media; when several outlets cover the same event we merge them into one item and show the number of sources.",
       wie2: "The curated list follows how much attention and how recent an event is; the same story never takes two slots, papers take at most one top-topic slot, and the top story prefers a non-paper with a one-liner.",
       wie3: "Titles and summaries are only an index and do not replace the original; if something is ranked or worded wrongly, please use “Report issue” on the card.",
-      f: { sources: "Sources", archive: "Archive", home: "Home", impressum: "Imprint", privacy: "Privacy", api: "API", rss: "RSS",
+      f: { sources: "Sources", archive: "Archive", home: "Home", updates: "What’s new", impressum: "Imprint", privacy: "Privacy", api: "API", rss: "RSS",
            note: "Selection, summaries and translations are AI-assisted; links go to the original source." }
     },
     zh: {
@@ -454,7 +454,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
       wie1: "我们每天从官方博客、论文库、开源社区和科技媒体等公开信源收集消息，同一件事被多家报道时合并成一条并标出信源数。",
       wie2: "精选按事件的关注程度和新近度排序，同一件事不重复占位，论文最多占一个要闻位，头条优先选非论文且带一句话摘要的消息。",
       wie3: "标题和摘要只是索引，不能替代原文；排得不对或写得不对，请点卡片上的「报错」。",
-      f: { sources: "信源", archive: "往期", home: "首页", impressum: "Impressum", privacy: "数据保护", api: "API", rss: "RSS",
+      f: { sources: "信源", archive: "往期", home: "首页", updates: "更新日志", impressum: "Impressum", privacy: "数据保护", api: "API", rss: "RSS",
            note: "筛选、摘要与翻译由 AI 辅助完成，链接指向原始出处。" }
     }
   };
@@ -638,6 +638,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
     all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
     all("[data-scope]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-scope") === tl.scope ? "true" : "false"); });
     var w = $("wordmark"); if (w) w.textContent = T.wordmark;
+    var up = $("up-link"); if (up) up.href = "/updates/" + (lang === "de" ? "" : lang + "/");
     var rl = $("rss-link"); if (rl) rl.href = "/feed-" + lang + ".xml";   // 哪种语言就给哪条 RSS
     var d = $("today-date"); if (d) d.textContent = T.city + " · " + dateStr(T0);
     syncThemeBtn();
@@ -1158,7 +1159,7 @@ INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 </main>
 
 <footer class="foot" id="foot">
-  <nav class="foot-links" aria-label="Footer"><a href="agents/" data-f="sources">Quellen</a><a href="archive/" data-f="archive">Archiv</a><a href="about.html#impressum" data-f="impressum">Impressum</a><a href="about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="api/v1/latest.json" data-f="api">API</a><a href="feed-de.xml" id="rss-link" data-f="rss">RSS</a></nav>
+  <nav class="foot-links" aria-label="Footer"><a href="agents/" data-f="sources">Quellen</a><a href="archive/" data-f="archive">Archiv</a><a href="updates/" id="up-link" data-f="updates">Was ist neu</a><a href="about.html#impressum" data-f="impressum">Impressum</a><a href="about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="api/v1/latest.json" data-f="api">API</a><a href="feed-de.xml" id="rss-link" data-f="rss">RSS</a></nav>
   <div class="foot-cols">
     <div>
       <p><span data-f="note">Auswahl, Zusammenfassung und Übersetzung KI-gestützt; Links führen zur Originalquelle.</span></p>
@@ -1300,7 +1301,7 @@ ARCHIVE_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 </main>
 
 <footer class="foot" id="foot">
-  <nav class="foot-links" aria-label="Footer"><a href="../" data-f="home">Startseite</a><a href="../agents/" data-f="sources">Quellen</a><a href="../about.html#impressum" data-f="impressum">Impressum</a><a href="../about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="../api/v1/archive.json" data-f="api">API</a><a href="../feed-de.xml" id="rss-link" data-f="rss">RSS</a></nav>
+  <nav class="foot-links" aria-label="Footer"><a href="../" data-f="home">Startseite</a><a href="../agents/" data-f="sources">Quellen</a><a href="../updates/" id="up-link" data-f="updates">Was ist neu</a><a href="../about.html#impressum" data-f="impressum">Impressum</a><a href="../about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="../api/v1/archive.json" data-f="api">API</a><a href="../feed-de.xml" id="rss-link" data-f="rss">RSS</a></nav>
   <div class="foot-cols">
     <div>
       <p><span data-f="note">Auswahl, Zusammenfassung und Übersetzung KI-gestützt; Links führen zur Originalquelle.</span></p>
@@ -1924,7 +1925,14 @@ AGENTS_TMPL = """<!doctype html>
 .api h2 { margin-top:30px; }
 .api ul { list-style:disc; padding-left:1.4em; margin:10px 0; }
 .api p { margin:10px 0; }
-.api code { overflow-wrap:anywhere; }
+.api li code { overflow-wrap:anywhere; }
+@media (min-width:700px) { .api td:first-child code { white-space:nowrap; } }
+@media (max-width:699px) {
+  .api table, .api tbody, .api tr, .api td { display:block; }
+  .api tr { padding:10px 0; border-bottom:1px solid rgba(128,128,128,.25); }
+  .api tr:first-child { display:none; }
+  .api td { padding:2px 0; border:0; }
+}
 </style>
 </head>
 <body>
@@ -1976,8 +1984,8 @@ AGENTS_TMPL = """<!doctype html>
     <li>Claude Code：<code>curl -sO https://{{DOMAIN}}/skill/aiimmigrant-news.zip &amp;&amp; unzip aiimmigrant-news.zip -d ~/.claude/skills/</code></li>
     <li>别的 AI：把这句话发给它：「读 https://{{DOMAIN}}/answers/today.txt，告诉我今天有什么大事，每条带原文链接。」</li>
   </ul>
-  <p lang="de"><strong>Deutsch:</strong> Lade <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> herunter und lade die Datei in Claude unter Einstellungen, Skills hoch. Danach fragst du einfach: „Was gibt es heute Neues bei KI?“ Der Skill liest nur öffentliche Seiten von uns, ohne Schlüssel und ohne Anmeldung.</p>
-  <p lang="en"><strong>English:</strong> Download <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> and upload it in Claude under Settings, Skills. Then just ask: “What’s big in AI today?” The skill only reads our public pages. No key, no login.</p>
+  <p lang="de" id="skill-de"><strong>Deutsch:</strong> Lade <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> herunter und lade die Datei in Claude unter Einstellungen, Skills hoch. Danach fragst du einfach: „Was gibt es heute Neues bei KI?“ Der Skill liest nur öffentliche Seiten von uns, ohne Schlüssel und ohne Anmeldung. Andere KI? Schick ihr diesen Link: <a href="/answers/today.txt">https://{{DOMAIN}}/answers/today.txt</a></p>
+  <p lang="en" id="skill-en"><strong>English:</strong> Download <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> and upload it in Claude under Settings, Skills. Then just ask: “What’s big in AI today?” The skill only reads our public pages. No key, no login. Using another AI? Send it this link: <a href="/answers/today.txt">https://{{DOMAIN}}/answers/today.txt</a></p>
 
   <h2>一行接入</h2>
   <p>Claude Code / Codex / Cursor 里直接让它去读：</p>
@@ -2506,7 +2514,7 @@ def main(argv):
     }
     # 2026-12-26 外围件（搜索索引、sitemap、分享图、RSS、纯文字、Skill、图标、更新日志），见 extras.py
     machine.update(pics)
-    machine.update(extras.outputs(sys.modules[__name__], seed, items, archive))
+    machine.update(extras.outputs(sys.modules[__name__], seed, items, archive, pics))
     for name, body in machine.items():
         p = out_dir / name
         p.parent.mkdir(parents=True, exist_ok=True)

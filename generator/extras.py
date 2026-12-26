@@ -260,6 +260,7 @@ def og_pictures(b, seed, items):
         out["og/home.png"] = picture("og/home.png", card("KI-Nachrichten", date, de, [zh, en if en != de else ""]), 1200, 630)
     for name, args in STATIC_CARDS.items():
         out["og/%s.png" % name] = picture("og/%s.png" % name, card(*args), 1200, 630)
+    out.update(update_cards())
     return {k: v for k, v in out.items() if v}
 
 
@@ -357,6 +358,8 @@ def sitemap(seed):
         else:
             rows.append((p["path"], "", []))
     rows += review_pages()
+    alt = [(HTML_LANG[x], SITE + UP_URL[x]) for x in LANGS] + [("x-default", SITE + UP_URL["de"])]
+    rows += [(UP_URL[x], update_log()[0]["date"], alt) for x in LANGS]
     body = "".join("<url><loc>%s</loc>%s%s</url>\n" % (
         escape(SITE + path), "<lastmod>%s</lastmod>" % escape(day) if day else "",
         "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (h, escape(u)) for h, u in alt)) for path, day, alt in rows)
@@ -378,6 +381,98 @@ APP_HEAD = """<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KI-News">
 <meta name="theme-color" content="#ffffff">"""
+
+
+# ---------------------------------------------------------------------------
+# 更新日志：data/更新日志.json → updates/（德）、updates/en/、updates/zh/，三种语言各一个网址，不靠脚本也能读
+# ---------------------------------------------------------------------------
+UPDATES = {"de": ("Was ist neu", "Was sich an dieser Website geändert hat, das Neueste zuerst.", "Ansehen", "Was ist neu auf der Seite?"),
+           "en": ("What’s new", "What has changed on this site, newest first.", "Have a look", "What’s new on the site?"),
+           "zh": ("更新日志", "这个网站改了什么，新的在前。", "去看看", "网站又改了什么")}
+UP_URL = {"de": "/updates/", "en": "/updates/en/", "zh": "/updates/zh/"}
+
+
+def update_log():
+    log = json.loads((REPO / "data" / "更新日志.json").read_text(encoding="utf-8"))["entries"]
+    for e in log:
+        for p in e["points"]:
+            if not re.fullmatch(r"\d{4}-\d\d-\d\d", e["date"]) or any(not (p.get(x) or "").strip() for x in LANGS):
+                raise ValueError("更新日志 %s 有一条日期不对或三种语言没写全" % e["date"])
+    return sorted(log, key=lambda e: e["date"], reverse=True)
+
+
+def update_cards():
+    return {"og/updates-%s.png" % x: picture("og/updates-%s.png" % x, card(MARK[x], "", UPDATES[x][3], [UPDATES[x][1]]), 1200, 630) for x in LANGS}
+
+
+def update_pages(b, pics):
+    import review as rv
+    out = {}
+    log = b.neutral_text(update_log())
+    for x in LANGS:
+        t, (title, lead, go, _) = rv.UI[x], UPDATES[x]
+        days = []
+        for e in log:
+            y, mo, d = (int(v) for v in e["date"].split("-"))
+            day = {"de": "%d. %s %d" % (d, b._DE_MONTHS[mo - 1], y), "zh": "%d 年 %d 月 %d 日" % (y, mo, d),
+                   "en": "%d %s %d" % (d, "January February March April May June July August September October November December".split()[mo - 1], y)}[x]
+            rows = "".join("<li>%s%s</li>" % (escape(p[x], quote=False), ' <a href="%s">%s</a>' % (escape(
+                "/review/" + ("" if x == "de" else x + "/") if p["href"] == "/review/" else p["href"] + ("-" + x if p["href"].endswith("#skill") and x != "zh" else ""), quote=True), go) if p.get("href") else "") for p in e["points"])
+            days.append('<section class="up-day" id="d-%s"><h2><time datetime="%s">%s</time></h2><ul>%s</ul></section>' % (e["date"], e["date"], day, rows))
+        q = lambda s: escape(s, quote=True)
+        full, url = "%s · %s" % (title, MARK[x]), SITE + UP_URL[x]
+        alt = [(HTML_LANG[y], SITE + UP_URL[y]) for y in LANGS] + [("x-default", SITE + UP_URL["de"])]
+        heads = ["<title>%s</title>" % q(full), '<meta name="description" content="%s">' % q(lead), '<link rel="canonical" href="%s">' % url]
+        heads += ['<link rel="alternate" hreflang="%s" href="%s">' % a for a in alt]
+        heads += ['<meta property="og:%s" content="%s">' % (k, q(v)) for k, v in (("type", "website"), ("site_name", MARK[x]), ("title", full), ("description", lead), ("url", url), ("locale", LOCALE[x]))]
+        heads += share("updates-" + x, full, pics) + [feed_links(), APP_HEAD]
+        out[UP_URL[x][1:] + "index.html"] = """<!doctype html>
+<!-- 由 generator/extras.py 生成，勿手改；内容在 data/更新日志.json -->
+<html lang="%s">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+%s
+%s
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/review.css">
+<style>
+.up-day{max-width:760px;padding:22px 0;border-top:1px solid var(--line)}
+.up-day h2{margin:0 0 10px;font:700 20px/1.3 var(--serif);color:var(--brand)}
+.up-day ul{list-style:disc;padding-left:1.2em;font-size:16px;line-height:1.55}
+.up-day li{margin:8px 0;overflow-wrap:break-word}
+.up-day a{color:var(--brand);white-space:nowrap}
+@media(min-width:900px){.up-day{display:grid;grid-template-columns:190px 1fr;gap:0 24px;max-width:960px}.up-day li:first-child{margin-top:0}}
+</style>
+</head>
+<body class="rv">
+<div class="sheet"><div class="wrap">
+<header class="topbar">
+  <a class="wordmark" href="/"><span class="wm-main">%s</span></a>
+  <nav class="tb-meta rv-nav" aria-label="Navigation"><a href="/">%s</a><a href="%s">Review</a><a href="/archive/">%s</a></nav>
+  <div class="tb-tools">
+    <nav class="rv-lang" aria-label="%s">%s</nav>
+    <button type="button" class="icon-btn js-only" id="theme-btn" aria-pressed="false" aria-label="%s" title="%s">&#9680;</button>
+  </div>
+</header>
+<main id="main">
+<section class="rv-head"><h1>%s</h1><p class="rv-lead">%s</p></section>
+%s
+</main>
+<footer class="foot">
+  <nav class="foot-links" aria-label="Footer"><a href="/">%s</a><a href="%s">Review</a><a href="/archive/">%s</a><a href="/agents/">%s</a><a href="/about.html#impressum">%s</a><a href="/about.html#datenschutz">%s</a></nav>
+</footer>
+</div></div>
+<script src="/assets/review.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+</body>
+</html>
+""" % (HTML_LANG[x], rv.THEME_BOOT, "\n".join(heads), MARK[x], t["news"], rv.url("", x), t["archive"], t["lang"],
+       "".join('<a href="%s" hreflang="%s" lang="%s" data-setlang="%s"%s>%s</a>' % (
+           UP_URL[y], HTML_LANG[y], HTML_LANG[y], y, ' aria-current="true"' if y == x else "", y.upper()) for y in LANGS),
+       t["theme"], t["theme"], q(title), q(lead), "\n".join(days),
+       t["news"], rv.url("", x), t["archive"], t["sources"], t["imprint"], t["privacy"])
+    out["data/更新日志.json"] = (REPO / "data" / "更新日志.json").read_bytes()
+    return out
 
 
 ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
@@ -594,12 +689,13 @@ def guarded(f):
         return {}
 
 
-def outputs(b, seed, items, archive):
+def outputs(b, seed, items, archive, pics):
     """→ {站内路径: str 或 bytes}。分享图另走 og_pictures：页面的 <head> 要先知道图的签名。"""
     parts = [lambda: search_files(b, seed, archive),
              lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS, "manifest.webmanifest": MANIFEST},
              lambda: feeds(b, seed, items, archive),
-             lambda: answers(b, seed, items), skill_files]
+             lambda: answers(b, seed, items), skill_files,
+             lambda: update_pages(b, pics)]
     out = {}
     for f in parts:
         out.update(guarded(f))

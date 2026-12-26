@@ -40,7 +40,14 @@
 .api h2 { margin-top:30px; }
 .api ul { list-style:disc; padding-left:1.4em; margin:10px 0; }
 .api p { margin:10px 0; }
-.api code { overflow-wrap:anywhere; }
+.api li code { overflow-wrap:anywhere; }
+@media (min-width:700px) { .api td:first-child code { white-space:nowrap; } }
+@media (max-width:699px) {
+  .api table, .api tbody, .api tr, .api td { display:block; }
+  .api tr { padding:10px 0; border-bottom:1px solid rgba(128,128,128,.25); }
+  .api tr:first-child { display:none; }
+  .api td { padding:2px 0; border:0; }
+}
 </style>
 </head>
 <body>
@@ -92,8 +99,8 @@
     <li>Claude Code：<code>curl -sO https://news.aiimmigrant.de/skill/aiimmigrant-news.zip &amp;&amp; unzip aiimmigrant-news.zip -d ~/.claude/skills/</code></li>
     <li>别的 AI：把这句话发给它：「读 https://news.aiimmigrant.de/answers/today.txt，告诉我今天有什么大事，每条带原文链接。」</li>
   </ul>
-  <p lang="de"><strong>Deutsch:</strong> Lade <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> herunter und lade die Datei in Claude unter Einstellungen, Skills hoch. Danach fragst du einfach: „Was gibt es heute Neues bei KI?“ Der Skill liest nur öffentliche Seiten von uns, ohne Schlüssel und ohne Anmeldung.</p>
-  <p lang="en"><strong>English:</strong> Download <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> and upload it in Claude under Settings, Skills. Then just ask: “What’s big in AI today?” The skill only reads our public pages. No key, no login.</p>
+  <p lang="de" id="skill-de"><strong>Deutsch:</strong> Lade <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> herunter und lade die Datei in Claude unter Einstellungen, Skills hoch. Danach fragst du einfach: „Was gibt es heute Neues bei KI?“ Der Skill liest nur öffentliche Seiten von uns, ohne Schlüssel und ohne Anmeldung. Andere KI? Schick ihr diesen Link: <a href="/answers/today.txt">https://news.aiimmigrant.de/answers/today.txt</a></p>
+  <p lang="en" id="skill-en"><strong>English:</strong> Download <a href="/skill/aiimmigrant-news.zip" download>aiimmigrant-news.zip</a> and upload it in Claude under Settings, Skills. Then just ask: “What’s big in AI today?” The skill only reads our public pages. No key, no login. Using another AI? Send it this link: <a href="/answers/today.txt">https://news.aiimmigrant.de/answers/today.txt</a></p>
 
   <h2>一行接入</h2>
   <p>Claude Code / Codex / Cursor 里直接让它去读：</p>

@@ -22,7 +22,7 @@ import zipfile
 from html import escape
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from extras import APP_HEAD
+from extras import APP_HEAD, UP_URL, UPDATES
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -304,7 +304,7 @@ def shell(lang, slug, title, desc, main, art=None):
 %(main)s
 </main>
 <footer class="foot">
-  <nav class="foot-links" aria-label="Footer"><a href="/">%(news)s</a><a href="%(list)s">Review</a><a href="/archive/">%(archive)s</a><a href="/agents/">%(sources)s</a><a href="/about.html#impressum">%(imprint)s</a><a href="/about.html#datenschutz">%(privacy)s</a></nav>
+  <nav class="foot-links" aria-label="Footer"><a href="/">%(news)s</a><a href="%(list)s">Review</a><a href="/archive/">%(archive)s</a><a href="/agents/">%(sources)s</a><a href="%(upd)s">%(updt)s</a><a href="/about.html#impressum">%(imprint)s</a><a href="/about.html#datenschutz">%(privacy)s</a></nav>
   <p>%(note)s</p>
 </footer>
 </div></div>
@@ -313,7 +313,7 @@ def shell(lang, slug, title, desc, main, art=None):
 </body>
 </html>
 """ % {"hl": HTML_LANG[lang], "boot": THEME_BOOT, "full": escape(full), "desc": escape(desc), "site": SITE, "url": url(slug, lang),
-       "alt": alt, "xd": url(slug, "de"), "mark": escape(t["mark"]), "title": escape(title), "locale": t["locale"], "og": og, "app": APP_HEAD,
+       "alt": alt, "xd": url(slug, "de"), "mark": escape(t["mark"]), "title": escape(title), "locale": t["locale"], "og": og, "app": APP_HEAD, "upd": UP_URL[lang], "updt": UPDATES[lang][0],
        "news": t["news"], "list": url("", lang), "cur": "" if slug else ' aria-current="page"', "archive": t["archive"], "langs": langs,
        "theme": t["theme"], "langl": t["lang"], "main": main, "sources": t["sources"], "imprint": t["imprint"], "privacy": t["privacy"], "note": t["note"]}
 

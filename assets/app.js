@@ -40,7 +40,7 @@
       wie1: "Wir sammeln täglich Meldungen aus öffentlichen Quellen wie offiziellen Blogs, Preprint-Servern, Open-Source-Communities und Tech-Medien; wird dasselbe Ereignis mehrfach berichtet, fassen wir es zu einer Meldung zusammen und nennen die Zahl der Quellen.",
       wie2: "Die Auswahl folgt der Beachtung und Aktualität eines Ereignisses; dasselbe Thema belegt nur einen Platz, Studien stellen höchstens ein Top-Thema, und die Schlagzeile ist bevorzugt keine Studie und hat eine Kurzfassung.",
       wie3: "Titel und Kurzfassungen sind nur ein Verzeichnis und ersetzen das Original nicht; stimmt etwas nicht, bitte „Fehler melden“ auf der Karte nutzen.",
-      f: { sources: "Quellen", archive: "Archiv", home: "Startseite", impressum: "Impressum", privacy: "Datenschutz", api: "API", rss: "RSS",
+      f: { sources: "Quellen", archive: "Archiv", home: "Startseite", updates: "Was ist neu", impressum: "Impressum", privacy: "Datenschutz", api: "API", rss: "RSS",
            note: "Auswahl, Zusammenfassung und Übersetzung KI-gestützt; Links führen zur Originalquelle." }
     },
     en: {
@@ -77,7 +77,7 @@
       wie1: "Every day we collect items from public sources such as official blogs, preprint servers, open-source communities and tech media; when several outlets cover the same event we merge them into one item and show the number of sources.",
       wie2: "The curated list follows how much attention and how recent an event is; the same story never takes two slots, papers take at most one top-topic slot, and the top story prefers a non-paper with a one-liner.",
       wie3: "Titles and summaries are only an index and do not replace the original; if something is ranked or worded wrongly, please use “Report issue” on the card.",
-      f: { sources: "Sources", archive: "Archive", home: "Home", impressum: "Imprint", privacy: "Privacy", api: "API", rss: "RSS",
+      f: { sources: "Sources", archive: "Archive", home: "Home", updates: "What’s new", impressum: "Imprint", privacy: "Privacy", api: "API", rss: "RSS",
            note: "Selection, summaries and translations are AI-assisted; links go to the original source." }
     },
     zh: {
@@ -114,7 +114,7 @@
       wie1: "我们每天从官方博客、论文库、开源社区和科技媒体等公开信源收集消息，同一件事被多家报道时合并成一条并标出信源数。",
       wie2: "精选按事件的关注程度和新近度排序，同一件事不重复占位，论文最多占一个要闻位，头条优先选非论文且带一句话摘要的消息。",
       wie3: "标题和摘要只是索引，不能替代原文；排得不对或写得不对，请点卡片上的「报错」。",
-      f: { sources: "信源", archive: "往期", home: "首页", impressum: "Impressum", privacy: "数据保护", api: "API", rss: "RSS",
+      f: { sources: "信源", archive: "往期", home: "首页", updates: "更新日志", impressum: "Impressum", privacy: "数据保护", api: "API", rss: "RSS",
            note: "筛选、摘要与翻译由 AI 辅助完成，链接指向原始出处。" }
     }
   };
@@ -298,6 +298,7 @@
     all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
     all("[data-scope]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-scope") === tl.scope ? "true" : "false"); });
     var w = $("wordmark"); if (w) w.textContent = T.wordmark;
+    var up = $("up-link"); if (up) up.href = "/updates/" + (lang === "de" ? "" : lang + "/");
     var rl = $("rss-link"); if (rl) rl.href = "/feed-" + lang + ".xml";   // 哪种语言就给哪条 RSS
     var d = $("today-date"); if (d) d.textContent = T.city + " · " + dateStr(T0);
     syncThemeBtn();
