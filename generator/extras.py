@@ -316,6 +316,7 @@ def head(name, pics):
         ("type", "website"), ("site_name", MARK[p["lang"]]), ("title", p["title"]), ("description", p["desc"]),
         ("url", url), ("locale", LOCALE[p["lang"]]))]
     out += share(p["og"], p["title"], pics)
+    out.append(feed_links())
     return "\n".join(out)
 
 
@@ -358,6 +359,67 @@ ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
 
 
 # ---------------------------------------------------------------------------
+# RSS：德、英、中各一条（只有当轮精选，全用那一种语言），营销栏一条（往期里这一栏最近 60 条，中文标题、三语摘要）。
+# 老地址 feed.xml 由 build.py 生成，内容和写法都不动
+# ---------------------------------------------------------------------------
+FEEDS = {
+    "feed-de.xml": ("de", "KI-Nachrichten", "Was heute in der KI zählt: die Auswahl des Tages auf Deutsch, immer mit Link zum Original."),
+    "feed-en.xml": ("en", "AI News", "What matters in AI today: our daily selection in English, always with a link to the original."),
+    "feed-zh.xml": ("zh", "AI 资讯时间线 · 精选", "每天扫上百条，只留值得看的：中文标题和一句话，链接都指向原文。"),
+    "feed-marketing.xml": ("zh", "AI 资讯时间线 · 营销与电商", "和营销、广告、电商有关的 AI 消息：中文标题，中、英、德三语摘要。/ KI in Marketing und Commerce. / AI in marketing and commerce."),
+}
+FEED_MAX = 60
+_SRC = {"de": ("Quelle", "Original lesen"), "en": ("Source", "Read the original"), "zh": ("来源", "看原文")}
+
+
+def feed_xml(b, seed, name, rows):
+    """rows：[(id, 网址, 标题, 正文段落列表, 来源名, 时间)]，新的在前。"""
+    lang, title, desc = FEEDS[name]
+    gen = b.parse_iso(seed.get("generated_at_utc") or "")
+    q = lambda s: escape(str(s), quote=True)
+    items = []
+    for uid, url, head_, paras, src, when in rows[:FEED_MAX]:
+        body = "".join("<p>%s</p>" % q(x) for x in paras) + '<p>%s: %s · <a href="%s">%s</a></p>' % (_SRC[lang][0], q(src), q(url), _SRC[lang][1])
+        items.append('<item><title>%s</title><link>%s</link><guid isPermaLink="false">%s</guid>%s<description>%s</description>'
+                     '<content:encoded><![CDATA[%s]]></content:encoded></item>' % (
+                         q(head_), q(url), q(uid), "<pubDate>%s</pubDate>" % b.rfc822(when) if when else "", q(paras[0] if paras else head_), body))
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" '
+            'xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>%s</title>\n<link>%s</link>\n<description>%s</description>\n'
+            '<language>%s</language>\n%s<atom:link href="%s/%s" rel="self" type="application/rss+xml"/>\n%s\n</channel>\n</rss>\n') % (
+        q(title), q(SITE + ("/archive/#marketing" if name == "feed-marketing.xml" else "/?lang=" + lang)), q(desc), HTML_LANG[lang],
+        "<lastBuildDate>%s</lastBuildDate>\n" % b.rfc822(gen) if gen else "", SITE, name, "\n".join(items))
+
+
+def feeds(b, seed, items, archive):
+    when = lambda x: b.parse_iso(x.get("published_utc") or "") or b.parse_iso(x.get("first_seen_utc") or "") or b.parse_iso(x.get("carried_since_utc") or "")
+    newest = lambda xs: sorted(xs, key=lambda x: when(x).timestamp() if when(x) else 0, reverse=True)
+    src = lambda url, orig, name: b._host_label(url, orig, "") or name or ""
+    out = {}
+    for name in ("feed-de.xml", "feed-en.xml", "feed-zh.xml"):
+        lang, rows = FEEDS[name][0], []
+        for it in newest([i for i in items if i.get("selected")]):
+            t = text_of(b, it, lang)
+            if not (t and b._http_url(it.get("url"))):
+                continue
+            why = (it.get("why_" + lang) or "").strip()
+            rows.append((it.get("id") or it["url"], it["url"], t[0], [x for x in (t[1], why) if x], src(it["url"], it.get("title_src"), it.get("source_name")), when(it)))
+        out[name] = feed_xml(b, seed, name, rows)
+    rows = []
+    for e in newest([e for d in archive["days"] for e in d["items"] if "marketing" in (e.get("rubriken") or [])]):
+        t, one = e.get("title") or {}, e.get("one_liner") or {}
+        shown = b._named_title(t.get("zh") or t.get("src") or t.get("de") or t.get("en"), t.get("src"))
+        if shown:
+            rows.append((e.get("id") or e["url"], e["url"], shown, [one[x].strip() for x in ("zh", "en", "de") if (one.get(x) or "").strip()], (e.get("source") or {}).get("name"), when(e)))
+    out["feed-marketing.xml"] = feed_xml(b, seed, "feed-marketing.xml", rows)
+    return out
+
+
+def feed_links():
+    return "\n".join('<link rel="alternate" type="application/rss+xml" hreflang="%s" title="%s" href="/%s">' % (
+        HTML_LANG[lang], escape(title, quote=True), name) for name, (lang, title, _) in FEEDS.items())
+
+
+# ---------------------------------------------------------------------------
 # 汇总：build.py 调这里
 # ---------------------------------------------------------------------------
 def guarded(f):
@@ -372,7 +434,8 @@ def guarded(f):
 def outputs(b, seed, items, archive):
     """→ {站内路径: str 或 bytes}。分享图另走 og_pictures：页面的 <head> 要先知道图的签名。"""
     parts = [lambda: search_files(b, seed, archive),
-             lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS}]
+             lambda: {"sitemap.xml": sitemap(seed), "robots.txt": ROBOTS},
+             lambda: feeds(b, seed, items, archive)]
     out = {}
     for f in parts:
         out.update(guarded(f))

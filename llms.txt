@@ -20,6 +20,9 @@
   日期新→旧、同日内新→旧；条目字段同 latest.json，另含 `rubriken`（栏目键列表）；`selected=true` 表示曾进过精选，营销栏目里没进精选的条目为 false。
 - [https://news.aiimmigrant.de/feed.xml](https://news.aiimmigrant.de/feed.xml)：RSS 2.0，中文标题 + 原文链接，三语摘要在 content:encoded；
   `<category>` 分「精选」与「24h」两档。
+- [https://news.aiimmigrant.de/feed-de.xml](https://news.aiimmigrant.de/feed-de.xml)、[feed-en.xml](https://news.aiimmigrant.de/feed-en.xml)、[feed-zh.xml](https://news.aiimmigrant.de/feed-zh.xml)：
+  德、英、中各一条 RSS，只有精选，全用那一种语言。[feed-marketing.xml](https://news.aiimmigrant.de/feed-marketing.xml)：只有营销与电商栏，最近 60 条。
+- [https://news.aiimmigrant.de/api/v1/search.json](https://news.aiimmigrant.de/api/v1/search.json)：往期索引，只有三语标题、日期、栏目、来源、网址，比 archive.json 小得多。
 - [https://news.aiimmigrant.de/data/%E7%B2%BE%E9%80%89%E5%BA%93.json](https://news.aiimmigrant.de/data/%E7%B2%BE%E9%80%89%E5%BA%93.json)：
   完整精选库原始契约（字段最全，含评分闸门细节）。
 

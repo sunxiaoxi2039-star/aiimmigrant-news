@@ -638,6 +638,7 @@ JS = r"""/* AI 资讯时间线 · 前端（原生 JS，无框架；生成器产�
     all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
     all("[data-scope]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-scope") === tl.scope ? "true" : "false"); });
     var w = $("wordmark"); if (w) w.textContent = T.wordmark;
+    var rl = $("rss-link"); if (rl) rl.href = "/feed-" + lang + ".xml";   // 哪种语言就给哪条 RSS
     var d = $("today-date"); if (d) d.textContent = T.city + " · " + dateStr(T0);
     syncThemeBtn();
   }
@@ -1157,7 +1158,7 @@ INDEX_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 </main>
 
 <footer class="foot" id="foot">
-  <nav class="foot-links" aria-label="Footer"><a href="agents/" data-f="sources">Quellen</a><a href="archive/" data-f="archive">Archiv</a><a href="about.html#impressum" data-f="impressum">Impressum</a><a href="about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="api/v1/latest.json" data-f="api">API</a><a href="feed.xml" data-f="rss">RSS</a></nav>
+  <nav class="foot-links" aria-label="Footer"><a href="agents/" data-f="sources">Quellen</a><a href="archive/" data-f="archive">Archiv</a><a href="about.html#impressum" data-f="impressum">Impressum</a><a href="about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="api/v1/latest.json" data-f="api">API</a><a href="feed-de.xml" id="rss-link" data-f="rss">RSS</a></nav>
   <div class="foot-cols">
     <div>
       <p><span data-f="note">Auswahl, Zusammenfassung und Übersetzung KI-gestützt; Links führen zur Originalquelle.</span></p>
@@ -1299,7 +1300,7 @@ ARCHIVE_TMPL = (HEAD_TMPL.replace('<html lang="zh-CN">', '<html lang="de">')
 </main>
 
 <footer class="foot" id="foot">
-  <nav class="foot-links" aria-label="Footer"><a href="../" data-f="home">Startseite</a><a href="../agents/" data-f="sources">Quellen</a><a href="../about.html#impressum" data-f="impressum">Impressum</a><a href="../about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="../api/v1/archive.json" data-f="api">API</a><a href="../feed.xml" data-f="rss">RSS</a></nav>
+  <nav class="foot-links" aria-label="Footer"><a href="../" data-f="home">Startseite</a><a href="../agents/" data-f="sources">Quellen</a><a href="../about.html#impressum" data-f="impressum">Impressum</a><a href="../about.html#datenschutz" data-f="privacy">Datenschutz</a><a href="../api/v1/archive.json" data-f="api">API</a><a href="../feed-de.xml" id="rss-link" data-f="rss">RSS</a></nav>
   <div class="foot-cols">
     <div>
       <p><span data-f="note">Auswahl, Zusammenfassung und Übersetzung KI-gestützt; Links führen zur Originalquelle.</span></p>
@@ -1873,6 +1874,9 @@ def build_llms_txt(seed, items, sources):
   日期新→旧、同日内新→旧；条目字段同 latest.json，另含 `rubriken`（栏目键列表）；`selected=true` 表示曾进过精选，营销栏目里没进精选的条目为 false。
 - [%(site)s/feed.xml](%(site)s/feed.xml)：RSS 2.0，中文标题 + 原文链接，三语摘要在 content:encoded；
   `<category>` 分「精选」与「24h」两档。
+- [%(site)s/feed-de.xml](%(site)s/feed-de.xml)、[feed-en.xml](%(site)s/feed-en.xml)、[feed-zh.xml](%(site)s/feed-zh.xml)：
+  德、英、中各一条 RSS，只有精选，全用那一种语言。[feed-marketing.xml](%(site)s/feed-marketing.xml)：只有营销与电商栏，最近 60 条。
+- [%(site)s/api/%(v)s/search.json](%(site)s/api/%(v)s/search.json)：往期索引，只有三语标题、日期、栏目、来源、网址，比 archive.json 小得多。
 - [%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json](%(site)s/data/%%E7%%B2%%BE%%E9%%80%%89%%E5%%BA%%93.json)：
   完整精选库原始契约（字段最全，含评分闸门细节）。
 
@@ -1922,10 +1926,10 @@ AGENTS_TMPL = """<!doctype html>
 </header>
 
 <main class="container api" id="main">
-  <p>{{SITE_NAME}} 首先是给机器读的。下面六个地址随每次发布更新，直接 <code>curl</code> 即可，
+  <p>{{SITE_NAME}} 首先是给机器读的。下面这些地址随每次发布更新，直接 <code>curl</code> 即可，
   不需要 key、不需要 UA 伪装。<strong>接口一旦公布就不破坏</strong>：只增字段，要改就开 <code>/api/v2/</code>。</p>
 
-  <h2>六个地址</h2>
+  <h2>全部地址</h2>
   <table>
     <tr><th>地址</th><th>是什么</th><th>格式</th></tr>
     <tr><td><a href="/api/v1/latest.json"><code>/api/v1/latest.json</code></a></td>
@@ -1937,7 +1941,13 @@ AGENTS_TMPL = """<!doctype html>
     <tr><td><a href="/api/v1/archive.json"><code>/api/v1/archive.json</code></a></td>
         <td>往期：历次精选和营销栏目全部条目，按柏林日分组、只增不减，条目字段同 latest.json 并带 <code>rubriken</code>（<code>selected</code> 表示是否进过精选）；人读版见 <a href="/archive/">/archive/</a></td><td>JSON</td></tr>
     <tr><td><a href="/feed.xml"><code>/feed.xml</code></a></td>
-        <td>RSS 2.0，中文标题 + 原文链接，三语摘要在 <code>content:encoded</code></td><td>XML</td></tr>
+        <td>RSS 2.0，中文标题 + 原文链接，三语摘要在 <code>content:encoded</code>；精选加 24 小时内的</td><td>XML</td></tr>
+    <tr><td><a href="/feed-de.xml"><code>/feed-de.xml</code></a><br><a href="/feed-en.xml"><code>/feed-en.xml</code></a><br><a href="/feed-zh.xml"><code>/feed-zh.xml</code></a></td>
+        <td>RSS，德、英、中各一条，只有精选，全用那一种语言</td><td>XML</td></tr>
+    <tr><td><a href="/feed-marketing.xml"><code>/feed-marketing.xml</code></a></td>
+        <td>RSS，只有「营销与电商」栏，最近 60 条，中文标题、三语摘要</td><td>XML</td></tr>
+    <tr><td><a href="/api/v1/search.json"><code>/api/v1/search.json</code></a></td>
+        <td>往期索引，做搜索用：只有三语标题、日期、栏目、来源、网址；字段说明在文件开头的 <code>fields</code></td><td>JSON</td></tr>
     <tr><td><a href="/llms.txt"><code>/llms.txt</code></a></td>
         <td>本页的机器版：字段说明与取数口径</td><td>Markdown</td></tr>
   </table>

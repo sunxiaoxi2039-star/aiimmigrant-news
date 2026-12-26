@@ -298,6 +298,7 @@
     all("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
     all("[data-scope]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-scope") === tl.scope ? "true" : "false"); });
     var w = $("wordmark"); if (w) w.textContent = T.wordmark;
+    var rl = $("rss-link"); if (rl) rl.href = "/feed-" + lang + ".xml";   // 哪种语言就给哪条 RSS
     var d = $("today-date"); if (d) d.textContent = T.city + " · " + dateStr(T0);
     syncThemeBtn();
   }
