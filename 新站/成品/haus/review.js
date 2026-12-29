@@ -1,27 +1,34 @@
-/* 首页的「我们试过了」那一块。每写好一篇，换掉下面的字和链接就行；删掉这个文件，首页那一块和页脚的入口一起消失，不留空。
-   bild 可以不写：不写就用 bilder 里的 review；给这一篇单独画了一张，就写那张画的名字。 */
+/* 首页 Review 卡片。poster 可指定站内封面，缺省时用原来的插画。 */
 window.REVIEW = {
-  etikett: { zh: '我们试过了', de: 'Selbst ausprobiert', en: 'Review' },
-  titel: {
-    zh: '同一个 AI，为什么别人拿到成品，你拿到填空题？',
-    de: 'Dieselbe KI: Warum bekommen andere die fertige E-Mail und du einen Lückentext?',
-    en: 'Same AI, so why do others get a finished email while you get blanks to fill in?'
+  "etikett": {
+    "zh": "我们试过了",
+    "de": "Selbst ausprobiert",
+    "en": "Review"
   },
-  satz: {
-    zh: '只说一句，它留 14 个空；说四行，一个空都没有。',
-    de: 'Ein Satz brachte 14 Lücken, vier Zeilen brachten eine fertige E-Mail.',
-    en: 'One sentence to the AI left 10 blanks; four lines brought back a finished email.'
+  "titel": {
+    "de": "Das Licht eine halbe Sekunde später. Was ändert die KI noch?",
+    "en": "Turn the light on half a second later. What else does AI change?",
+    "zh": "让灯晚半秒亮，AI 会改错哪里？"
   },
-  klein: {
-    zh: '2 个提示词 · 1 个技能包 · 1 个工作流 · 读 10 分钟',
-    de: '2 Prompts · 1 Anleitungspaket · 1 Arbeitsablauf · 10 Min. Lesezeit',
-    en: '2 prompts · 1 skill · 1 workflow · 10 min read'
+  "satz": {
+    "zh": "从真人实拍到圆明园，哪些交给 AI，哪些留给剪辑？看 24 秒的台灯实验。",
+    "de": "Was gehört in den Schnitt, was kann KI übernehmen? Ein Versuch in 24 Sekunden.",
+    "en": "From live actors to the Old Summer Palace, what belongs in the edit? Try our 24-second test."
   },
-  knopf: { zh: '看全文，顺手复制', de: 'Lesen und kopieren', en: 'Read the review' },
-  link: {
-    zh: 'https://news.aiimmigrant.de/review/70-ai-tips/zh/',
-    de: 'https://news.aiimmigrant.de/review/70-ai-tips/',
-    en: 'https://news.aiimmigrant.de/review/70-ai-tips/en/'
+  "klein": {
+    "de": "1 Prompt · 1 Skill · 1 Workflow · 8 Min. Lesezeit",
+    "en": "1 prompt · 1 skill · 1 workflow · 8 min read",
+    "zh": "1 个提示词 · 1 个 Skill · 1 个工作流 · 读 8 分钟"
   },
-  bild: 'review'
+  "knopf": {
+    "zh": "看视频和实测过程",
+    "de": "Video und Test ansehen",
+    "en": "Watch the test"
+  },
+  "link": {
+    "de": "https://news.aiimmigrant.de/review/one-beat/",
+    "en": "https://news.aiimmigrant.de/review/one-beat/en/",
+    "zh": "https://news.aiimmigrant.de/review/one-beat/zh/"
+  },
+  "poster": "/review/one-beat/poster.jpg"
 };

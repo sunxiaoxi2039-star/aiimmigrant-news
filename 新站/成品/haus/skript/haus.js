@@ -215,7 +215,8 @@
   function reviewLink() { return O.links ? t(R.link).replace(/^https:\/\/news\.aiimmigrant\.de/, '') : t(R.link); }
   function review() { /* 一张纸：和直接摆在桌上的新闻一眼分得开。没有 review.js 就什么都不画 */
     if (!R || !R.titel) return ''; var l = esc(reviewLink()), n = DA[R.bild] ? R.bild : 'review';
-    return '<section class="review" id="review"><div class="bogen">' + (DA[n] ? bild(n, '', { gross: 1 }) : '') + '<div class="wort"><p class="etikett">' + T(R.etikett) + '</p><h2 class="titel"><a href="' + l + '">' + Tt(R.titel) + '</a></h2><p class="satz">' + Ts(R.satz, 6) + '</p><p class="los"><a class="knopf voll" href="' + l + '">' + T(R.knopf) + '</a><span>' + T(R.klein) + '</span></p></div></div></section>';
+    var cover = R.poster ? '<span class="bild"><img src="' + esc(R.poster) + '" alt="" decoding="async" loading="lazy"></span>' : (DA[n] ? bild(n, '', { gross: 1 }) : '');
+    return '<section class="review" id="review"><div class="bogen">' + cover + '<div class="wort"><p class="etikett">' + T(R.etikett) + '</p><h2 class="titel"><a href="' + l + '">' + Tt(R.titel) + '</a></h2><p class="satz">' + Ts(R.satz, 6) + '</p><p class="los"><a class="knopf voll" href="' + l + '">' + T(R.knopf) + '</a><span>' + T(R.klein) + '</span></p></div></div></section>';
   }
   function seiteHeute() {
     if (ort().thema) return seiteThema(ort().thema);

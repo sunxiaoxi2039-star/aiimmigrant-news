@@ -33,6 +33,22 @@ HTML_LANG = {"de": "de", "en": "en", "zh": "zh-CN"}
 # 新文章加在最前面；首页和列表页都按这个顺序
 ARTICLES = [
     {
+        "slug": "one-beat", "date": "2026-12-29", "minutes": 8,
+        "takes": (("prompt", 1), ("skill", 1), ("workflow", 1)),
+        "poster": "poster.jpg",
+        "files": ("film.mp4", "poster.jpg", "og-{lang}.png"),
+        "title": {
+            "de": "Das Licht eine halbe Sekunde später. Was ändert die KI noch?",
+            "en": "Turn the light on half a second later. What else does AI change?",
+            "zh": "让灯晚半秒亮，AI 会改错哪里？",
+        },
+        "one": {
+            "de": "Was gehört in den Schnitt, was kann KI übernehmen? Von der Realaufnahme und dem Alten Sommerpalast zum 24-Sekunden-Test mit Blender.",
+            "en": "What belongs in the edit, and what should AI change? From live action and the Old Summer Palace to a 24-second Blender experiment.",
+            "zh": "从真人实拍、《清明上河图》到圆明园，什么该留给剪辑，什么交给 AI？用 Codex 和 Blender 做一盏灯，试改半秒。",
+        },
+    },
+    {
         "slug": "70-ai-tips", "date": "2026-12-24", "minutes": 10,
         "takes": (("prompt", 2), ("skill", 1), ("workflow", 1)),
         "figure": {"de": ("14", "0"), "en": ("10", "0"), "zh": ("14", "0")},
@@ -322,6 +338,9 @@ def shell(lang, slug, title, desc, main, art=None):
 
 def fig(art, lang):
     """「14 → 0」小图：左边一张满是空格的信，右边一张写满的信。画几个空由 figure 的数字定，不另外编。"""
+    if art.get("poster"):
+        return '<img class="rv-fig" src="/review/%s/%s" alt="" decoding="async">' % (
+            escape(art["slug"], quote=True), escape(art["poster"], quote=True))
     a, b = art["figure"][lang]
     rows = ((("g", 34), ("l", 46)), (("g", 24), ("g", 28)), (("l", 38), ("g", 40)), (("l", 20), ("g", 28), ("g", 26)),
             (("g", 22), ("l", 18), ("g", 36)), (("l", 28), ("g", 24), ("g", 22)), (("g", 40), ("g", 34)), (("g", 26), ("g", 30)))
@@ -437,7 +456,7 @@ def outputs():
     static = ["assets/review.css", "assets/review.js"]
     for a in ARTICLES:
         pages.update({rel(a["slug"], x): article_page(a, x) for x in LANGS})
-        static += ["review/%s/%s" % (a["slug"], f.format(lang=x)) for f in a["files"] for x in LANGS]
+        static += list(dict.fromkeys("review/%s/%s" % (a["slug"], f.format(lang=x)) for f in a["files"] for x in LANGS))
     return pages, static
 
 
