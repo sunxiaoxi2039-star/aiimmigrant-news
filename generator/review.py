@@ -37,6 +37,12 @@ ARTICLES = [
         "takes": (("prompt", 1), ("skill", 1), ("workflow", 1)),
         "poster": "poster.jpg",
         "files": ("film.mp4", "poster.jpg", "og-{lang}.png"),
+        # 备用首页和当前首页共用短导语，列表和文章页保留原摘要与出处。
+        "home_one": {
+            "zh": "挑夫和一笼包子。把两个镜头换个顺序，你看到了什么故事？",
+            "de": "Ein Träger, ein Korb heißer Teigtaschen. Dreh die Reihenfolge der Bilder um.",
+            "en": "A porter and a basket of hot buns. Reverse the shots and see what changes.",
+        },
         "title": {
             "de": "Die Stadt steht. Ich warte, bis er drüben ist.",
             "en": "AI built a city. I’m still waiting for him to cross.",
@@ -380,12 +386,14 @@ def home_block():
     """首页的 Review 块：最新一篇，三种语言各一份，由 <html lang> 决定显示哪份（样式在 build.py 的 CSS 里）。"""
     if not ARTICLES:
         return ""
+    first = ARTICLES[0]
+    home = dict(first, one=first.get("home_one", first["one"]))
     tri = lambda f: "".join('<div lang="%s">%s</div>' % (HTML_LANG[x], f(x)) for x in LANGS)
     return """<section class="sec rv-home" id="review">
   <div class="sec-head"><h2 class="blk-h"><span class="rv-mark">Review</span></h2><div class="rv-tri rv-all">%s</div></div>
   <div class="rv-tri">%s</div>
 </section>
-""" % (tri(lambda x: '<a href="%s">%s</a>' % (url("", x), UI[x]["all"])), tri(lambda x: teaser(ARTICLES[0], x, 3)))
+""" % (tri(lambda x: '<a href="%s">%s</a>' % (url("", x), UI[x]["all"])), tri(lambda x: teaser(home, x, 3)))
 
 
 def llms_block():
