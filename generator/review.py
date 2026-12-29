@@ -33,19 +33,19 @@ HTML_LANG = {"de": "de", "en": "en", "zh": "zh-CN"}
 # 新文章加在最前面；首页和列表页都按这个顺序
 ARTICLES = [
     {
-        "slug": "one-beat", "date": "2026-12-29", "minutes": 8,
+        "slug": "one-beat", "date": "2026-12-29", "minutes": 4,
         "takes": (("prompt", 1), ("skill", 1), ("workflow", 1)),
         "poster": "poster.jpg",
         "files": ("film.mp4", "poster.jpg", "og-{lang}.png"),
         "title": {
-            "de": "Das Licht eine halbe Sekunde später. Was ändert die KI noch?",
-            "en": "Turn the light on half a second later. What else does AI change?",
-            "zh": "让灯晚半秒亮，AI 会改错哪里？",
+            "de": "Die Stadt steht. Ich warte, bis er drüben ist.",
+            "en": "AI built a city. I’m still waiting for him to cross.",
+            "zh": "AI 搭好了汴京，我还在等他过桥",
         },
         "one": {
-            "de": "Was gehört in den Schnitt, was kann KI übernehmen? Von der Realaufnahme und dem Alten Sommerpalast zum 24-Sekunden-Test mit Blender.",
-            "en": "What belongs in the edit, and what should AI change? From live action and the Old Summer Palace to a 24-second Blender experiment.",
-            "zh": "从真人实拍、《清明上河图》到圆明园，什么该留给剪辑，什么交给 AI？用 Codex 和 Blender 做一盏灯，试改半秒。",
+            "de": "Zwei Bilder aus dem alten China, zwei Schnitte. Dann geht es ins Filmstudio und in den Alten Sommerpalast.",
+            "en": "Try two cuts of a street in Song China. Then step onto a film set and into the Old Summer Palace in Blender.",
+            "zh": "用卡兹克的《清明上河图》试剪两次，再去看真人拍摄的炼丹房和 Blender 里的圆明园。",
         },
     },
     {

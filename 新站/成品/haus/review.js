@@ -6,24 +6,24 @@ window.REVIEW = {
     "en": "Review"
   },
   "titel": {
-    "de": "Das Licht eine halbe Sekunde später. Was ändert die KI noch?",
-    "en": "Turn the light on half a second later. What else does AI change?",
-    "zh": "让灯晚半秒亮，AI 会改错哪里？"
+    "de": "Die Stadt steht. Ich warte, bis er drüben ist.",
+    "en": "AI built a city. I’m still waiting for him to cross.",
+    "zh": "AI 搭好了汴京，我还在等他过桥"
   },
   "satz": {
-    "zh": "从真人实拍到圆明园，哪些交给 AI，哪些留给剪辑？看 24 秒的台灯实验。",
-    "de": "Was gehört in den Schnitt, was kann KI übernehmen? Ein Versuch in 24 Sekunden.",
-    "en": "From live actors to the Old Summer Palace, what belongs in the edit? Try our 24-second test."
+    "zh": "挑夫和一笼包子。把两个镜头换个顺序，你看到了什么故事？",
+    "de": "Ein Träger, ein Korb heißer Teigtaschen. Dreh die Reihenfolge der Bilder um.",
+    "en": "A porter and a basket of hot buns. Reverse the shots and see what changes."
   },
   "klein": {
-    "de": "1 Prompt · 1 Skill · 1 Workflow · 8 Min. Lesezeit",
-    "en": "1 prompt · 1 skill · 1 workflow · 8 min read",
-    "zh": "1 个提示词 · 1 个 Skill · 1 个工作流 · 读 8 分钟"
+    "de": "1 Prompt · 1 Skill · 1 Workflow · 4 Min. Lesezeit",
+    "en": "1 prompt · 1 skill · 1 workflow · 4 min read",
+    "zh": "1 个提示词 · 1 个 Skill · 1 个工作流 · 读 4 分钟"
   },
   "knopf": {
-    "zh": "看视频和实测过程",
-    "de": "Video und Test ansehen",
-    "en": "Watch the test"
+    "zh": "看原片，试剪两次",
+    "de": "Beide Schnitte ansehen",
+    "en": "Try both cuts"
   },
   "link": {
     "de": "https://news.aiimmigrant.de/review/one-beat/",
