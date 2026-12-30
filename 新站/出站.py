@@ -572,7 +572,8 @@ def baue(o):
         B[UEBER[s][1:]] = alte_seite("about.html", s, druck[s], v)
     B["robots.txt"] = (REPO / "robots.txt").read_bytes()
     B["favicon.ico"] = favicon((REPO / "icons/icon-192.png").read_bytes())
-    B["sitemap.xml"] = sitemap(D["jetzt"]["zeit_utc"], [(i, x["m"]["zeit_utc"]) for i, x in eigene.items()],
+    # 新增的新闻第一次按编辑顺序进来，重建时从目录读取。两次都按网址排，保留首页的编辑顺序。
+    B["sitemap.xml"] = sitemap(D["jetzt"]["zeit_utc"], [(i, x["m"]["zeit_utc"]) for i, x in sorted(eigene.items())],
                                [(i, druck["de"]["seiten"][i]["m"]["zeit_utc"][:10]) for i in seiten if i not in eigene and norm(druck["de"]["seiten"][i]["m"]["url"]) not in per_url], karten if karten is not None else lies(TAG / "网址表.json", []))
 
     veraltet = [AUS / w / "n" / i for w in ("", "zh", "en") for i in weg]
