@@ -94,6 +94,11 @@ with tempfile.TemporaryDirectory() as t:
     check("没配到图、少一种译文：照样出，只提醒", rc == 0 and "没有照片" in aus and "少了译文" in aus, aus)
     check("少译文的标题用另一种语言顶上，不留空", re.search(r'<h1[^>]*class="titel">\s*\S', en) and "<title> ·" not in en)
     check("没图的那条不留坏图", "gibts-nicht" not in en + (A / "en/index.html").read_text(encoding="utf-8"))
+    def teilkarten():
+        return json.loads((r / "新站/当天/分享图.json").read_text(encoding="utf-8"))
+    ohne_foto = teilkarten()
+    alt_png = [f"{lead}-{s}.png" for s in ("de", "zh", "en")]
+    check("没图时会给三种语言各画一张分享卡", all(k in ohne_foto and (A / "haus/og" / k).is_file() for k in alt_png))
 
     # 一条新闻都没有的一包
     vorher = (A / "zh/index.html").read_bytes()
@@ -103,6 +108,11 @@ with tempfile.TemporaryDirectory() as t:
     # 只有头条
     rc, aus = lauf(r, "新站/出站.py", "--包", paket("少", lambda D: D["heute"].update(wichtig=[], zeitleiste=[], anzahl=1, reihenfolge=[lead])))
     check("当天只有一条：照样出", rc == 0, aus)
+    if live["heute"]["aufmacher"].get("foto"):
+        mit_foto = teilkarten()
+        check("后来补了照片，旧分享卡的三个网址仍有图", all(k in mit_foto and (A / "haus/og" / k).read_bytes().startswith(b"\x89PNG") for k in alt_png))
+        check("英文标题补齐后，旧地址下的分享卡重新绘制", mit_foto.get(alt_png[-1]) != ohne_foto.get(alt_png[-1]))
+        check("补图后新分享使用照片", all(f'/haus/og/{lead}.jpg?v=' in (A / o / "n" / lead / "index.html").read_text(encoding="utf-8") for o in ("", "zh", "en")))
 
     # 第二天：昨天的新闻网页还在
     rest = [m["id"] for m in live["heute"]["zeitleiste"]]

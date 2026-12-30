@@ -518,16 +518,21 @@ def baue(o):
     zum = lambda i: (faden.get("nach_meldung") or {}).get(i) or (faden.get("nach_id") or {}).get(i.removeprefix("a-"), "")
     seiten = {i: 1 for i in druck["de"]["seiten"] if i not in weg}
 
-    # 分享图：有照片的裁一张，三种语言共用；没有的每种语言一张标题卡
+    # 新分享优先用照片。以前分享过的标题卡地址也保留，跟着本次标题更新。
+    bisher = lies(TAG / "分享图.json", {})
     themen = [t["id"] for t in D["themen"]]
     auf, bild = {}, {}
     for i in seiten:
         for s in SPR:
             m = druck[s]["seiten"][i]["m"]
             f = m.get("foto")
-            n = f"{i}.jpg" if f else f"{i}-{s}.png"
-            tag = "" if not m["zeit_utc"] else m["zeit_utc"][8:10] + "." + m["zeit_utc"][5:7] + "."
-            auf[n] = fotokarte(f) if f else karte(m["titel"][s], f'{m.get("quelle") or ""}{" · " + tag if tag else ""}', s, themen.index(m["thema"]) if m.get("thema") in themen else 5)
+            textbild = f"{i}-{s}.png"
+            n = f"{i}.jpg" if f else textbild
+            if f:
+                auf[n] = fotokarte(f)
+            if not f or textbild in bisher:
+                tag = "" if not m["zeit_utc"] else m["zeit_utc"][8:10] + "." + m["zeit_utc"][5:7] + "."
+                auf[textbild] = karte(m["titel"][s], f'{m.get("quelle") or ""}{" · " + tag if tag else ""}', s, themen.index(m["thema"]) if m.get("thema") in themen else 5)
             bild[i, s] = n
     neu, buch = teilbilder(auf, haus)
     ogs = lambda i, s: (f"/haus/og/{bild[i, s]}?v={buch[bild[i, s]]}", "image/jpeg" if bild[i, s].endswith("jpg") else "image/png") if bild[i, s] in buch else ("/og/home.png", "image/png")
