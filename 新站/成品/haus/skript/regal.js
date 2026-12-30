@@ -107,7 +107,13 @@
   function licht() { S.$$('.zg').forEach(function (i) { i.src = Z.pfad(i.dataset.zeug, S.nacht(), 1); }); }
   new MutationObserver(licht).observe(document.documentElement, { attributes: true, attributeFilter: ['data-modus'] });
   S.beim(function () { imBlatt(); aufSeite(); }); S.ziel(/^regal$/, function () { hinZu(); });
-  function hinZu() { /* 从新闻里点「看我的架子」过来：直接停在刚摆上的那一层，不用自己找 */ var li = dazu && S.$('#regal li[data-n="' + dazu.n + '"]'), f = li && li.closest('.fach'); if (f && S.$$('#regal .fach').indexOf(f) > 0) (S.$('.viele', f) ? li : f).scrollIntoView({ block: 'center' }); else S.hin('regal'); }
+  function hinZu() {
+    /* 切页时弹窗会先关闭，连续翻新闻也可能没有新玩具。按架子里实际最后摆上的一件定位。 */
+    var da = lies().da, neu = da[da.length - 1];
+    var li = neu && S.$('#regal li[data-n="' + neu.n + '"]'), f = li && li.closest('.fach');
+    if (f && S.$$('#regal .fach').indexOf(f) > 0) (S.$('.viele', f) ? li : f).scrollIntoView({ block: 'center' });
+    else S.hin('regal');
+  }
   /* 关上、打开那张纸不一定重画，所以地址一变也看一眼 */
   addEventListener('hashchange', function () { setTimeout(function () { imBlatt(); var w = document.getElementById('regal'); if (w && w.dataset.stand !== String(lies().da.length)) { S.halten(function () { w.remove(); aufSeite(); }); if (S.hash()[1] === 'regal') hinZu(); } }, 0); });  /* 在「我的」页里又看了几条，架子也跟上 */
   window.REGAL = { lies: lies, stelle: stelle, fach: FACH };

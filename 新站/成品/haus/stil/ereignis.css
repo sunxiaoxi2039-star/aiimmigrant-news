@@ -78,7 +78,7 @@
 .e-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 56px;margin-top:18px}
 .e-liste .stueck{display:grid;grid-template-columns:148px minmax(0,1fr);gap:20px;align-items:center}
 .e-liste .titel{font-size:21px;margin-top:4px}.e-liste .lang{font-size:19.5px}.e-liste .sehr-lang{font-size:18px}
-.e-liste .satz{margin-top:6px;font-size:16px;line-height:1.5;color:var(--leise)}
+.e-liste .satz{margin-top:6px;font-size:16px;line-height:1.5;color:var(--leise);hyphens:auto;overflow-wrap:anywhere}
 .e-liste .erste-e{grid-column:1/-1;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:40px;padding-bottom:10px}
 .erste-e .titel{font-size:clamp(26px,2.9vw,40px)}.erste-e .satz{font-size:18px;color:var(--tinte);max-width:36em}
 
@@ -108,6 +108,8 @@ html:lang(zh-CN) .ereignis :is(.was,.stand p,dt){line-break:strict}
 .bericht .im-tag{position:relative;display:inline-flex;align-items:center;min-height:44px;margin-left:12px;font-size:15px;color:var(--leise);text-decoration:underline;text-decoration-color:var(--rahmen);text-underline-offset:4px}.bericht .im-tag:hover{color:var(--tinte)}
 
 /* 列表和「相关」里的真图 */
+/* 中文署名里的外文姓名可换行，紧跟姓名的标点留在行尾。 */
+html:lang(zh-CN) .b-ereignis .foto figcaption a{line-break:strict;word-break:break-all;overflow-wrap:normal}
 .verwandt .foto{height:auto;max-width:210px;display:block}.verwandt .foto .rahmen{max-height:150px}
 .e-liste .mit-foto{align-items:start}.e-liste .erste-e.mit-foto{align-items:center}.e-liste .erste-e .foto{max-width:320px}
 @media (max-width:760px){.e-liste .stueck.mit-foto:not(.erste-e){grid-template-columns:128px minmax(0,1fr);gap:14px}.e-liste .erste-e .foto{max-width:220px}.verwandt .foto{max-width:none}}
